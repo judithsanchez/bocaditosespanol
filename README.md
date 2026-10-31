@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## Bocaditos de Español
 
-## Getting Started
+Bocaditos is an unmaintained, historical Spanish-learning project that grew out of my teaching work. I started making classroom games in 2019; this repository contains a later Next.js application, not the original collection of local games.
 
-First, run the development server:
+The current application includes a song catalogue and activities combining video, sentence translations and listening practice. Learners can show or hide translations, select words for more detail, and enter the Spanish sentence they hear.
+
+### Project structure
+
+- `app/songs`: song catalogue and individual activities.
+
+- `app/api`: routes for songs, content and tokens.
+
+- `components/Sentence.tsx`: sentence display, translations and answer checking.
+
+- `lib`: shared types, services, providers and processing code.
+
+The app uses Next.js, React and TypeScript. Answer checking normalizes case, whitespace, accents and some punctuation before comparing text; it is not a complete assessment of Spanish spelling or comprehension.
+
+### Development
+
+The repository specifies Node 20.19.0 in `.nvmrc` and includes an npm lockfile. Installation succeeded during the check below, but this revision does not pass its full validation. Start by installing dependencies:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+nvm use
+npm ci
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Before attempting `npm run dev`, review `.env.example` and `lib/config/DatabaseConfig.ts`. Local reads are controlled by `NEXT_PUBLIC_READ_LOCAL_FILES`; the configuration currently points to an absolute development-machine path rather than the checkout’s `docs/data` directory, so local-file mode requires correcting that path. Remote mode reads the configured public GitHub Pages data. AI enrichment uses `GOOGLE_GENERATIVE_AI_KEY`; it was not exercised in this check. No credentials are needed to reproduce the existing mocked test failures. A working end-to-end local song route has not been verified.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Existing checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm test
+npm run lint
+npm run build
+```
 
-## Learn More
+Checked at revision `1992cb98b74d8eb0324f3882d8b597ac39397272` on 31 October 2026. Installation from the lockfile succeeded with Node 26.0.0 and npm 11.12.1. Tests, lint and build failed on Node 26.0.0 and were rerun with the specified Node 20.19.0, with the same outcomes: 26 tests passed and 7 failed across 8 suites (5 passed, 3 failed); lint opened an ESLint setup prompt and exited without linting; build failed because `app/api/content/route.ts` imports `contentRequestSchema`, which is not exported by `lib/types/content`. Build configuration skips lint, so a build alone would not establish lint success.
 
-To learn more about Next.js, take a look at the following resources:
+### Current status
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Bocaditos is a historical project and is no longer maintained. The public homepage remains at [bocaditosespanol.com](https://www.bocaditosespanol.com/), but the Songs page failed during a check on 31 October 2026. Use this repository to explore the source rather than relying on the hosted app as a working demo.
