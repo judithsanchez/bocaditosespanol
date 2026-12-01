@@ -4,6 +4,9 @@ Use this folder for durable project facts, decisions, constraints, and focused t
 
 ## Sources and current context
 
+- [Dictionary evolution](dictionary-evolution.md): initial enrichment, owner comments, expressions, regional meanings, song references, and relationship analysis.
+- [Learning insights](learning-insights.md): meaningful units, contextual translations, mixed-level explanations, and intended AI context.
+
 - [Hosting](hosting.md): production paused and automatic Git deployments disconnected on 2026-11-30, with recovery guidance.
 
 - [Architecture](architecture.md): code responsibilities and read/write flows.
