@@ -10,7 +10,7 @@ export interface PipelineOptions {
 }
 
 export class Pipeline<T> {
-	private steps: PipelineStep<T>[] = [];
+	protected steps: PipelineStep<T>[] = [];
 	protected readonly logger: Logger;
 	protected initialInput: T;
 

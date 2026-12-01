@@ -1,3 +1,4 @@
+import {BatchStepOptions, resolveBatchSizes, validateBatchSize} from '../ContentBatching';
 import {PipelineStep} from '../Pipeline';
 import {Logger} from '../../utils/index';
 import {GenericAIEnricher} from '../../utils/GenericAIEnricher';
@@ -20,7 +21,8 @@ export class SentenceAIEnricherSteps
 	private readonly enricher: GenericAIEnricher;
 	private readonly batchProcessor: BatchProcessor<ISentence>;
 
-	constructor() {
+	constructor(private readonly batchOptions: BatchStepOptions = {}) {
+		validateBatchSize(batchOptions.batchSize ?? resolveBatchSizes().translate);
 		const provider = AIProviderFactory.getInstance().getProvider(
 			AIStepType.SENTENCE_ENRICHER,
 		);
@@ -54,9 +56,10 @@ export class SentenceAIEnricherSteps
 					instruction,
 				}) as Promise<ISentence[]>;
 			},
-			batchSize: 5,
+			batchSize: this.batchOptions.batchSize ?? resolveBatchSizes().translate,
 			options: PROVIDER_BATCH_CONFIGS[ACTIVE_PROVIDER.type],
 			onProgress: progress => {
+				this.batchOptions.onProgress?.({...progress});
 				this.logger.info('Sentence enrichment progress', {
 					processed: progress.processedItems,
 					total: progress.totalItems,
@@ -71,9 +74,6 @@ export class SentenceAIEnricherSteps
 
 		this.logger.info('AI enrichment completed', {
 			processedSentences: context.sentences.enriched.length,
-			firstEnriched: context.sentences.enriched[0],
-			lastEnriched:
-				context.sentences.enriched[context.sentences.enriched.length - 1],
 		});
 
 		this.logger.end('process');

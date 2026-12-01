@@ -184,8 +184,7 @@ export class SentenceFormatterStep
 
 	private logSplitResults(sentences: string[]): void {
 		this.logger.info('Sentences split', {
-			firstSentence: sentences[0],
-			lastSentence: sentences[sentences.length - 1],
+			count: sentences.length,
 		});
 	}
 

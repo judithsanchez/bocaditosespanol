@@ -1,8 +1,9 @@
+import {mergeGrammarResults} from '../GrammarResultAssembly';
+import {BatchStepOptions, resolveBatchSizes, validateBatchSize} from '../ContentBatching';
 import {PipelineStep} from '../Pipeline';
 import {ContentProcessingContext} from '../ContentProcessingPipeline';
 import {PartOfSpeech} from '@/lib/types/partsOfSpeech';
-import {ISense} from '@/lib/types/sense';
-import {TokenType, IWord, IPunctuationSign, IEmoji} from '@/lib/types/token';
+import {TokenType, WordToken, Token} from '@/lib/types/token';
 import {Logger} from '../../utils/index';
 import {GenericAIEnricher} from '../../utils';
 import {
@@ -22,9 +23,10 @@ export class GrammaticalEnricherStep
 {
 	private readonly logger = new Logger('GrammaticalEnricherStep');
 	private readonly enricher: GenericAIEnricher;
-	private readonly batchProcessor: BatchProcessor<IWord>;
+	private readonly batchProcessor: BatchProcessor<WordToken>;
 
-	constructor() {
+	constructor(private readonly batchOptions: BatchStepOptions = {}) {
+		validateBatchSize(batchOptions.batchSize ?? resolveBatchSizes().grammar);
 		const provider = AIProviderFactory.getInstance().getProvider(
 			AIStepType.GRAMMATICAL_ENRICHER,
 		);
@@ -46,8 +48,6 @@ export class GrammaticalEnricherStep
 		});
 
 		const enrichedTokens = context.tokens.enriched;
-
-		console.log(enrichedTokens);
 
 		const enrichmentQueue = [
 			{
@@ -132,11 +132,10 @@ export class GrammaticalEnricherStep
 
 		interface EnrichmentResult {
 			type: PartOfSpeech;
-			enriched: IWord[];
+			enriched: WordToken[];
 		}
 
 		const results: EnrichmentResult[] = [];
-		console.log('enrichmentQueue:', results);
 
 		for (const {type, tokens, getSchema, getInstruction} of enrichmentQueue) {
 			if (tokens.length === 0) {
@@ -156,18 +155,19 @@ export class GrammaticalEnricherStep
 
 			const enriched = await this.batchProcessor.process({
 				items: simplifiedTokens,
-				processingFn: async (batchTokens: IWord[]): Promise<IWord[]> => {
+				processingFn: async (batchTokens: WordToken[]): Promise<WordToken[]> => {
 					const schema = getSchema();
 					const instruction = getInstruction();
 					return this.enricher.enrich({
 						input: batchTokens,
 						schema,
 						instruction,
-					}) as Promise<IWord[]>;
+					}) as Promise<WordToken[]>;
 				},
-				batchSize: 10,
+				batchSize: this.batchOptions.batchSize ?? resolveBatchSizes().grammar,
 				options: PROVIDER_BATCH_CONFIGS[ACTIVE_PROVIDER.type],
 				onProgress: progress => {
+					this.batchOptions.onProgress?.({...progress});
 					this.logger.info(`${type} enrichment progress`, {
 						processed: progress.processedItems,
 						total: progress.totalItems,
@@ -201,50 +201,7 @@ export class GrammaticalEnricherStep
 			results.push({type, enriched: processedTokens});
 		}
 
-		const processedTokens = results.reduce<IWord[]>(
-			(acc: IWord[], {enriched}: EnrichmentResult) => [...acc, ...enriched],
-			[],
-		);
-
-		const remainingWords = enrichedTokens
-			.filter((token): token is IWord => token.tokenType === TokenType.Word)
-			.filter(
-				wordToken =>
-					!wordToken.senses?.some(sense =>
-						enrichmentQueue
-							.map(q => q.type)
-							.includes(sense.partOfSpeech as PartOfSpeech),
-					),
-			);
-
-		this.logger.info('Processed tokens:', {
-			count: processedTokens.length,
-			tokens: processedTokens.map(t => ({
-				tokenId: t.tokenId,
-				content: t.content,
-				senses: t.senses?.map(s => s.partOfSpeech),
-			})),
-		});
-
-		this.logger.info('Remaining words:', {
-			count: remainingWords.length,
-			tokens: remainingWords.map(t => ({
-				tokenId: t.tokenId,
-				content: t.content,
-				senses: t.senses?.map(s => s.partOfSpeech),
-			})),
-		});
-
-		context.tokens.enriched = [...processedTokens, ...remainingWords];
-
-		this.logger.info('Final merged tokens:', {
-			totalTokens: context.tokens.enriched.length,
-			tokens: context.tokens.enriched.map(t => ({
-				tokenId: t.tokenId,
-				content: t.content,
-				senses: (t as IWord).senses?.map((s: ISense) => s.partOfSpeech),
-			})),
-		});
+		context.tokens.enriched = mergeGrammarResults(enrichedTokens, results);
 
 		this.logger.info('Grammatical enrichment completed', {
 			totalProcessedTokens: context.tokens.enriched.length,
@@ -300,14 +257,14 @@ export class GrammaticalEnricherStep
 		return context;
 	}
 	private filterSensesByType(
-		tokens: Array<IWord | IPunctuationSign | IEmoji>,
+		tokens: Token[],
 		partOfSpeech: PartOfSpeech,
-	): IWord[] {
-		return tokens.filter((token): token is IWord => {
+	): WordToken[] {
+		return tokens.filter((token): token is WordToken => {
 			if (token.tokenType !== TokenType.Word) return false;
 			if (!token.senses) return false;
 			return token.senses.some(
-				(sense: ISense) => sense.partOfSpeech === partOfSpeech,
+				sense => 'partOfSpeech' in sense && sense.partOfSpeech === partOfSpeech,
 			);
 		});
 	}

@@ -30,6 +30,8 @@ Before invoking processing or data services, review `.env.example` and `lib/conf
 
 ## Validation
 
+On 2026-12-01, the orchestrator refactor was checked with pinned Node 20.19.0 and network access denied: 26 tests passed and the same 7 failed. Type checking reported 29 remaining baseline diagnostics, down from the refreshed pre-change baseline of 40. Stored-data replay passed; no AI calls or data writes were made. Batching is configurable, validated work can be reused in memory, and content processing now defaults to no persistence. See the [pipeline guide](lib/pipelines/ContentProcessingPipeline.md) and [refactor task](.ai/tasks/orchestrator-efficiency.md) for boundaries and known limits.
+
 On 2026-11-30 with available Node 20.20.2, tests returned the same 26 passes and 7 failures; type checking reported 40 existing core errors with no new source diagnostics compared with the previous compiler options. The exact pinned Node 20.19.0 was not used for this cleanup. Detailed validation results are recorded in the [cleanup task](.ai/tasks/remove-frontend.md). Known core failures are not repaired as part of removing the web application.
 
 Historical baseline, 2026-10-31 at `1992cb98b74d8eb0324f3882d8b597ac39397272`: 26 tests passed and 7 failed across 8 suites (5 passed, 3 failed), on both Node 26.0.0 and Node 20.19.0. The former lint command opened a setup prompt; the former web build failed on an obsolete `contentRequestSchema` import in an API route. Those web checks no longer apply.

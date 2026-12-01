@@ -27,6 +27,7 @@ import {
 	// IVideoTranscript, // Old
 } from '@/lib/types/content';
 import {ReadDatabaseService} from './ReadDatabaseService';
+import {requireTokenStorage} from './VocabularyIndex';
 import {TokenStorage, TextEntriesStorage} from '../types/database'; // These now use new types
 
 export class WriteDatabaseService {
@@ -160,24 +161,8 @@ export class WriteDatabaseService {
 			DatabaseConfig.files.tokens,
 		);
 
-		if (
-			currentTokensData &&
-			typeof currentTokensData === 'object' &&
-			'words' in currentTokensData &&
-			'punctuationSigns' in currentTokensData &&
-			'emojis' in currentTokensData
-		) {
-			this.tokens = currentTokensData as TokenStorage;
-		} else {
-			console.warn(
-				`Invalid or missing token data from ${DatabaseConfig.files.tokens}. Initializing with empty storage.`,
-			);
-			this.tokens = {
-				words: {},
-				punctuationSigns: {},
-				emojis: {},
-			};
-		}
+		// A failed read is not an empty dictionary and must never replace existing data.
+		this.tokens = requireTokenStorage(currentTokensData);
 
 		for (const token of tokens) {
 			await this.addToken(token);

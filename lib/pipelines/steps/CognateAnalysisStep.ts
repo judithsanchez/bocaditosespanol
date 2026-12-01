@@ -1,8 +1,9 @@
+import {BatchStepOptions, resolveBatchSizes, validateBatchSize} from '../ContentBatching';
 import {PipelineStep} from '../Pipeline';
 import {ContentProcessingContext} from '../ContentProcessingPipeline';
 import {Logger} from '../../utils/index';
 import {BatchProcessor} from '../../utils/BatchProcessor';
-import {IWord, TokenType} from '@/lib/types/token';
+import {WordToken, TokenType} from '@/lib/types/token';
 import {GenericAIEnricher} from '../../utils/GenericAIEnricher';
 import {TokenAIEnrichmentFactory} from '../../factories/TokenAIEnrichmentFactory';
 import {TokenAIEnrichmentInstructionFactory} from '../../factories/TokenAIEnrichmentInstructionFactory';
@@ -18,9 +19,10 @@ export class CognateAnalysisStep
 {
 	private readonly logger = new Logger('CognateAnalysisStep');
 	private readonly enricher: GenericAIEnricher;
-	private readonly batchProcessor: BatchProcessor<IWord>;
+	private readonly batchProcessor: BatchProcessor<WordToken>;
 
-	constructor() {
+	constructor(private readonly batchOptions: BatchStepOptions = {}) {
+		validateBatchSize(batchOptions.batchSize ?? resolveBatchSizes().cognates);
 		const provider = AIProviderFactory.getInstance().getProvider(
 			AIStepType.COGNATE_ANALYSIS,
 		);
@@ -40,7 +42,7 @@ export class CognateAnalysisStep
 		}
 
 		const wordTokens = context.tokens.enriched.filter(
-			(token): token is IWord => token.tokenType === TokenType.Word,
+			(token): token is WordToken => token.tokenType === TokenType.Word,
 		);
 
 		if (wordTokens.length === 0) {
@@ -57,13 +59,13 @@ export class CognateAnalysisStep
 		});
 
 		type CognateAIResponse = Pick<
-			IWord,
+			WordToken,
 			'tokenId' | 'isCognate' | 'isFalseCognate'
 		>;
 
 		const enrichedTokens = await this.batchProcessor.process({
 			items: wordTokens,
-			processingFn: async (batchItems: IWord[]): Promise<IWord[]> => {
+			processingFn: async (batchItems: WordToken[]): Promise<WordToken[]> => {
 				const schema = TokenAIEnrichmentFactory.createCognateSchema();
 				const instruction =
 					TokenAIEnrichmentInstructionFactory.createCognateInstruction();
@@ -109,9 +111,10 @@ export class CognateAnalysisStep
 
 				return updatedBatchItems;
 			},
-			batchSize: 10,
+			batchSize: this.batchOptions.batchSize ?? resolveBatchSizes().cognates,
 			options: PROVIDER_BATCH_CONFIGS[ACTIVE_PROVIDER.type],
 			onProgress: progress => {
+				this.batchOptions.onProgress?.({...progress});
 				this.logger.info('Cognate analysis progress', {
 					processed: progress.processedItems,
 					total: progress.totalItems,
@@ -121,7 +124,7 @@ export class CognateAnalysisStep
 			},
 		});
 
-		const enrichedTokenMap = new Map<string, IWord>(
+		const enrichedTokenMap = new Map<string, WordToken>(
 			enrichedTokens.map(t => [t.tokenId, t]),
 		);
 
@@ -148,11 +151,11 @@ export class CognateAnalysisStep
 		this.logger.info('Cognate analysis completed', {
 			analyzedTokens: context.tokens.enriched.length,
 			cognatesFound: context.tokens.enriched.filter(
-				(t): t is IWord =>
+				(t): t is WordToken =>
 					t.tokenType === TokenType.Word && t.isCognate === true,
 			).length,
 			falseCognatesFound: context.tokens.enriched.filter(
-				(t): t is IWord =>
+				(t): t is WordToken =>
 					t.tokenType === TokenType.Word && t.isFalseCognate === true,
 			).length,
 		});

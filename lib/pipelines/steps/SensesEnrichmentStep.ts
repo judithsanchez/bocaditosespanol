@@ -1,3 +1,4 @@
+import {BatchStepOptions, resolveBatchSizes, validateBatchSize} from '../ContentBatching';
 import {PipelineStep} from '../Pipeline';
 // Use generic context type
 import {ContentProcessingContext} from '../ContentProcessingPipeline';
@@ -27,7 +28,8 @@ export class SensesEnrichmentStep
 	private readonly logger = new Logger('SensesEnrichmentStep');
 	private readonly enricher: GenericAIEnricher;
 
-	constructor() {
+	constructor(private readonly batchOptions: BatchStepOptions = {}) {
+		validateBatchSize(batchOptions.batchSize ?? resolveBatchSizes().senses);
 		const provider = AIProviderFactory.getInstance().getProvider(
 			AIStepType.SENSES_ENRICHMENT,
 		);
@@ -141,9 +143,10 @@ export class SensesEnrichmentStep
 					});
 				}
 			},
-			batchSize: 10, // Example batch size
+			batchSize: this.batchOptions.batchSize ?? resolveBatchSizes().senses,
 			options: batchConfig,
 			onProgress: progress => {
+				this.batchOptions.onProgress?.({...progress});
 				this.logger.info('Senses enrichment progress', {
 					processed: progress.processedItems,
 					total: progress.totalItems,

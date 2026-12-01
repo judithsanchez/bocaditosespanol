@@ -1,3 +1,5 @@
+import {BatchStepOptions, resolveBatchSizes, validateBatchSize} from '../ContentBatching';
+import {validateInsightsResponse} from '../ContentStageValidation';
 import {PipelineStep} from '../Pipeline';
 import {Logger} from '../../utils/index';
 import {GenericAIEnricher} from '../../utils/GenericAIEnricher';
@@ -21,7 +23,8 @@ export class SentenceLearningInsightsEnricherStep
 	private readonly batchProcessor: BatchProcessor<ISentence>;
 	private readonly batchConfig = PROVIDER_BATCH_CONFIGS[ACTIVE_PROVIDER.type];
 
-	constructor() {
+	constructor(private readonly batchOptions: BatchStepOptions = {}) {
+		validateBatchSize(batchOptions.batchSize ?? resolveBatchSizes().insights);
 		const provider = AIProviderFactory.getInstance().getProvider(
 			AIStepType.LEARNING_INSIGHTS_ENRICHER,
 		);
@@ -64,9 +67,10 @@ export class SentenceLearningInsightsEnricherStep
 				});
 				return result as ISentence[];
 			},
-			batchSize: this.batchConfig.batchSize,
+			batchSize: this.batchOptions.batchSize ?? resolveBatchSizes().insights,
 			options: this.batchConfig,
 			onProgress: progress => {
+				this.batchOptions.onProgress?.({...progress});
 				this.logger.info('Learning insights enrichment progress', {
 					processed: progress.processedItems,
 					total: progress.totalItems,
@@ -76,12 +80,11 @@ export class SentenceLearningInsightsEnricherStep
 				});
 			},
 		});
-		this.logger.info('Enriched sentences:', {enrichedSentences});
+		validateInsightsResponse(context.sentences.enriched, enrichedSentences);
+		const insightsById = new Map(enrichedSentences.map(sentence => [sentence.sentenceId, sentence]));
 
 		context.sentences.enriched = context.sentences.enriched.map(sentence => {
-			const enrichedSentence = enrichedSentences.find(
-				es => es.sentenceId === sentence.sentenceId,
-			);
+			const enrichedSentence = insightsById.get(sentence.sentenceId);
 			return {
 				...sentence,
 				learningInsights: {

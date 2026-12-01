@@ -1,355 +1,195 @@
-import {Pipeline} from './Pipeline';
+import {Pipeline, type PipelineStep} from './Pipeline';
 import {WriteDatabaseService} from '../services/WriteDatabaseService';
+import {ReadDatabaseService} from '../services/ReadDatabaseService';
+import {VocabularyIndex} from '../services/VocabularyIndex';
 import {
-	SentenceFormatterStep,
-	SentenceAIEnricherSteps,
-	TokenIdentificationStep,
-	GrammaticalEnricherStep,
-	SensesEnrichmentStep,
-	CognateAnalysisStep,
-	SlangDetectionStep,
+	SentenceFormatterStep, SentenceAIEnricherSteps, TokenIdentificationStep,
+	GrammaticalEnricherStep, SensesEnrichmentStep, CognateAnalysisStep, SlangDetectionStep,
 } from './steps/index';
-import {Logger} from '../utils/index';
 import {SentenceLearningInsightsEnricherStep} from './steps/SentenceLearningInsightsEnricherStep';
 import {
-	// Old types commented out, new types imported
-	// ISong,
-	// IBookExcerpt,
-	// IVideoTranscript,
-	// IContent,
-	// contentRequestSchema, // Renamed to newContentRequestSchema
-	// SongRequest, // Old
-	// BookExcerptRequest, // Old
-	// VideoTranscriptRequest, // Old
-	AddContentRequest, // This should be the correct type for input from newContentRequestSchema
-	ContentType,
-	newContentRequestSchema, // Renamed from contentRequestSchema
-	SongContent,
-	BookExcerptContent,
-	VideoTranscriptContent,
-	ProcessedContent, // Base for new content structure
-	SongMetadata, // For constructing metadata
-	BookMetadata,
-	VideoMetadata,
-	ContentMetadata, // Union of metadata types
-} from '@/lib/types/content';
-import {ISentence} from '../types/sentence'; // ISentence should now include processingState and analysisResults
-// IEmoji, IPunctuationSign, IWord are old direct interfaces. Token is the new union type.
-// The specific token types like EmojiToken, WordToken are now interfaces extending BaseToken.
-import {Token, WordToken, PunctuationToken, EmojiToken} from '../types/token'; // Token should be the new union type
-import {ProcessingStage} from '@/lib/types/processing'; // Import ProcessingStage for finalization
+	type AddContentRequest, ContentType, newContentRequestSchema,
+	type ProcessedContent, type ContentMetadata,
+} from '../types/content';
+import type {ISentence} from '../types/sentence';
+import {TokenType, type Token, type WordToken, type PunctuationToken, type EmojiToken} from '../types/token';
+import {ProcessingStage} from '../types/processing';
+import {ACTIVE_PROVIDER, PROVIDER_BATCH_CONFIGS, StepConfigs} from '../config/AIConfig';
+import {CONTENT_STAGES, resolveBatchSizes, type ContentStage, type ContentBatchSizes, type BatchStepOptions} from './ContentBatching';
+import {PipelineSession, sessionKey, type StageMetric} from './PipelineSession';
+import {canReuseStage} from './ContentStageValidation';
+import {assembleContent} from './ContentAssembly';
+import type {BatchProgress} from '../utils/BatchProcessor';
 
 export interface ContentProcessingContext {
-	input: AddContentRequest; // This uses the new AddContentRequest from newContentRequestSchema
-	sentences: {
-		formatted: ISentence[]; // ISentence now includes processingState and analysisResults
-		deduplicated: ISentence[];
-		enriched: ISentence[];
-	};
+	input: AddContentRequest;
+	sentences: {formatted: ISentence[]; deduplicated: ISentence[]; enriched: ISentence[]};
 	tokens: {
-		// Replace IWord, IPunctuationSign, IEmoji with their new interface counterparts
-		// or simply use the Token union type if specific arrays are not needed.
-		// For now, let's assume enriched tokens are of type Token (the new union type).
-		// The specific arrays words, punctuationSigns, emojis might be for intermediate steps.
-		// If these steps now produce objects conforming to WordToken, PunctuationToken, EmojiToken,
-		// then these types should be used.
-		words: WordToken[]; // Assuming TokenIdentificationStep now produces WordToken
-		punctuationSigns: PunctuationToken[]; // Assuming PunctuationToken
-		emojis: EmojiToken[]; // Assuming EmojiToken
-		deduplicated: Token[]; // Token is the new union type
-		enriched: Token[]; // Token is the new union type
+		words: WordToken[]; punctuationSigns: PunctuationToken[]; emojis: EmojiToken[];
+		deduplicated: Token[]; enriched: Token[];
 	};
-	content?: ProcessedContent & {metadata: ContentMetadata}; // Using new combined structure
+	content?: ProcessedContent & {metadata: ContentMetadata};
 	contentType?: ContentType;
 }
 
+export type ContentSteps = Record<ContentStage, PipelineStep<ContentProcessingContext>>;
+export interface ContentProcessingOptions {
+	batchSizes?: Partial<ContentBatchSizes>;
+	session?: PipelineSession<ContentProcessingContext>;
+	/** Complete stage injection supports stored-data replay without constructing AI providers. */
+	steps?: ContentSteps;
+	readService?: Pick<ReadDatabaseService, 'getTokenIds'>;
+	writeService?: Pick<WriteDatabaseService, 'saveTokens'>;
+	/** The orchestrator never persists sentence/content payloads. */
+	persistence?: 'memory' | 'vocabulary';
+}
+
+export interface ContentProcessingMetrics {
+	stages: StageMetric[];
+	batches: Array<BatchProgress & {stage: ContentStage}>;
+}
+
+const stepIds = new WeakMap<object, number>();
+let nextStepId = 0;
+function identity(step: object): number {
+	if (!stepIds.has(step)) stepIds.set(step, ++nextStepId);
+	return stepIds.get(step)!;
+}
+
+export function createContentContext(input: AddContentRequest): ContentProcessingContext {
+	return {
+		input: structuredClone(input), contentType: input.contentType,
+		sentences: {formatted: [], deduplicated: [], enriched: []},
+		tokens: {words: [], punctuationSigns: [], emojis: [], deduplicated: [], enriched: []},
+	};
+}
+
 export class ContentProcessingPipeline extends Pipeline<ContentProcessingContext> {
-	private readonly writeDB: WriteDatabaseService;
-	protected readonly logger: Logger;
+	private readonly settings: ContentProcessingOptions;
+	private readonly session: PipelineSession<ContentProcessingContext>;
+	private readonly batchSizes: ContentBatchSizes;
+	private readonly readDB: Pick<ReadDatabaseService, 'getTokenIds'>;
+	private readonly stageNames = new WeakMap<PipelineStep<ContentProcessingContext>, ContentStage>();
+	private vocabulary: VocabularyIndex | undefined;
+	private metrics: ContentProcessingMetrics = {stages: [], batches: []};
+	private work: Promise<unknown> = Promise.resolve();
 
-	constructor(input: AddContentRequest) {
-		const writeDB = new WriteDatabaseService();
-
-		const context: ContentProcessingContext = {
-			input: input,
-			sentences: {
-				formatted: [],
-				deduplicated: [],
-				enriched: [],
-			},
-			tokens: {
-				words: [],
-				punctuationSigns: [],
-				emojis: [],
-				deduplicated: [],
-				enriched: [],
-			},
-			contentType: input.contentType,
-		};
-
-		super(
-			{
-				name: 'ContentProcessing',
-				stopOnError: true,
-			},
-			context,
-			[
-				new SentenceFormatterStep(),
-				new TokenIdentificationStep(writeDB),
-				new SentenceAIEnricherSteps(),
-				new SentenceLearningInsightsEnricherStep(),
-				new SensesEnrichmentStep(),
-				new CognateAnalysisStep(),
-				new SlangDetectionStep(),
-				new GrammaticalEnricherStep(),
-			],
-		);
-		this.writeDB = writeDB;
-		this.logger = new Logger('ContentProcessingPipeline');
-	}
-
-	async processText(): Promise<ContentProcessingContext> {
-		this.logger.start('processText');
-		let currentContext = this.initialInput; // Use a mutable variable for context
-
-		try {
-			const input = currentContext.input;
-
-			// Use newContentRequestSchema for validation
-			const validationResult = newContentRequestSchema.safeParse(input);
-			if (!validationResult.success) {
-				throw new Error(
-					`Invalid content data: ${validationResult.error.message}`,
-				);
-			}
-			// After successful parsing, 'input' is confirmed to be AddContentRequest.
-			// The specific fields like 'interpreter' (for songs) are directly on AddContentRequest.
-
-			this.logger.info('Context created', {
-				contentType: input.contentType,
-				title: input.title,
-			});
-
-			const processedContext = await this.process();
-			this.logContextState('After pipeline processing', processedContext);
-
-			// Finalize processing states before constructing content for saving
-			const now = Date.now();
-			processedContext.sentences.enriched.forEach(sentence => {
-				sentence.processingState = {
-					...sentence.processingState, // Keep previous startedAt, error if any
-					stage: ProcessingStage.FINALIZED,
-					completedAt: now,
-				};
-			});
-			processedContext.tokens.enriched.forEach(token => {
-				token.processingState = {
-					...token.processingState, // Keep previous startedAt, error if any
-					stage: ProcessingStage.FINALIZED,
-					completedAt: now,
-				};
-			});
-
-			let contentId = '';
-			const titleSlug = input.title.toLowerCase().replace(/\s+/g, '-');
-
-			// Base data for all content types, conforming to ProcessedContent
-			const baseContentData: Omit<
-				ProcessedContent,
-				'contentId' | 'updatedAt' | 'metadata'
-			> = {
-				contentType: input.contentType,
-				title: input.title,
-				content: input.content,
-				processedSentences: processedContext.sentences.enriched,
-				sentencesIds: processedContext.sentences.formatted.map(
-					s => s.sentenceId,
-				),
-				language: input.language,
-				contributors: input.contributors,
-				createdAt: Date.now(),
-				genre: input.genre,
-				source: input.source,
-				// `updatedAt` will be set with `createdAt` initially
-			};
-
-			let specificMetadata: ContentMetadata;
-
-			switch (input.contentType) {
-				case ContentType.SONG: {
-					// No need to cast to SongRequest, fields are on AddContentRequest (which input is)
-					const interpreterSlug = input.contributors.main
-						.toLowerCase()
-						.replace(/\s+/g, '-');
-					contentId = `song-${titleSlug}-${interpreterSlug}`;
-					specificMetadata = {
-						type: ContentType.SONG,
-						interpreter: input.interpreter, // from AddContentRequest (SongCreationRequest part)
-						youtube: input.youtube, // from AddContentRequest (SongCreationRequest part)
-					};
-					const songContent: SongContent = {
-						...baseContentData,
-						contentId,
-						updatedAt: baseContentData.createdAt,
-						metadata: specificMetadata,
-					};
-					processedContext.content = songContent;
-					processedContext.contentType = ContentType.SONG;
-					break;
-				}
-
-				case ContentType.BOOK_EXCERPT: {
-					const authorSlug = input.contributors.main
-						.toLowerCase()
-						.replace(/\s+/g, '-');
-					contentId = `book-${titleSlug}-${authorSlug}`;
-					specificMetadata = {
-						type: ContentType.BOOK_EXCERPT,
-						isbn: input.isbn, // from AddContentRequest (BookExcerptCreationRequest part)
-						pages: input.pages, // from AddContentRequest (BookExcerptCreationRequest part)
-					};
-					const bookContent: BookExcerptContent = {
-						...baseContentData,
-						contentId,
-						updatedAt: baseContentData.createdAt,
-						metadata: specificMetadata,
-					};
-					processedContext.content = bookContent;
-					processedContext.contentType = ContentType.BOOK_EXCERPT;
-					break;
-				}
-
-				case ContentType.VIDEO_TRANSCRIPT: {
-					const creatorSlug = input.contributors.main
-						.toLowerCase()
-						.replace(/\s+/g, '-');
-					contentId = `video-${titleSlug}-${creatorSlug}`;
-					specificMetadata = {
-						type: ContentType.VIDEO_TRANSCRIPT,
-						duration: input.duration, // from AddContentRequest (VideoTranscriptCreationRequest part)
-					};
-					const videoContent: VideoTranscriptContent = {
-						...baseContentData,
-						contentId,
-						updatedAt: baseContentData.createdAt,
-						metadata: specificMetadata,
-					};
-					processedContext.content = videoContent;
-					processedContext.contentType = ContentType.VIDEO_TRANSCRIPT;
-					break;
-				}
-			}
-
-			this.logger.info('Saving to database');
-
-			if (!processedContext.content) {
-				throw new Error('Content was not properly created during processing');
-			}
-
-			await this.writeDB.saveSentences(processedContext.sentences.enriched, {
-				title: input.title,
-				contentType: processedContext.content.contentType,
-			});
-
-			await this.writeDB.saveTextEntry(
-				processedContext.content,
-				processedContext.contentType,
-			);
-
-			// Only save tokens that weren't in the database before
-			const {newTokens} = await this.writeDB.filterExistingTokens(
-				processedContext.tokens.enriched,
-			);
-			if (newTokens.length > 0) {
-				await this.writeDB.saveTokens(newTokens);
-			}
-
-			this.logger.info('Database operations completed');
-			this.logger.end('processText');
-			return currentContext; // Return the potentially modified context
-		} catch (error) {
-			this.logger.error(
-				'Critical error in ContentProcessingPipeline.processText',
-				error,
-			);
-			// Log a summary of the context at the time of failure
-			// Pass currentContext which holds the state at the point of failure (or close to it)
-			this.logContextState(
-				'Pipeline failed - Context State at failure',
-				currentContext,
-				true,
-			);
-			throw error; // Re-throw the error
+	constructor(input: AddContentRequest, settings: ContentProcessingOptions = {}) {
+		super({name: 'ContentProcessing', stopOnError: true}, createContentContext(input));
+		this.settings = {...settings, steps: settings.steps ? {...settings.steps} : undefined};
+		this.batchSizes = resolveBatchSizes(settings.batchSizes);
+		this.session = settings.session ?? new PipelineSession();
+		this.readDB = settings.readService ?? new ReadDatabaseService();
+		if (settings.steps && CONTENT_STAGES.some(stage => !settings.steps![stage]?.process)) {
+			throw new Error('Stored/custom processing requires every stage; live fallback is not allowed');
 		}
-	}
-
-	// Added an 'isErrorLog' flag to use summarized logging for errors
-	private logContextState(
-		stepName: string,
-		context: ContentProcessingContext,
-		isErrorLog: boolean = false,
-	) {
-		if (isErrorLog) {
-			const summarizedContext = {
-				input: {
-					contentType: context.input.contentType,
-					title: context.input.title,
-					language: context.input.language,
-					contentLength: context.input.content.length,
-				},
-				sentences: {
-					formattedCount: context.sentences.formatted.length,
-					deduplicatedCount: context.sentences.deduplicated.length,
-					enrichedCount: context.sentences.enriched.length,
-					// Example: first formatted sentence if available
-					firstFormattedSentence:
-						context.sentences.formatted.length > 0
-							? context.sentences.formatted[0]?.content
-							: undefined,
-				},
-				tokens: {
-					wordsCount: context.tokens.words.length,
-					punctuationSignsCount: context.tokens.punctuationSigns.length,
-					emojisCount: context.tokens.emojis.length,
-					deduplicatedCount: context.tokens.deduplicated.length,
-					enrichedCount: context.tokens.enriched.length,
-				},
-				currentContentObject: context.content
-					? {
-							contentType: context.content.contentType,
-							contentId: context.content.contentId,
-							title: context.content.title,
-					  }
-					: undefined,
-			};
-			this.logger.info(`${stepName} - Context State Summary`, {
-				contextSummary: summarizedContext,
-			});
-			return;
-		}
-
-		// Original detailed logging for non-error cases
-		this.logger.info(`${stepName} - Context State`, {
-			sentences: {
-				formatted: {
-					length: context.sentences.formatted.length,
-					first: context.sentences.formatted[0],
-					last: context.sentences.formatted[
-						context.sentences.formatted.length - 1
-					],
-				},
-				deduplicated: {
-					length: context.sentences.deduplicated.length,
-				},
-				enriched: {
-					length: context.sentences.enriched.length,
-				},
-			},
-			tokens: {
-				words: context.tokens.words.length,
-				deduplicated: context.tokens.deduplicated.length,
-				enriched: context.tokens.enriched.length,
-			},
+		const batchOptions = (stage: keyof ContentBatchSizes): BatchStepOptions => ({
+			batchSize: this.batchSizes[stage],
+			onProgress: progress => this.metrics.batches.push({...progress, stage}),
 		});
+		const factories: Record<ContentStage, () => PipelineStep<ContentProcessingContext>> = {
+			format: () => new SentenceFormatterStep(),
+			identify: () => new TokenIdentificationStep({filterExistingTokens: async tokens => {
+				const vocabulary = this.vocabulary ?? new VocabularyIndex(await this.readDB.getTokenIds());
+				return vocabulary.filterExistingTokens(tokens);
+			}}),
+			translate: () => new SentenceAIEnricherSteps(batchOptions('translate')),
+			insights: () => new SentenceLearningInsightsEnricherStep(batchOptions('insights')),
+			senses: () => new SensesEnrichmentStep(batchOptions('senses')),
+			cognates: () => new CognateAnalysisStep(batchOptions('cognates')),
+			slang: () => new SlangDetectionStep(batchOptions('slang')),
+			grammar: () => new GrammaticalEnricherStep(batchOptions('grammar')),
+		};
+		for (const stage of CONTENT_STAGES) {
+			let delegate: PipelineStep<ContentProcessingContext> | undefined;
+			const step: PipelineStep<ContentProcessingContext> = {
+				process: context => {
+					delegate ??= this.settings.steps ? this.settings.steps[stage] : factories[stage]();
+					return delegate.process(context);
+				},
+			};
+			this.stageNames.set(step, stage);
+			this.addStep(step);
+		}
+	}
+
+	getMetrics(): ContentProcessingMetrics { return structuredClone(this.metrics); }
+	clearSession(): void { this.session.clear(); }
+
+	processText(options: {fresh?: boolean} = {}): Promise<ContentProcessingContext> {
+		// Serialize the whole lifecycle, including lookups, metrics and optional vocabulary writes.
+		const work = this.work.then(() => this.runContent(options));
+		this.work = work.then(() => undefined, () => undefined);
+		return work;
+	}
+
+	private async runContent(options: {fresh?: boolean}): Promise<ContentProcessingContext> {
+		this.metrics = {stages: [], batches: []};
+		const validation = newContentRequestSchema.safeParse(this.initialInput.input);
+		if (!validation.success) throw new Error('Invalid content data');
+		const context = createContentContext(validation.data);
+		// Refresh membership once per run. It also invalidates checkpoints if vocabulary changed.
+		const ids = await this.readDB.getTokenIds();
+		this.vocabulary = new VocabularyIndex(ids);
+		const key = sessionKey({
+			input: context.input, vocabulary: [...ids].sort(), batchSizes: this.batchSizes,
+			provider: ACTIVE_PROVIDER, models: StepConfigs, batching: PROVIDER_BATCH_CONFIGS,
+			stages: this.steps.map(step => {
+				const name = this.stageNames.get(step);
+				return name ? [name, this.settings.steps ? identity(this.settings.steps[name]) : 'live-v1']
+					: ['custom', identity(step)];
+			}),
+		});
+		const result = await this.session.run(key, context, this.steps.map((step, index) => {
+			const stage = this.stageNames.get(step);
+			return {
+				name: stage ?? `custom-${index}`, process: (value: ContentProcessingContext) => step.process(value),
+				canReuse: (before: ContentProcessingContext, after: ContentProcessingContext) =>
+					!!stage && canReuseStage(stage, before, after),
+			};
+		}), {fresh: options.fresh, onStage: metric => this.metrics.stages.push(metric)});
+		const processed = result.value;
+		// Non-word tokens do not need AI enrichment, but still belong in the returned result.
+		const enrichedIds = new Set(processed.tokens.enriched.map(token => token.tokenId));
+		for (const token of [...processed.tokens.punctuationSigns, ...processed.tokens.emojis]) {
+			if (!enrichedIds.has(token.tokenId)) processed.tokens.enriched.push(token);
+		}
+		this.finalizeValidatedSentences(processed);
+		processed.content = assembleContent(processed);
+		if (this.settings.persistence === 'vocabulary') await this.persistVocabulary(processed);
+		this.logger.info('Processing completed', {
+			stages: this.metrics.stages, observedBatches: this.metrics.batches.length,
+			sentenceCount: processed.sentences.enriched.length, tokenCount: processed.tokens.enriched.length,
+		});
+		return processed;
+	}
+
+	private finalizeValidatedSentences(context: ContentProcessingContext): void {
+		const completed = (stage: string) => this.metrics.stages.some(metric => metric.stage === stage &&
+			(metric.status === 'executed' || metric.status === 'reused'));
+		if (!completed('translate') || !completed('insights')) return;
+		const originals = new Map(context.sentences.deduplicated.map(s => [s.sentenceId, s]));
+		for (const sentence of context.sentences.enriched) {
+			if (sentence.processingState?.error) continue;
+			sentence.processingState = {
+				...originals.get(sentence.sentenceId)?.processingState, ...sentence.processingState,
+				stage: ProcessingStage.FINALIZED,
+				startedAt: sentence.processingState?.startedAt ?? originals.get(sentence.sentenceId)?.processingState.startedAt ?? Date.now(),
+				completedAt: Date.now(),
+			};
+		}
+	}
+
+	private async persistVocabulary(context: ContentProcessingContext): Promise<void> {
+		// Never publish word results from stages that cannot yet certify successful enrichment.
+		const wordStages = ['senses', 'cognates', 'slang', 'grammar'];
+		const wordsComplete = wordStages.every(stage => this.metrics.stages.some(metric =>
+			metric.stage === stage && (metric.status === 'executed' || metric.status === 'reused')));
+		const tokens = context.tokens.enriched.filter(token => !token.processingState?.error &&
+			(token.tokenType !== TokenType.Word || wordsComplete));
+		if (!tokens.length) return;
+		// saveTokens already refreshes storage and refuses to overwrite existing IDs.
+		const writeDB = this.settings.writeService ?? new WriteDatabaseService();
+		await writeDB.saveTokens(tokens);
 	}
 }
