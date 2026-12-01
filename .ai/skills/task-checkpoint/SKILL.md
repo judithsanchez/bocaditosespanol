@@ -24,6 +24,7 @@ Before editing, reread the task to preserve concurrent updates. Keep separate ta
 - Update the current checkpoint and one concrete next step, including blockers or a pending decision.
 - Append short dated attempts only when they prevent repeated work: approach, observed result, conclusion, and useful file or commit references. Distinguish hypotheses from confirmed causes. Summarize repeated attempts together; do not copy raw logs or transcripts.
 - Record checks actually run and their results. Keep historical baselines labeled. An unrun check is not a pass.
+- Link useful external investigations from the task's Research section to `.ai/research/` notes and add backlinks. Keep sourced findings there so later tasks can reuse them; do not confuse a research conclusion with an implemented feature.
 - Assess knowledge impact. When behavior, architecture, setup, or a lasting decision changes, update the relevant `.ai/knowledge-base/` page using its evidence conventions. Otherwise keep `None` with a brief reason in the task. Do not duplicate the whole task history in knowledge notes.
 - Update `updated` only for substantive changes, using the user's local date. If status changed, update the board in the same change. Keep filenames stable.
 

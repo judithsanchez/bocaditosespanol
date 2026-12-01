@@ -30,6 +30,10 @@ None yet. For meaningful attempts, record date, approach, observed result, and w
 
 Not run yet. Record actual checks and results; label historical or unverified evidence.
 
+## Research
+
+None yet. Link to reusable investigations in `.ai/research/` rather than copying findings into this task. Add a backlink from each research note.
+
 ## Knowledge impact
 
 Pending assessment. Link to the knowledge pages updated, or state why no durable fact changed.

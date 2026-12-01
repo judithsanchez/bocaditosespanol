@@ -8,6 +8,7 @@ This is the canonical, tool-independent instruction file. Edit `.ai/AGENTS.md` d
 - Read `.ai/knowledge-base/README.md` for relevant context; open only the notes needed for the task. Older `memory-bank/` notes are historical and may conflict with current code.
 - Shared workflows live in `.ai/skills/<name>/SKILL.md`. Use the relevant skill when its description matches the task.
 - For ongoing work, consult `.ai/tasks/README.md` and the task associated with the current branch or the user's request. Do not assume the first active task belongs to this session.
+- Before a task-related investigation, consult `.ai/research/README.md` for reusable findings. Save useful research in `.ai/research/` with sources, evidence dates, uncertainty, and links to related tasks. Research conclusions do not establish implemented features.
 - Treat source code and configuration as evidence of current implementation. Distinguish verified facts, historical observations, and proposals.
 
 ## Project conventions

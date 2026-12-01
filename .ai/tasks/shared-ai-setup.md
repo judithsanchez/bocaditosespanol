@@ -32,6 +32,7 @@ The user can open a draft PR from `codex/shared-ai-setup` into `master`, or rest
 - 2026-11-30: Initial instruction and skill symlinks resolved and the knowledge skill passed metadata validation. Codex subsequently listed `project-knowledge` in this chat's available skills; Claude loading has not been observed.
 - 2026-11-30: Read source for song selection, activities, sentence modes, data services, and processing. Seeded knowledge with source-inspected claims rather than asserting working runtime behavior.
 - 2026-11-30: Pushed the implementation branch successfully. Draft PR creation was denied by the connected GitHub integration; no alternate creation route was attempted.
+- 2026-11-30: Added the requested research library, template, and task/skill routing. Research stores reusable sources and findings independently of task progress and implemented features. No YouTube investigation was requested or performed; the platform was a use-case example.
 
 ## Verification
 
@@ -41,6 +42,8 @@ The user can open a draft PR from `codex/shared-ai-setup` into `master`, or rest
 - Application tests, lint, and build were not rerun for this documentation and symlink change; historical failures remain in the project README.
 
 ## Knowledge impact
+
+Added the [research library](../research/README.md) and [research template](../templates/research.md), with task backlinks and milestone-based save/recheck guidance.
 
 Added [architecture](../knowledge-base/architecture.md), [features](../knowledge-base/features.md), [development](../knowledge-base/development.md), and the [shared-memory decision](../knowledge-base/decisions/shared-project-memory.md). Updated the knowledge index. Temporary progress remains in this task.
 

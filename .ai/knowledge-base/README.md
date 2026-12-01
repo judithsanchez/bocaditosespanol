@@ -9,6 +9,7 @@ Use this folder for durable project facts, decisions, constraints, and focused t
 - [Development](development.md): setup prerequisites, commands, and validation baseline.
 - [Shared project memory decision](decisions/shared-project-memory.md): why knowledge and tasks are separate, and when to update them.
 - [Task board](../tasks/README.md): current work and resumption checkpoints; these are not statements of shipped behavior.
+- [Research library](../research/README.md): sourced investigations and options; consult these before repeating research, and verify changeable claims before reuse.
 
 Index reviewed on 2026-11-30. The application checks below were not rerun as part of the AI setup.
 

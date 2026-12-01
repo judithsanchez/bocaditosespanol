@@ -17,9 +17,12 @@ This folder is the canonical source for project instructions, reusable skills, a
   tasks/
     README.md
     shared-ai-setup.md
+  research/
+    README.md
   templates/
     task.md
     decision.md
+    research.md
 AGENTS.md -> .ai/AGENTS.md
 CLAUDE.md -> .ai/AGENTS.md
 .agents/skills/project-knowledge -> ../../.ai/skills/project-knowledge
@@ -32,6 +35,7 @@ CLAUDE.md -> .ai/AGENTS.md
 
 - [Knowledge base](knowledge-base/README.md): current implementation, features, setup, and durable decisions, with evidence dates.
 - [Task board](tasks/README.md): agreed work, progress, meaningful attempts, blockers, and next steps. Task files are the source of status; the board is a navigation aid.
+- [Research library](research/README.md): reusable investigations with sources, findings, open questions, and links to tasks. Start with the [research template](templates/research.md); save useful checkpoints rather than every search.
 - [Task template](templates/task.md) and [decision template](templates/decision.md): starting points for new records, not required paperwork for small edits.
 
 The `task-checkpoint` skill handles meaningful work milestones and explicit requests such as "checkpoint this" or "resume the song-loading task". The `project-knowledge` skill maintains durable facts. Both are shared through the discovery links above.

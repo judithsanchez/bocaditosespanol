@@ -24,3 +24,5 @@ Typical flow is backlog → ready → in-progress → done, with blocked work re
 Keep current checkpoint and next step concise. Put meaningful attempts and results in the task, durable facts in the [knowledge base](../knowledge-base/README.md), and code history in Git. Record only summaries of checks; never store secrets, raw command logs, private data, or transcripts. Completed records remain searchable here; archive only when volume justifies it and preserve links.
 
 Select the task by request and branch; do not use a shared global current-task pointer. Multiple sessions must preserve each other's edits. If ownership or the intended task is ambiguous, clarify before modifying it.
+
+For investigations, link to a note in the [research library](../research/README.md) from the task's Research section and link back from the note. Reuse the same research across tasks. Keep the task's next action here and detailed sources and findings in the research note.
