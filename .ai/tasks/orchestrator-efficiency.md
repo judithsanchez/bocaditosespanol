@@ -64,4 +64,4 @@ Updated the [orchestrator note](../knowledge-base/orchestrator.md), [API guide](
 
 ## Delivery
 
-MR preparation uses `codex/orchestrator-efficiency-mr` based on current `origin/master`, with only this refactor copied from `codex/orchestrator-efficiency`. Original checkout and unrelated edits are preserved. Publication is in progress; nothing merged or deployed.
+MR preparation uses `codex/orchestrator-efficiency-mr` based on current `origin/master`, with only this refactor copied from `codex/orchestrator-efficiency`. Original checkout and unrelated edits are preserved. [MR #17](https://github.com/judithsanchez/bocaditosespanol/pull/17) is open against `master`; implementation commit `5bdce6f` is pushed. Nothing merged or deployed.
