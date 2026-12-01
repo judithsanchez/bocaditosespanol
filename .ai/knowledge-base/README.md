@@ -7,6 +7,9 @@ Use this folder for durable project facts, decisions, constraints, and focused t
 - [Hosting](hosting.md): production paused and automatic Git deployments disconnected on 2026-11-30, with recovery guidance.
 
 - [Architecture](architecture.md): code responsibilities and read/write flows.
+- [Content orchestrator](orchestrator.md): product flow, AI use, intended reuse, and the flagged completion gap.
+- [Data relationships](data-model.md): content, sentences, words, senses, and confirmed vocabulary and language scope.
+- [Storage and data lifecycle](storage.md): temporary JSON storage, testing-only data, and the planned non-relational database.
 - [LRCLIB](dependencies/lrclib.md): lyric API endpoints, access, rate limits, and prototype limitations.
 - [YouTube](dependencies/youtube.md): embedded player API, playback controls, and synchronization limitations.
 - [Features](features.md): behavior present in source and practical limitations.
