@@ -1,19 +1,9 @@
 # Development and verification
 
-Evidence: configuration inspected on 2026-11-30. Dependencies and application checks were not run for the shared AI setup.
+Verified configuration on 2026-11-30. See the [README](../../README.md) for setup and [cleanup task](../tasks/remove-frontend.md) for executed checks.
 
-## Start safely
+Use [.nvmrc](../../.nvmrc), npm and the lockfile. Commands are `npm ci`, `npm test`, and `npm run typecheck`. Jest/ts-jest is retained in [jest.config.js](../../jest.config.js); TypeScript checks `lib/**/*.ts`, including existing tests, using Node and Jest types. No web build, lint framework, dev server or replacement test framework remains.
 
-The [project README](../../README.md) is the canonical setup and historical check baseline. Use the Node version in [.nvmrc](../../.nvmrc) and the npm lockfile. Review [.env.example](../../.env.example) and [DatabaseConfig](../../lib/config/DatabaseConfig.ts) before launching data-dependent flows. Local mode currently needs a path correction; remote reads and AI enrichment access external services.
+Review [.env.example](../../.env.example) and [database configuration](../../lib/config/DatabaseConfig.ts) before data-dependent flows. Local paths need review; remote reads and AI enrichment access external services. Mocked tests do not verify live AI or persistence.
 
-Available commands are defined in [package.json](../../package.json): `npm ci`, `npm run dev`, `npm test`, `npm run lint`, and `npm run build`. Only install dependencies or run services when needed for the authorized task. A documentation-only change can be checked through links, metadata, and diff review.
-
-## Known baseline
-
-The README records test failures, a lint setup prompt, and a build failure from the content route's schema import, checked on 2026-10-31. Those results are historical, not a new run. See the README for exact counts, revision, and environments; keep those details in one place.
-
-[next.config.js](../../next.config.js) skips lint during builds and does not ignore TypeScript build errors. Build success would therefore not establish lint success. [jest.config.js](../../jest.config.js) configures the existing Jest/ts-jest checks.
-
-## Record evidence
-
-Keep actual checks and outcomes in the relevant task. Label failures as pre-existing only when supported by a baseline or investigation. Update this page or the README when setup or verification guidance materially changes. Do not turn known failures into a green status because this setup did not rerun them.
+Historical test failures are documented in the README. Removed web build/lint failures no longer apply; retained core failures must be assessed separately. Do not interpret removal of the web adapter as repair of core schema drift. Keep actual outcomes in task checkpoints and distinguish historical evidence from new runs.

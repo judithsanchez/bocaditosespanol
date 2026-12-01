@@ -9,15 +9,15 @@
 .pnp.js
 .yarn/install-state.gz
 
-# Next.js build output
+# Legacy web output (keep old local artifacts untracked)
 /.next/
 /out/
 
-# Vercel specific (Vercel handles its own build artifacts and environment)
+# Legacy local deployment metadata
 /.vercel
 
 # Environment variables
-# Ensure these are never committed! Manage them in Vercel's dashboard.
+# Never commit credentials.
 .env
 .env*.local
 .env.development
