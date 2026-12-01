@@ -1,5 +1,5 @@
 ---
-status: blocked
+status: done
 branch: codex/shared-ai-setup
 updated: 2026-11-30
 ---
@@ -16,15 +16,15 @@ Give Codex and Claude one canonical source for instructions, skills, codebase kn
 - [x] Knowledge pages describe architecture, current features, development, and the update policy with evidence boundaries.
 - [x] Tasks have a board, stable records, reusable templates, and a shared checkpoint skill.
 - [x] Links, skill metadata, task/board consistency, and the final diff are validated.
-- [ ] The complete change is published for review from the same setup branch.
+- [x] The complete change is published for review from the same setup branch.
 
 ## Current checkpoint
 
-The original canonical setup and milestone-based task workflow are implemented, validated, committed, and pushed. No open PR existed when checked. Creating a draft PR through the connected GitHub integration failed with HTTP 403 (resource not accessible by integration). Review publication is blocked on creating the PR through an authorized interface or restoring the integration's required access. Do not switch tools or accounts to bypass this denial. Application code is unchanged. No lifecycle hooks are installed.
+The canonical setup, milestone-based task workflow, and research library are implemented, validated, and published in [draft PR #15](https://github.com/judithsanchez/bocaditosespanol/pull/15). The user-requested retry through the same GitHub integration succeeded, clearing the earlier publication blocker. Application code is unchanged. No lifecycle hooks are installed.
 
 ## Next step
 
-The user can open a draft PR from `codex/shared-ai-setup` into `master`, or restore the integration's PR creation access. Once the PR exists, record its link and mark this task done; do not merge or deploy as part of this task.
+Review draft PR #15. Implementation and review publication are complete; merge and deployment require separate authorization.
 
 ## Attempts and findings
 
@@ -34,12 +34,16 @@ The user can open a draft PR from `codex/shared-ai-setup` into `master`, or rest
 - 2026-11-30: Pushed the implementation branch successfully. Draft PR creation was denied by the connected GitHub integration; no alternate creation route was attempted.
 - 2026-11-30: Added the requested research library, template, and task/skill routing. Research stores reusable sources and findings independently of task progress and implemented features. No YouTube investigation was requested or performed; the platform was a use-case example.
 
+- 2026-11-30: Retried PR creation through the same integration at the user's request; draft PR #15 was created successfully.
+
 ## Verification
 
 - 2026-11-30: Both skills passed the installed skill-creator metadata validator.
 - 2026-11-30: All six relative symlinks resolved to the canonical targets; local links in all 13 canonical Markdown files resolved; task status matched the board.
 - 2026-11-30: Whitespace and likely-secret pattern checks passed. Reviewed the records and skill routing for small edits, blocked work, resumption, and completion. This is instruction review, not a live behavioral test of both clients.
 - Application tests, lint, and build were not rerun for this documentation and symlink change; historical failures remain in the project README.
+
+- 2026-11-30: After adding research routing, both skills passed validation again and local links in all 15 canonical Markdown files resolved. Whitespace and likely-secret checks passed.
 
 ## Knowledge impact
 
@@ -49,4 +53,4 @@ Added [architecture](../knowledge-base/architecture.md), [features](../knowledge
 
 ## Delivery
 
-Implementation commit: `80682d5`. Branch `codex/shared-ai-setup` is pushed to origin. PR creation is blocked as described above; no merge or deployment performed.
+Implementation commit: `80682d5`. Branch `codex/shared-ai-setup` is pushed to origin. [Draft PR #15](https://github.com/judithsanchez/bocaditosespanol/pull/15) is open against `master`, including research-library commit `5589dd6`. No merge or deployment performed.
