@@ -11,6 +11,7 @@ Use this folder for durable project facts, decisions, constraints, and focused t
 - [YouTube](dependencies/youtube.md): embedded player API, playback controls, and synchronization limitations.
 - [Features](features.md): behavior present in source and practical limitations.
 - [Development](development.md): setup prerequisites, commands, and validation baseline.
+- [Lyric retention decision](decisions/lyric-retention.md): memory-only lyrics with persistent progress and independent vocabulary.
 - [Shared project memory decision](decisions/shared-project-memory.md): why knowledge and tasks are separate, and when to update them.
 - [Task board](../tasks/README.md): current work and resumption checkpoints; these are not statements of shipped behavior.
 - [Research library](../research/README.md): sourced investigations and options; consult these before repeating research, and verify changeable claims before reuse.
