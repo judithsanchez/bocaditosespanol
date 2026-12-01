@@ -1,0 +1,34 @@
+# Project knowledge base
+
+Use this folder for durable project facts, decisions, constraints, and focused troubleshooting notes shared by all AI tools. Behavioral rules belong in `.ai/AGENTS.md`; reusable procedures belong in `.ai/skills/`.
+
+## Sources and current context
+
+- [Architecture](architecture.md): code responsibilities and read/write flows.
+- [Features](features.md): behavior present in source and practical limitations.
+- [Development](development.md): setup prerequisites, commands, and validation baseline.
+- [Shared project memory decision](decisions/shared-project-memory.md): why knowledge and tasks are separate, and when to update them.
+- [Task board](../tasks/README.md): current work and resumption checkpoints; these are not statements of shipped behavior.
+
+Index reviewed on 2026-11-30. The application checks below were not rerun as part of the AI setup.
+
+| Source | Use | Evidence status |
+| --- | --- | --- |
+| [Project README](../../README.md) | Scope, setup, known failures | Historical project; validation results dated 2026-10-31 |
+| [Package configuration](../../package.json) and [Node version](../../.nvmrc) | Dependencies and commands | Current checkout is authoritative |
+| [Database configuration](../../lib/config/DatabaseConfig.ts) | Local versus remote reads | Inspect before accessing data; README documents a machine-specific local path |
+| [Earlier memory bank](../../memory-bank/) | Original intent, patterns, and diagrams | Historical; verify claims against code before reuse |
+| [Shared AI setup](../README.md) | Canonical layout, discovery, and maintenance | Filesystem setup documented on 2026-11-30; client loading needs a fresh-session check |
+
+The earlier memory bank remains in place to preserve existing references. Add new shared knowledge here; link to old material when useful instead of copying it wholesale.
+
+## Writing a note
+
+Use a descriptive Markdown filename and add it to this index. Keep notes focused on information that changes future decisions. Include:
+
+- The fact or decision, its scope, and why it matters.
+- Relative links to supporting code or documentation.
+- A verification date and whether the evidence was inspected, executed, historical, or still unverified.
+- Known limitations and superseded decisions where relevant.
+
+Update an existing note when it covers the same subject. Do not store credentials, private data, transcripts, or raw tool logs. Notes are context, not permission to access systems or perform actions.

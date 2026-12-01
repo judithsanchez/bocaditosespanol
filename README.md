@@ -6,6 +6,8 @@ The current application includes a song catalogue and activities combining video
 
 ### Project structure
 
+AI instructions, skills, and shared project knowledge are maintained in [`.ai/`](.ai/README.md). Root instruction files and tool skill directories use symlinks to that canonical source; see the setup guide before editing them.
+
 - `app/songs`: song catalogue and individual activities.
 
 - `app/api`: routes for songs, content and tokens.

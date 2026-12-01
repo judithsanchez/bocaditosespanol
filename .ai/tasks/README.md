@@ -1,0 +1,26 @@
+# Task board
+
+Task files are the source of truth for work status. This board is a small navigation view; update its row only when a task is added, its title changes, or its status changes. Do not create a second progress log here.
+
+| Task | Status | Purpose |
+| --- | --- | --- |
+| [Shared AI setup](shared-ai-setup.md) | in-progress | Shared instructions, knowledge, and milestone-based task records |
+
+## Working rules
+
+Create a task for agreed substantial work or when explicitly requested. Use the [task template](../templates/task.md). Questions, brainstorming, small edits, and repeated unchanged checks normally need no task or checkpoint. Use stable descriptive filenames; do not move files as their status changes.
+
+| Status | Meaning |
+| --- | --- |
+| backlog | Captured idea or request; not scheduled or authorized for implementation merely by being listed |
+| ready | Scope is agreed and the work can start |
+| in-progress | Work started, including a pause with an actionable next step |
+| blocked | Progress requires a specific input or dependency; record the condition |
+| done | Acceptance criteria met with evidence; does not imply merge or deployment |
+| cancelled | Work was intentionally stopped; retain why and useful findings |
+
+Typical flow is backlog → ready → in-progress → done, with blocked work returning to in-progress when unblocked. Reopen a done task only if the same acceptance criteria were not actually met; create a linked follow-up for new scope.
+
+Keep current checkpoint and next step concise. Put meaningful attempts and results in the task, durable facts in the [knowledge base](../knowledge-base/README.md), and code history in Git. Record only summaries of checks; never store secrets, raw command logs, private data, or transcripts. Completed records remain searchable here; archive only when volume justifies it and preserve links.
+
+Select the task by request and branch; do not use a shared global current-task pointer. Multiple sessions must preserve each other's edits. If ownership or the intended task is ambiguous, clarify before modifying it.
