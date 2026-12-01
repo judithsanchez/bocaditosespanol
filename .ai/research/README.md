@@ -4,7 +4,9 @@ Save reusable investigations here: external APIs, platform behavior, technical o
 
 ## Index
 
-No research notes yet. Add a link here when saving an investigation, with its question, status, and last checked date. Do not create findings merely to fill the index.
+| Investigation | Status | Last checked |
+| --- | --- | --- |
+| [YouTube links and synchronized lyrics](youtube-synchronized-lyrics.md): transcript access, free lyric APIs, exact-video timing and no-persistence design | complete; LRCLIB lyric permission not established; runtime validation unresolved | 2026-12-01 |
 
 ## Save an investigation
 

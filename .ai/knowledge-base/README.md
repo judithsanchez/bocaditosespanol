@@ -7,6 +7,8 @@ Use this folder for durable project facts, decisions, constraints, and focused t
 - [Hosting](hosting.md): production paused and automatic Git deployments disconnected on 2026-11-30, with recovery guidance.
 
 - [Architecture](architecture.md): code responsibilities and read/write flows.
+- [LRCLIB](dependencies/lrclib.md): lyric API endpoints, access, rate limits, and prototype limitations.
+- [YouTube](dependencies/youtube.md): embedded player API, playback controls, and synchronization limitations.
 - [Features](features.md): behavior present in source and practical limitations.
 - [Development](development.md): setup prerequisites, commands, and validation baseline.
 - [Shared project memory decision](decisions/shared-project-memory.md): why knowledge and tasks are separate, and when to update them.
