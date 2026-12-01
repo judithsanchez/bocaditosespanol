@@ -2,10 +2,12 @@ import {z} from 'zod';
 import {Logger} from './Logger';
 import {errors} from '@/lib/types/constants';
 import {BatchOptions as ExternalBatchOptions} from '@/lib/config/AIConfig';
+import {batchesOf} from '../pipelines/ContentBatching';
 
 const batchProgressSchema = z.object({
 	totalItems: z.number(),
 	processedItems: z.number(),
+	returnedItems: z.number(),
 	currentBatch: z.number(),
 	totalBatches: z.number(),
 	failedBatches: z.number(),
@@ -27,12 +29,12 @@ const batchConfigSchema = z.object({
 		.function()
 		.args(z.array(z.any()))
 		.returns(z.promise(z.array(z.any()))),
-	batchSize: z.number().positive(),
+	batchSize: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
 	options: internalBatchOptionsSchema,
 	onProgress: z.function().args(z.any()).returns(z.void()).optional(),
 });
 
-type BatchProgress = z.infer<typeof batchProgressSchema>;
+export type BatchProgress = z.infer<typeof batchProgressSchema>;
 export type InternalBatchOptions = z.infer<typeof internalBatchOptionsSchema>;
 
 export type BatchConfig<T> = Omit<
@@ -100,6 +102,7 @@ export class BatchProcessor<T> {
 		const progress: BatchProgress = {
 			totalItems: validatedConfig.items.length,
 			processedItems: 0,
+			returnedItems: 0,
 			currentBatch: 0,
 			totalBatches: Math.ceil(
 				validatedConfig.items.length / validatedConfig.batchSize,
@@ -110,16 +113,8 @@ export class BatchProcessor<T> {
 
 		const results: T[] = [];
 
-		for (
-			let i = 0;
-			i < validatedConfig.items.length;
-			i += validatedConfig.batchSize
-		) {
+		for (const batch of batchesOf(validatedConfig.items, validatedConfig.batchSize)) {
 			progress.currentBatch++;
-			const batch = validatedConfig.items.slice(
-				i,
-				i + validatedConfig.batchSize,
-			);
 
 			await this.rateLimiter.waitIfNeeded();
 
@@ -130,10 +125,12 @@ export class BatchProcessor<T> {
 			);
 			results.push(...batchResults);
 
-			progress.processedItems += batchResults.length;
-			validatedConfig.onProgress?.(progress);
+			// Insight selection may return fewer results than input items.
+			progress.processedItems += batch.length;
+			progress.returnedItems += batchResults.length;
+			validatedConfig.onProgress?.({...progress});
 
-			if (i + validatedConfig.batchSize < validatedConfig.items.length) {
+			if (progress.currentBatch < progress.totalBatches) {
 				await new Promise(resolve =>
 					setTimeout(resolve, validatedConfig.options.delayBetweenBatches),
 				);

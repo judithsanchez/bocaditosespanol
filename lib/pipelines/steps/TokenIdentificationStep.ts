@@ -20,9 +20,9 @@ export class TokenIdentificationStep
 	implements PipelineStep<ContentProcessingContext>
 {
 	private readonly logger = new Logger('TokenIdentificationStep');
-	private readonly db: WriteDatabaseService;
+	private readonly db: Pick<WriteDatabaseService, 'filterExistingTokens'>;
 
-	constructor(db: WriteDatabaseService) {
+	constructor(db: Pick<WriteDatabaseService, 'filterExistingTokens'>) {
 		this.db = db;
 	}
 
@@ -31,9 +31,16 @@ export class TokenIdentificationStep
 	): Promise<ContentProcessingContext> {
 		this.logger.start('process');
 
-		const processedSentences = this.processSentences(
-			context.sentences.formatted,
-		);
+		// Tokenize each distinct sentence once and use the same tokens for links and lookup.
+		const tokensByContent = new Map<string, Token[]>();
+		const processedSentences = context.sentences.formatted.map(sentence => {
+			let tokens = tokensByContent.get(sentence.content);
+			if (!tokens) {
+				tokens = this.tokenizeSentence(sentence.content);
+				tokensByContent.set(sentence.content, tokens);
+			}
+			return {...sentence, tokenIds: tokens.map(token => token.tokenId)};
+		});
 		context.sentences.formatted = processedSentences;
 
 		context.sentences.deduplicated = this.updateDedupedSentences(
@@ -41,7 +48,7 @@ export class TokenIdentificationStep
 			processedSentences,
 		);
 
-		const allTokens = this.collectTokensFromSentences(processedSentences);
+		const allTokens = Array.from(tokensByContent.values()).flat();
 		context.tokens.deduplicated = this.deduplicateTokens(allTokens);
 
 		const {newTokens} = await this.db.filterExistingTokens(
@@ -51,15 +58,6 @@ export class TokenIdentificationStep
 
 		this.logger.end('process');
 		return context;
-	}
-
-	private processSentences(sentences: ISentence[]): ISentence[] {
-		return sentences.map(sentence => ({
-			...sentence,
-			tokenIds: this.tokenizeSentence(sentence.content).map(
-				token => token.tokenId,
-			),
-		}));
 	}
 
 	private tokenizeSentence(content: string): Token[] {
@@ -97,19 +95,12 @@ export class TokenIdentificationStep
 		dedupedSentences: ISentence[],
 		processedSentences: ISentence[],
 	): ISentence[] {
+		const byContent = new Map(processedSentences.map(sentence => [sentence.content, sentence]));
 		return dedupedSentences.map(dedupedSentence => {
-			const matchingSentence = processedSentences.find(
-				s => s.content === dedupedSentence.content,
-			);
+			const matchingSentence = byContent.get(dedupedSentence.content);
 			return matchingSentence
 				? {...dedupedSentence, tokenIds: matchingSentence.tokenIds}
 				: dedupedSentence;
 		});
-	}
-
-	private collectTokensFromSentences(sentences: ISentence[]): Token[] {
-		return sentences.flatMap(sentence =>
-			this.tokenizeSentence(sentence.content),
-		);
 	}
 }

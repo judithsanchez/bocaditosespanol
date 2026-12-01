@@ -9,6 +9,7 @@ import {
 } from '../types/token';
 import {DatabaseConfig} from '../config/DatabaseConfig';
 import {TokenStorage, TextEntriesStorage} from '../types/database'; // These now use new types
+import {requireTokenStorage} from './VocabularyIndex';
 
 export class ReadDatabaseService {
 	private readonly dataPath = DatabaseConfig.paths.data;
@@ -21,6 +22,14 @@ export class ReadDatabaseService {
 
 	private getGitHubPagesUrl(filename: string): string {
 		return `${this.githubPagesUrlBase}/${filename}`;
+	}
+
+	/** Strict membership lookup for processing, without sorting or materializing token arrays. */
+	async getTokenIds(): Promise<Set<string>> {
+		const tokens = requireTokenStorage(await this.readFile(DatabaseConfig.files.tokens));
+		return new Set([
+			...Object.keys(tokens.words), ...Object.keys(tokens.punctuationSigns), ...Object.keys(tokens.emojis),
+		]);
 	}
 
 	async getTokens(): Promise<Token[]> {

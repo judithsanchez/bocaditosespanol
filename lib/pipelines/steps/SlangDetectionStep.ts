@@ -1,3 +1,4 @@
+import {BatchStepOptions, resolveBatchSizes, validateBatchSize} from '../ContentBatching';
 import {PipelineStep} from '../Pipeline';
 import {ContentProcessingContext} from '../ContentProcessingPipeline';
 import {Logger} from '../../utils/index';
@@ -5,7 +6,7 @@ import {BatchProcessor} from '../../utils/BatchProcessor';
 import {GenericAIEnricher} from '../../utils/GenericAIEnricher';
 import {TokenAIEnrichmentFactory} from '../../factories/TokenAIEnrichmentFactory';
 import {TokenAIEnrichmentInstructionFactory} from '../../factories/TokenAIEnrichmentInstructionFactory';
-import {IWord, TokenType, Token} from '@/lib/types/token';
+import {WordToken, TokenType, Token} from '@/lib/types/token';
 import {AIProviderFactory} from '../../factories/index';
 import {
 	ACTIVE_PROVIDER,
@@ -14,7 +15,7 @@ import {
 	BatchOptions,
 } from '../../config/AIConfig';
 
-type SlangAIResponse = Pick<IWord, 'tokenId' | 'isSlang'>;
+type SlangAIResponse = Pick<WordToken, 'tokenId' | 'isSlang'>;
 
 type SlangBatchProgress = {
 	processedItems: number;
@@ -36,10 +37,11 @@ export class SlangDetectionStep
 {
 	private readonly logger = new Logger('SlangDetectionStep');
 	private readonly enricher: GenericAIEnricher;
-	private readonly batchProcessor: BatchProcessor<IWord>;
+	private readonly batchProcessor: BatchProcessor<WordToken>;
 	private readonly batchConfig = PROVIDER_BATCH_CONFIGS[ACTIVE_PROVIDER.type];
 
-	constructor() {
+	constructor(private readonly batchOptions: BatchStepOptions = {}) {
+		validateBatchSize(batchOptions.batchSize ?? resolveBatchSizes().slang);
 		const provider = AIProviderFactory.getInstance().getProvider(
 			AIStepType.SLANG_DETECTION,
 		);
@@ -53,7 +55,7 @@ export class SlangDetectionStep
 		this.logger.start('process');
 
 		const wordTokens = context.tokens.enriched.filter(
-			(token): token is IWord => token.tokenType === TokenType.Word,
+			(token): token is WordToken => token.tokenType === TokenType.Word,
 		);
 
 		if (wordTokens.length === 0) {
@@ -71,9 +73,9 @@ export class SlangDetectionStep
 		try {
 			const processedTokens = await this.batchProcessor.process({
 				items: wordTokens,
-				batchSize: this.batchConfig.batchSize,
+				batchSize: this.batchOptions.batchSize ?? resolveBatchSizes().slang,
 				options: this.batchConfig,
-				processingFn: async (batch: IWord[]): Promise<IWord[]> => {
+				processingFn: async (batch: WordToken[]): Promise<WordToken[]> => {
 					const schema = TokenAIEnrichmentFactory.createSlangSchema();
 					const instruction =
 						TokenAIEnrichmentInstructionFactory.createSlangInstruction();
@@ -114,6 +116,7 @@ export class SlangDetectionStep
 					});
 				},
 				onProgress: progress => {
+					this.batchOptions.onProgress?.({...progress});
 					this.logger.info('Slang detection progress', {
 						processed: progress.processedItems,
 						total: progress.totalItems,
@@ -123,7 +126,7 @@ export class SlangDetectionStep
 				},
 			});
 
-			const processedTokenMap = new Map<string, IWord>(
+			const processedTokenMap = new Map<string, WordToken>(
 				processedTokens.map(token => [token.tokenId, token]),
 			);
 
@@ -140,7 +143,7 @@ export class SlangDetectionStep
 			this.logger.info('Slang detection completed', {
 				processedTokens: context.tokens.enriched.length,
 				slangTokensFound: context.tokens.enriched.filter(
-					(t): t is IWord =>
+					(t): t is WordToken =>
 						t.tokenType === TokenType.Word && t.isSlang === true,
 				).length,
 			});

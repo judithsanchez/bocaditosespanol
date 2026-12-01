@@ -1,5 +1,19 @@
 # Content orchestrator: product flow
 
+## Current implementation — 2026-12-01
+
+Verified on `codex/orchestrator-efficiency` by source inspection and network-blocked stored-data replay. This update supersedes the persistence/finalization claims in the historical inspection below; it does not establish live AI quality.
+
+The eight enrichments remain in sequence. The orchestrator now separates batching, session checkpoints, vocabulary membership, validation and content assembly. Repeated eligible work is reused in bounded process memory (eight checkpoints / 16 MiB serialized snapshots), with an explicit fresh-run option. Tokenization processes distinct sentence content once; membership uses a set refreshed once per run. Batch defaults, prompts, AI configuration, provider calls, retries and timeouts are unchanged. Parallelism remains deferred because existing request/limiter behavior cannot safely support it without calling-layer changes.
+
+Default processing writes nothing. Sentence/content payloads are never persisted by the orchestrator; optional vocabulary mode currently withholds nonempty words whose final stages cannot certify success. Historical data and separate legacy write-service methods remain intact. Sentences finalize only after translation and insight validation, and word errors are no longer blanket-finalized.
+
+Only validated consecutive stages enter cache. Nonempty cognate/slang/grammar stages remain unverified and rerun, since default flags and swallowed errors cannot establish success. Their preexisting grammar schema/consumer mismatch is unresolved. All outputs still return; inspect metrics rather than assume completeness. Known-vocabulary replay reused eight stages; four-new-word replay reused five. Real AI quality, billing and latency were not measured.
+
+See the [implementation guide](../../lib/pipelines/ContentProcessingPipeline.md) for options, limits and verification, and the [task](../tasks/orchestrator-efficiency.md) for delivery status.
+
+## Historical inspection — 2026-11-30
+
 Verified by source inspection on 2026-11-30. No end-to-end AI job was run for this note; the flow below describes implementation, not verified output quality. Consult [development](development.md) for validation status.
 
 ## Purpose and boundaries
