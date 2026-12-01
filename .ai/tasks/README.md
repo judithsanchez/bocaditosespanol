@@ -4,7 +4,7 @@ Task files are the source of truth for work status. This board is a small naviga
 
 | Task | Status | Purpose |
 | --- | --- | --- |
-| [Shared AI setup](shared-ai-setup.md) | in-progress | Shared instructions, knowledge, and milestone-based task records |
+| [Shared AI setup](shared-ai-setup.md) | blocked | Shared instructions, knowledge, and milestone-based task records |
 
 ## Working rules
 
