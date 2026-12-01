@@ -4,6 +4,7 @@ Use this folder for durable project facts, decisions, constraints, and focused t
 
 ## Sources and current context
 
+- [Database design workshop](database-design.md): proposed diagrams, open questions and agreed decisions for the future Prisma model; not implemented.
 - [Dictionary evolution](dictionary-evolution.md): initial enrichment, owner comments, expressions, regional meanings, song references, and relationship analysis.
 - [Learning insights](learning-insights.md): meaningful units, contextual translations, mixed-level explanations, and intended AI context.
 
@@ -15,6 +16,7 @@ Use this folder for durable project facts, decisions, constraints, and focused t
 - [Storage and data lifecycle](storage.md): temporary JSON storage, testing-only data, and the planned non-relational database.
 - [LRCLIB](dependencies/lrclib.md): lyric API endpoints, access, rate limits, and prototype limitations.
 - [YouTube](dependencies/youtube.md): embedded player API, playback controls, and synchronization limitations.
+- Grammar candidates (investigated, not integrated): [Apertium](dependencies/apertium.md), [UniMorph](dependencies/unimorph.md), [conjugator](dependencies/conjugator.md), [Kaikki/Wiktionary](dependencies/kaikki.md), [FreeLing](dependencies/freeling.md), [spaCy](dependencies/spacy.md), [Verbix](dependencies/verbix.md). See the [comparison and executed probes](../research/spanish-morphology-tools.md).
 - [Features](features.md): behavior present in source and practical limitations.
 - [Development](development.md): setup prerequisites, commands, and validation baseline.
 - [Lyric retention decision](decisions/lyric-retention.md): owner-selected excerpts and browser-local cache eligibility, song-linked vocabulary data, and no learner progress saving.

@@ -6,6 +6,8 @@ Save reusable investigations here: external APIs, platform behavior, technical o
 
 | Investigation | Status | Last checked |
 | --- | --- | --- |
+| [Spanish morphology tools](spanish-morphology-tools.md): seven individual investigations, free access, executed probes and storage implications | initial assessment complete; local storage/all supported forms accepted; tool pending | 2026-12-01 |
+| [Database model choice](database-model-choice.md): PostgreSQL versus document storage, dictionary relationships and AI/frontend contracts | recommendation complete; design discussion underway | 2026-12-01 |
 | [Dutch public lyrics teaching](netherlands-public-lyrics-teaching.md): educational exceptions, fragments, financial exposure and proposed word/grammar indexing | complete to preliminary scope; legal clearance unresolved | 2026-12-01 |
 | [YouTube links and synchronized lyrics](youtube-synchronized-lyrics.md): transcript access, free lyric APIs, exact-video timing and no-persistence design | complete; LRCLIB lyric permission not established; runtime validation unresolved | 2026-12-01 |
 
