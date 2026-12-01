@@ -1,16 +1,12 @@
 # Feature inventory
 
-Evidence: source inspected on 2026-11-30. "Present in source" does not mean verified end to end. The [project README](../../README.md) describes this as a historical, unmaintained application and records earlier runtime and validation failures.
+Evidence: source inspected on 2026-11-30 during [frontend removal](../tasks/remove-frontend.md). Source presence does not establish successful execution.
 
-| Capability | What exists in source | Evidence / limits |
+| Capability | Retained implementation | Limits |
 | --- | --- | --- |
-| Song catalogue | Fetch songs and filter by title or interpreter | [Selector](../../app/songs/page.tsx); depends on the songs API and configured data source |
-| Song activity | Cached content with API fallback, video player, and playback controls | [Activity](../../app/songs/[id]/page.tsx); runtime not checked here |
-| Sentence modes | Show all, hide sentence translations, or listening practice | [Sentence](../../components/Sentence.tsx); listening mode includes input and answer feedback |
-| Word exploration | Select tokens and show translation details | [Sentence](../../components/Sentence.tsx), [TokensTranslations](../../components/TokensTranslations.tsx); depends on enriched token data |
-| Answer comparison | Normalize case, diacritics, whitespace, and selected punctuation before equality comparison | [Sentence](../../components/Sentence.tsx); not a complete spelling or comprehension assessment |
-| Content enrichment | Pipeline steps for sentences, senses, cognates, slang, and grammar | [Pipeline](../../lib/pipelines/ContentProcessingPipeline.ts); ingestion and external AI calls unverified |
+| Content enrichment | [Pipeline](../../lib/pipelines/ContentProcessingPipeline.ts) and steps for sentences, senses, cognates, slang, grammar | Existing type and test failures; live AI not exercised |
+| JSON reading and persistence | [Services](../../lib/services/) | Configured local/remote sources; writes not exercised |
+| Content models | [Types](../../lib/types/) for songs, book excerpts, video transcripts, tokens and sentences | Models do not establish finished user experiences |
+| Saved data | [JSON files](../../docs/data/) | Preserved unchanged; no migration |
 
-Types and pipeline branches also describe book excerpts and video transcripts. They do not establish complete user-facing experiences for those content types. New proposed features belong in [tasks](../tasks/README.md) until implementation evidence supports adding them here.
-
-Update this page when observable behavior or a documented limitation changes, not after every internal refactor. Link to new verification evidence and keep source inspection distinct from runtime checks.
+The song catalogue, video player, sentence modes, token UI, answer comparison UI, and API routes have been removed. They remain historical features in Git history. There is no current user-facing application or replacement command-line interface. Public hosting remains [paused](hosting.md).
