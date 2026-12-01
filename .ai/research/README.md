@@ -6,6 +6,7 @@ Save reusable investigations here: external APIs, platform behavior, technical o
 
 | Investigation | Status | Last checked |
 | --- | --- | --- |
+| [Dutch public lyrics teaching](netherlands-public-lyrics-teaching.md): educational exceptions, fragments, financial exposure and proposed word/grammar indexing | complete to preliminary scope; legal clearance unresolved | 2026-12-01 |
 | [YouTube links and synchronized lyrics](youtube-synchronized-lyrics.md): transcript access, free lyric APIs, exact-video timing and no-persistence design | complete; LRCLIB lyric permission not established; runtime validation unresolved | 2026-12-01 |
 
 ## Save an investigation
