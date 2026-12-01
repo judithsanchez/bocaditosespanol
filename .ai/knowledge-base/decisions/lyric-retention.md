@@ -3,35 +3,43 @@ status: accepted
 date: 2026-12-01
 ---
 
-# Memory-only lyrics; persistent progress and independent vocabulary
+# Excerpt lessons; browser-local excerpt cache and independent vocabulary
 
 ## Context
 
 Bocaditos needs interactive song exercises without retaining a lyric collection. The user confirmed this direction on 2026-12-01. This records a product decision, not completed implementation or legal clearance.
 
+## Desired outcome and data boundary
+
+The owner curates excerpts for a free public Spanish-learning experience using official YouTube embeds and LRCLIB. Learners interact with the chosen material; they do not choose the excerpts or cache policy. The data boundary is the central requirement. The app must not reveal the full song through successive excerpts.
+
 ## Decision and rationale
 
-- Fetch lyrics on demand into browser page memory. Keep lyric sentences, translations, ordered tokens and song-derived exercise text transient too.
-- Do not persist lyric content in server storage, localStorage, sessionStorage, IndexedDB, service-worker caches, logs, analytics, error reports or backups. Use no-store requests where supported; exclude lyric payloads from the existing persistence pipeline.
-- Clear application references on song change and lesson exit. Browser memory management is not a guarantee of physical secure erasure.
-- Persist progress using non-lyric identifiers and values: video/provider IDs, playback position, completion and scores. Do not store quoted answers or enough ordered token/position data to reconstruct lyrics.
-- Persist independent vocabulary: words/lemmas, grammatical facts, learner mastery, and independently authored or appropriately licensed definitions/examples. Do not use lyric sentences as saved examples or reconstruct songs through word ordering.
-- Restore progress on a return visit and refetch lyrics. Missing or changed provider records must be handled; offline lyric access is not supported.
-- The persistence location/schema for progress and vocabulary remains to be selected. This decision grants no authorization to delete or migrate existing test data.
+Updated by explicit user clarification on 2026-12-01: use selected lyric excerpts for lessons, not access to the entire song through successive fragments. The project owner chooses which excerpts are displayed and which may be cached in the learner's localStorage; learners do not select excerpts. Persist independent words/lemmas linked to song IDs as project data, not as a learner save-word feature. This supersedes the earlier memory-only requirement for excerpts; full lyric payloads remain transient.
 
-## Fragment-based lessons: additional mitigation direction
+- Do not persist lyrics or excerpts on the application server, in logs, analytics or backups. The selected exception is browser-local excerpt storage.
+- Persist independent vocabulary with unordered song-ID associations; do not save ordered words or positions that reconstruct songs. Use original or appropriately licensed definitions/examples.
+- No learner progress saving. Completion, scores, mastery and playback-resume persistence are out of scope. This supersedes the earlier progress-persistence decision.
+- No learner feature for saving interesting words. The independent word-to-song index is project data; its storage location/schema remains undecided.
+- Display and cache eligibility are separate owner-controlled choices. Only explicitly selected excerpts may enter localStorage; do not automatically cache every displayed excerpt or full fetched lyrics.
+- Excerpt cache duration, size limits, removal controls, rights-withdrawal handling and cross-lesson cumulative coverage remain unresolved. localStorage does not expire automatically; expiry must be implemented explicitly.
+- Grammar tags/counts for discovery remain a proposed extension, not an accepted schema.
 
-On 2026-12-01 the user also selected fragment-based lyric presentation as an intended mitigation. Prefer limited excerpts supporting original language explanations and independent practice examples. This is a product direction, not implemented behavior or established legal protection.
+## Provider selection and accepted risk
 
-Showing the whole song one fragment at a time is not assumed to satisfy quotation rights. Exact excerpt limits and cumulative coverage remain to be designed; there is no automatic safe word count. Public access, source permissions, attribution and the lesson's actual purpose must be assessed. See the [Dutch legal research](../../research/netherlands-public-lyrics-teaching.md), which also records the proposed word-to-song/grammar index as an unresolved option.
+On 2026-12-01 the user selected free LRCLIB for the current personal, for-fun project and explicitly accepted the unresolved lyric-rights risk after reviewing the research. Keep Musixmatch only as a future licensing lead; no paid-provider integration or further licensing investigation is currently requested. Personal motivation does not change the previously selected public audience.
 
-## Alternatives and tradeoffs
+Continue with selected lesson excerpts, browser-local excerpt caching and independent vocabulary linked by song IDs. This acceptance does not establish legal permission, change the documented evidence, or mean the design is implemented. Preserve the research for future reconsideration rather than repeatedly reopening the same provider choice without new evidence or a scope change.
 
-Browser lyric caching, including sessionStorage and expiring localStorage, is deferred. Memory-only use requires a new fetch after reload but minimizes retained lyric data. Progress and vocabulary supply continuity without saving lyric text.
+## Legal assessment and alternatives
+
+This is the chosen product direction, not legal clearance. Browser-local caching is persistent reproduction; user-side location does not itself establish an exemption. Limited excerpts supporting original explanations are a potential quotation-based approach, subject to purpose, proportionality, lawful publication and attribution. There is no safe percentage or word count, and less than 100% does not automatically qualify.
+
+The [Dutch legal research](../../research/netherlands-public-lyrics-teaching.md) separates the accepted direction from legal findings. A licensed catalogue is a deferred alternative, not a prerequisite the user has adopted. Any provider agreement must cover excerpts, exercises, processing and local caching.
 
 ## Consequences and verification
 
-The [LRCLIB prototype](../dependencies/lrclib.md) verified live loading and session clearing; full application enforcement and progress persistence are not implemented. Future implementation must check persistence, logging and telemetry boundaries and confirm that stored records cannot reconstruct songs. Existing core JSON persistence does not automatically meet this decision.
+The [LRCLIB prototype](../dependencies/lrclib.md) verified live loading and session clearing; the selected excerpt cache and full application enforcement are not implemented; learner progress saving is excluded. Future implementation must check persistence, logging and telemetry boundaries and confirm that stored records cannot reconstruct songs. Existing core JSON persistence does not automatically meet this decision.
 
 Risk objective: minimize exposure. This architecture and fragment presentation do not establish permission or cap liability at removal of the app. No warning before a claim is assumed. The intended audience is anyone on a public website; public-release permissions remain unresolved. The [Dutch/EU legal research](../../research/netherlands-public-lyrics-teaching.md) now supplies the jurisdiction-focused assessment, including damages and legal costs; earlier US examples are not a Dutch liability estimate.
 

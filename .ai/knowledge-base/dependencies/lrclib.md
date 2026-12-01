@@ -2,6 +2,8 @@
 
 Checked 2026-12-01. Used in the standalone prototype; not integrated into the project core. Free anonymous reads; no API key required.
 
+Selected for the current personal project on 2026-12-01; see the [provider and retention decision](../decisions/lyric-retention.md). Prototype observations below do not describe the planned localStorage excerpt cache.
+
 ## API use
 
 - `GET https://lrclib.net/api/v2/search`: metadata and availability flags; beta, maximum 20 results, no pagination. `q` overrides structured filters.
