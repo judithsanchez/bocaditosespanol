@@ -12,6 +12,8 @@ Confirmed on 2026-12-01: the song learning activity opens only when required sen
 
 Do not open an incomplete activity and fill in required information during use. Subsequent dictionary improvements and word relationships can happen later; this does not defer the required initial enrichment of new words. Completion of insight analysis does not require an insight on every sentence: the existing insight instructions intentionally select useful learning opportunities. This readiness rule is product intent, not an implemented gate.
 
+Clarification D23 accepted 2026-12-02: completed analysis that leaves grammar genuinely unresolved does not block the song when other required preparation is complete. Hide all song-level grammar information, without learner-facing uncertainty labels or alternative analyses; retain translations and supported word meanings. Keep unresolved status internally and do not label it complete or convert absent grammar counts to zero. This is a specific exception to the earlier readiness wording, not permission to skip analysis or ignore provider failures.
+
 ### Preparation failures
 
 Confirmed on 2026-12-01: retry temporary preparation failures automatically with a limit. Preserve successful work for reuse within the applicable retention boundaries. If required information is still unavailable after retries, show that the song could not be prepared and offer a retry action. Keep the incomplete activity closed, and do not save failed word enrichment as complete. Retry counts, delay, and classification of temporary failures remain implementation choices. This is intended behavior, not verification of the existing batch retry implementation.
@@ -26,7 +28,7 @@ Show preparation status and let the learner cancel preparation and choose anothe
 
 Confirmed on 2026-12-01: initially, users choose from a supplied song catalogue rather than submit arbitrary YouTube songs. Catalogue references are distinct from a server-side history of completed processing.
 
-Workshop clarification D21: use a YouTube video ID as the minimal song reference. This identifies the video, not a verified lyric-source match. Any additional identifier needed for reliable pairing remains open.
+Workshop clarification D27 (2026-12-02) supersedes the ID-only scope: the song record includes its YouTube video ID, title and one or more artists, plus grammar-frequency and selected vocabulary relationships. This identifies the video, not a verified lyric-source match. Any additional identifier needed for reliable pairing remains open.
 
 Recommended catalogue behavior: associate each item with its intended recording and lyric-source record; do not treat live performances, remixes, covers, and studio recordings as interchangeable. Cached learning material should correspond to the selected pairing. The catalogue-maintenance process and pairing verification remain open; a catalogue entry alone does not establish verified synchronization. This direction neither authorizes lyric persistence nor introduces a human approval gate for enrichment.
 
@@ -52,7 +54,7 @@ Confirmed: preserve previous entry versions so bad updates can be undone. Includ
 
 Selected words or meanings may reference songs that showcase interesting vocabulary, using identifiers such as a YouTube ID. This supports discovery and learning, rather than marking a word as defective or establishing that a song has already been processed.
 
-Later discovery should also support grammatical-topic occurrence counts, including combined criteria such as reflexive preterite and present subjunctive. The user selected full-song temporary analysis on 2026-12-01. Persist aggregates, not sentences or occurrence positions; track coverage so incomplete analyses are not mistaken for complete counts. The [D21 diagram and proposal](database-design.md#minimal-song-reference-and-future-grammar-discovery) retain this as a future iteration, with detailed counting and schema rules still open.
+Later discovery should also support grammatical-topic occurrence counts, including combined criteria such as reflexive preterite and present subjunctive. The user selected full-song temporary analysis on 2026-12-01. Persist aggregates, not sentences or occurrence positions; track coverage so incomplete analyses are not mistaken for complete counts. D27 brings the [song model](database-design.md#minimal-song-reference-and-future-grammar-discovery) into the current concrete-schema design, with detailed counting rules still open. Do not store lyrics or sentence translations in the database.
 
 Initial interesting-vocabulary categories are expressions, slang, and regional meanings, confirmed on 2026-12-01. More detailed selection criteria and automation remain undecided. Retain references within the boundaries of the [lyric retention decision](decisions/lyric-retention.md); this feature does not authorize saving a complete ordered word list or reconstructing lyrics from dictionary associations.
 
@@ -89,6 +91,10 @@ Names, vocal sounds, and invented forms must not automatically become ordinary d
 - Preparation latency/cost limits, concurrency, and future enrichment schedules.
 
 No runtime changes, AI jobs, or data migrations were performed to create this note.
+
+## English comparison words
+
+D25 accepted 2026-12-02: record the particular English comparison word and its assessment for a Spanish meaning, separately from that meaning's valid English translations. A misleading English comparison need not be a translation. Avoid a word-wide cognate/false-friend flag without a comparison target. Exact assessment fields remain part of the contract design; see the [meaning model](database-design.md#current-piece-meanings-usage-and-english-comparisons).
 
 ## Regional usage
 

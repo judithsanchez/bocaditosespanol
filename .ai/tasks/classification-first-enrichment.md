@@ -14,11 +14,11 @@ Scope clarification D18: do not implement or optimize dictionary refresh trigger
 
 ## Done when
 
-- [ ] Finalize occurrence, lexical-candidate, enum/unknown and grammatical-group contracts against the agreed domain model. Preserve multiple coherent analyses; distinguish occurrence selection from dictionary possibilities.
+- [ ] Finalize occurrence, lexical-candidate, enum/unknown contracts against the agreed domain model. Preserve multiple coherent analyses; distinguish occurrence selection from dictionary possibilities.
 - [ ] Reuse programmatic classifications and lexical alternatives; integrate only necessary gap/disambiguation work into the sentence-analysis AI operation alongside literal/natural translations. Avoid a mandatory extra classification call. Never replace original context with only a lemma.
 - [ ] Select and validate the programmatic morphology source(s), map native features, populate all supported forms on entry creation, and preserve versions, conflicts and unsupported results explicitly.
 - [ ] Account for every required existing grammar responsibility before retiring `GrammaticalEnricherStep`; preserve meanings, regional/register information, cognates and learning insights. Incomplete data must not be published as complete.
-- [ ] Map `apretado` to supported verb-participle/adjective alternatives; retain `haber` and `pensar` canonical entries with `he`/`pensado` form records and temporary compound-group analysis.
+- [ ] Map `apretado` to supported verb-participle/adjective alternatives; retain `haber` and `pensar` canonical entries with `he`/`pensado` form records. D24 excludes a separate compound-group output requirement from this iteration.
 - [ ] Preserve literal/natural sentence translation delivery, existing in-memory reuse and fresh-run behavior; exclude sentence text/translations/occurrence links from durable storage and logs. Preserve only the explicitly accepted source-excerpt browser cache exception.
 - [ ] Verify identifier/coverage validation, enum rejection, ambiguity, failed/partial tool results, provenance, reuse and privacy boundaries with appropriate authorized checks. Do not add test files/frameworks without explicit authorization.
 - [ ] Measure or clearly qualify quality, requests/token use and latency; compare existing check results with the dated baseline. No hypothetical savings presented as measured results.

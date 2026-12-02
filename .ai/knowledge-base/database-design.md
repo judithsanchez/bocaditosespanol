@@ -53,8 +53,14 @@ Canonical expression entries and components are deferred to Piece 2. Homographs 
 | D11 | Geographic usage supports both countries and broader regions. Unspecified geography remains unknown, not universal usage. | Accepted 2026-12-01 |
 | D19 | Predictable diminutives retaining the base lexical category and meaning reuse applicable base senses through an explicit formation analysis. Preserve the written form, grammar and diminutive information; create a separate entry for an established distinct lexical meaning. | Accepted 2026-12-01 |
 | D20 | Preserve separate lexical identities for pronominal verbs when their meanings differ. Identify candidates programmatically, consult lexical evidence and context, and use contextual AI for unresolved cases. A clitic or suffix alone does not establish a new entry. | Principle accepted 2026-12-01; identification direction accepted 2026-12-02; resolver unimplemented |
-| D21 | Use a YouTube video ID as the minimal song reference. Later support selected vocabulary/sense links and grammatical-topic occurrence counts, including combined criteria and compound-group counting. Analyze the full song temporarily; retain aggregates and coverage, not lyrics or occurrence positions. | Direction confirmed 2026-12-01 and counting principles accepted 2026-12-02; future iteration, physical schema and exact metrics open |
+| D21 | Use a YouTube video ID as the minimal song reference. Later support selected vocabulary/sense links and grammatical-topic occurrence counts, including combined criteria and compound-group counting. Analyze the full song temporarily; retain aggregates and coverage, not lyrics or occurrence positions. | Direction confirmed 2026-12-01 and counting principles accepted 2026-12-02; scope expanded for concrete design by D27; physical fields and exact metrics open |
 | D22 | Preserve accents in exact written-form identity and lookup; `se` and `sé` remain distinct, with multiple analyses allowed for `sé`. Any accent-insensitive search only suggests alternatives and cannot merge or silently correct forms. | Accepted 2026-12-02 |
+| D12 | Confirmed spelling variants share the canonical dictionary entry and applicable meanings, while preserving each searchable written form and the original spelling in the activity. Similarity alone cannot establish equivalence; linked spellings do not make every sense interchangeable. | Accepted 2026-12-02; relation fields and resolver remain unimplemented |
+| D23 | When completed analysis leaves grammar uncertain or unsupported, keep the song usable once other required preparation is complete and hide its song-level grammar information. Do not show uncertain alternatives or an uncertainty label to learners. | Accepted 2026-12-02; not implemented |
+| D24 | Current sentence display uses whole-sentence translations; do not require a separate grammatical-group object, explanation or frontend/API contract. Retain compound recognition as a possible internal need for future song grammar counts. | Scope clarified 2026-12-02; prior group-output proposal deferred |
+| D25 | Each meaning-level English comparison stores the specific English word and its assessed relationship, separately from valid translation alternatives. A cognate/false-friend flag alone is insufficient. | Accepted 2026-12-02; precise assessment fields remain to be specified |
+| D26 | Use separate Prisma persistence, operation-specific Zod validation and frontend response contracts, sharing domain concepts and enum definitions with explicit validation/mapping. | Accepted 2026-12-02; concrete schemas now being drafted |
+| D27 | Expand the song model to include YouTube video ID, title, one or more artist names, grammatical-topic frequencies and selected vocabulary associations. Bring these fields into the current concrete-schema design. Never store lyrics or sentence translations in the database. | Accepted 2026-12-02; revises D21 minimal-record scope, physical fields proposed next |
 | D18 | Freeze refresh triggers and update/revision-workflow optimization for a later iteration. Preserve the diagram and future requirements; focus current work on initial enrichment, validation, persistence and reuse. | Accepted 2026-12-01 |
 | D15 | Use programmatic classification first; AI uses original sentence context for gaps/ambiguity. Both producers map to enums. Replace the separate AI grammar-generation pass once required responsibilities are covered; populate supported forms programmatically. | Accepted 2026-12-01; [decision and implementation backlog](decisions/classification-first-enrichment.md) |
 | D16 | Deliver both literal and natural sentence translations, retained only in permitted process/activity memory, not durable storage. Existing explicitly selected source-excerpt cache permission does not extend to sentence translations. | Confirmed 2026-12-01 |
@@ -105,11 +111,10 @@ Inflection and derivation are different relationships: `rápidas` can reuse adje
 | --- | --- | --- | --- |
 | D17 | How much accepted revision history should a future refresh workflow retain? | Earlier proposal retained for later discussion; no retention policy selected. | Deferred under D18 |
 | D04 | How should derived and pronominal words retain separate lexical identities within the accepted general entry/form model? | D19 covers predictable diminutives; D20 accepts distinct pronominal meanings. Use lexical evidence plus context, not automatic stripping of `se`. | Other derivation rules and identification contract remain open |
-| D12 | How should nonstandard/stylized spellings such as the user-supplied `saoko` → `saoco` pair resolve? | Preserve original forms and add typed, evidence-bearing spelling-variant links; only accepted mappings participate in canonical lookup. | Proposal awaiting discussion; no resolver selected |
-| D14 | How should adjective/participle alternatives and multi-token compound tenses be represented? | Keep reusable lexical/form alternatives in the dictionary; retain individual tokens and a separate occurrence-based grammatical-group analysis in the temporary activity. | Proposal awaiting discussion; no parser or output contract selected |
+| D14 | How should adjective/participle alternatives be represented? | Keep reusable coherent lexical/form alternatives in the dictionary. Separate compound-group output is excluded from this iteration under D24. | Word-analysis fields remain proposed; group contract deferred |
 | D08 | In a future iteration, should expression recognition allow intervening words or only adjacent components? | Consider controlled gaps and inflected components separately from word morphology. | Deferred under D10; no current decision needed |
 
-D03 now requires all supported forms when adding an entry. The unresolved questions concern lexical identity, tool choice and representation, not whether to persist forms. The next discussion is how unresolved linguistic analyses appear in the output contract; existing preparation requirements remain in force. Expressions and refresh/revision workflows are deferred under D10/D18.
+D03 now requires all supported forms when adding an entry. The unresolved questions concern lexical identity, tool choice and representation, not whether to persist forms. D23 settles the learner-facing treatment of unresolved grammar; the next discussion is how the accepted domain maps to operation/output contracts; existing preparation requirements remain in force. Expressions and refresh/revision workflows are deferred under D10/D18.
 
 ## Canonical reuse and contextual classification
 
@@ -200,9 +205,9 @@ When `hablemos` introduces an unknown entry, first resolve its candidate lexical
 
 Recommended indexes are written-form language/spelling and form-analysis entry/form references. Candidate integrity rules must keep an analysis's entry consistent with its morphology revision and prevent duplicate feature bundles within the same revision. JSON may hold variable grammatical features, while identity and relationships remain relational. Representation of compound forms and safe initial publication still need design. Detailed refresh/rollback workflow is deferred under D18; source/version and completeness metadata remain useful now. Local here means application-owned persistence, not browser localStorage.
 
-## Proposed refinement: spelling variants
+## Accepted refinement: spelling variants
 
-The user's `saoko`/`saoco` example exposes a relationship beyond inflection. A spelling variant (*variante gráfica*) can point to another written form while preserving what the learner actually sees. A deliberate artistic spelling is not automatically a typo. [Research and evidence limits](../research/spelling-variants.md) distinguish the general concept from verification of this particular pair.
+D12 accepted 2026-12-02: confirmed spelling variants share an entry and applicable meanings; preserve both searchable spellings and the original activity text. This accepts the relationship policy, not the linguistic verification of every example. The user's `saoko`/`saoco` example exposes a relationship beyond inflection. A spelling variant (*variante gráfica*) can point to another written form while preserving what the learner actually sees. A deliberate artistic spelling is not automatically a typo. [Research and evidence limits](../research/spelling-variants.md) distinguish the general concept from verification of this particular pair.
 
 ```mermaid
 flowchart TD
@@ -249,7 +254,7 @@ The accepted outcome is one reusable base meaning inventory with searchable deri
 
 ## Proposed refinement: lexical alternatives and grammatical groups
 
-The user's `apretado` and `he pensado en ti` questions distinguish lexical identity, word morphology and sentence-level construction. [Primary-source research](../research/participles-compound-tenses.md) supports the grammatical distinctions; concrete structures remain proposed D14.
+D24 clarification (2026-12-02): the user needs whole-sentence translations for display, not a separate grammatical-group output. Retain the compound diagram below only as a future/internal analysis illustration for D21 counting, not a current API/frontend requirement. The user's `apretado` and `he pensado en ti` questions distinguish lexical identity, word morphology and sentence-level construction. [Primary-source research](../research/participles-compound-tenses.md) supports the grammatical distinctions; concrete structures remain proposed D14.
 
 For `apretado`, preserve both a participle analysis of verb entry `apretar` and an adjective analysis linked to an adjective entry `apretado` with its own senses. Sentence context selects an interpretation; do not permanently assign a spelling one part of speech or flatten the adjective meanings into the verb. Illustrative authored contrasts: `He apretado el botón` uses the verbal participle; `Tenemos un horario muy apretado` uses the adjective. Some participial uses are less clear-cut, so allow unresolved alternatives rather than hard-code a universal neighboring-word rule. Exact entry identity and derivational links remain D04/D14.
 
@@ -263,13 +268,17 @@ flowchart TD
 
 This illustrates a temporary construction, not a new dictionary entry or stored lyric occurrence. `he` is present at the token level; the complete construction has compound-perfect tense. `pensado` alone does not carry finite person or that compound tense. Do not attach a context-specific tense or subject gender to its global form record. Within a `haber` compound tense, the participle does not agree with the subject.
 
-Proposed transient construction fields: temporary group ID, member occurrence IDs, member roles (auxiliary/main verb here), main lexical-entry reference, construction type, coherent group-level features and analysis status. Retain tokens for selection and dictionary navigation; clicking either component can also expose the group explanation. Use occurrence IDs, not canonical word IDs, to distinguish repeated appearances. Exact Zod shape, dependency/group detection, discontinuous groups and overlap rules remain open.
+Workshop topic 2 of 4: propose separate grammar dimensions with closed enum values where categorical: part of speech, verb form, mood, tense, person, number and applicable gender. Keep coherent alternative analyses separate; do not flatten all candidate features into one contradictory record. Features that do not apply are distinct from unknown features. A participle has a verb-form classification, not its own finite person; adjective alternatives remain separate analyses. Physical fields and exact enum vocabulary are not yet accepted.
+
+Current scope retains reusable word-form grammar and whole-sentence literal/natural translations. No group IDs, component-role payloads, group explanations, group-click interactions or extra group-analysis AI request are required. D23 continues to govern learner-facing grammar availability.
+
+Earlier proposal retained for future consideration only: a compound recognizer could use internal occurrence IDs, auxiliary/main-verb roles and construction features to count compound tenses once. D21 does not require any particular group object or expose it to learners. Parser choice, overlap/discontinuity handling and internal representation should be considered only when that feature is resumed.
 
 Dictionary persistence retains independent lexical entries (`haber`, `pensar`, and `apretado` where lexically appropriate), forms and validated grammar. D03 can also retain independently generated supported compound paradigm forms under the main verb with explicit structure; it does not authorize saving actual sentence groups, source positions or reconstructable ordered word lists. Temporary grouping here handles grammatical constructions and does not reintroduce the deferred persistent idiom/expression feature. No new generic grammar-rule database or additional AI call is required by the proposal; implementation strategy remains to be selected.
 
 ## Current piece: meanings, usage and English comparisons
 
-The existing [dictionary requirements](dictionary-evolution.md#regional-usage) already put regional/register information and meaning-dependent cognate/false-friend labels on senses. This diagram proposes the record structure; it does not add definition/example fields, expression extraction or new AI calls.
+D25 accepted 2026-12-02: each English comparison includes its English word and assessment, independently of the valid translation list. The existing [dictionary requirements](dictionary-evolution.md#regional-usage) already put regional/register information and meaning-dependent cognate/false-friend labels on senses. This diagram proposes the record structure; it does not add definition/example fields, expression extraction or new AI calls.
 
 ```mermaid
 flowchart TD
@@ -342,17 +351,17 @@ In that future iteration, the activity could highlight the matched words and all
 
 The storage diagram does not establish a source of expression records. No independent expression lexicon or extraction contract has been selected. D09 rules out generating an expression list for each dictionary word. Current sentence insight output is free-form explanatory text, not validated canonical expression records; it cannot be treated as an implemented expression importer. Existing insights may discuss idioms under their existing activity retention boundary without creating persistent expression records. No sentence storage or new expression AI step is introduced by this proposal.
 
-The current iteration covers canonical word entries, shared senses, local grammar and supported word forms, meaning-specific usage, and the remaining agreed lifecycle/catalogue contracts. The next active design piece is the handling of unresolved linguistic analyses in operation/output contracts; expression-specific tables, recognition rules and acquisition remain deferred.
+The current iteration covers canonical word entries, shared senses, local grammar and supported word forms, meaning-specific usage, and the remaining agreed lifecycle/catalogue contracts. The next active design piece is mapping accepted domain and availability rules into operation/output contracts; expression-specific tables, recognition rules and acquisition remain deferred.
 
 ## Pronominal identity and accent-sensitive lookup
 
-Clarified 2026-12-01 and accepted 2026-12-02. D20 accepts the identity and identification direction, not an implemented recognizer. Identification follows D15: obtain morphological candidates, consult accepted lexical entries and pronominal usage information, then resolve the occurrence using its sentence. Contextual AI assists gaps or unresolved alternatives; uncertainty stays explicit. Recognizing `ir` plus a clitic does not alone establish the lexical meaning of `irse`. Separate tokens in `me voy` can identify a pronominal use through a temporary grammatical group. Productive reflexive use, such as washing oneself, does not automatically create a new dictionary entry. Reflexive and pronominal are distinct classifications.
+Clarified 2026-12-01 and accepted 2026-12-02. D20 accepts the identity and identification direction, not an implemented recognizer. Identification follows D15: obtain morphological candidates, consult accepted lexical entries and pronominal usage information, then resolve the occurrence using its sentence. Contextual AI assists gaps or unresolved alternatives; uncertainty stays explicit. Recognizing `ir` plus a clitic does not alone establish the lexical meaning of `irse`. Sentence context can identify the pronominal use in `me voy` without requiring a separate group object in the output (D24). Productive reflexive use, such as washing oneself, does not automatically create a new dictionary entry. Reflexive and pronominal are distinct classifications.
 
 Accepted lookup invariant D22: preserve accents in written-form identity and exact matching. `se` and `sé` are distinct forms; `sé` can map to `saber` (present indicative, first-person singular) or `ser` (affirmative imperative, second-person singular). Sentence context selects the occurrence interpretation. Accent-insensitive search may suggest alternatives but must not merge entries or silently correct missing accents. The different uses of unaccented `se` also need context; its presence alone does not establish reflexivity. Sources and evidence limits: [pronominal forms and accents](../research/pronominal-forms-and-accents.md).
 
 ## Minimal song reference and future grammar discovery
 
-D21 records the user's desired minimal catalogue reference and later discovery feature. A YouTube video ID identifies the selected video; lyric-source matching and synchronization still require validation during preparation. The ID alone is not evidence of the correct lyric match. Whether reliable repeatable pairing ultimately needs an additional source identifier remains open.
+D21 records the earlier minimal catalogue reference and discovery feature. D27 (2026-12-02) expands the current schema-design scope to title, artists, grammatical-topic frequencies and selected vocabulary associations; the video-ID-only record is no longer the complete intended song model. A YouTube video ID identifies the selected video; lyric-source matching and synchronization still require validation during preparation. The ID alone is not evidence of the correct lyric match. Whether reliable repeatable pairing ultimately needs an additional source identifier remains open.
 
 The user explicitly selected **full-song temporary analysis** for grammatical-topic counts. Only aggregate results would persist. This does not expand which excerpts learners may see or cache, authorize an ordered occurrence index, or reopen expression detection. Sentence text, timestamps, token positions and contextual token/group records remain temporary.
 
@@ -374,20 +383,48 @@ The user accepted the counting principles below on 2026-12-02. Exact fields, met
 - Keep aggregate analysis coverage, unresolved counts and an appropriate denominator alongside counts so a partial analysis is not presented as complete, and a longer song does not automatically rank as denser. Exact metrics, minimum counts, source/version fields and thresholds remain open.
 - Selected `saoco` links can target the canonical entry or a particular accepted sense. These are unordered discovery associations, not a complete occurrence list or lyric reconstruction. Actual song/meaning associations still require evidence; none are asserted here.
 
-The future computation would inspect temporary contextual analyses and aggregate them; it must not infer actual usage from every possible dictionary analysis of a form. No new AI calls, prompts, parser, processing trigger or scheduled refresh is selected by this proposal. Discovery remains future scope; current dictionary design should leave room for these relationships.
+The future computation would inspect temporary contextual analyses and aggregate them; it must not infer actual usage from every possible dictionary analysis of a form. No new AI calls, prompts, parser, processing trigger or scheduled refresh is selected by this proposal. D27 brings these relationships into the current concrete schema design. Implementing discovery analysis or changing AI calls remains separate work.
 
-## Next discussion: unresolved linguistic analyses
+## Accepted behavior: unresolved grammar
 
-Existing requirements already distinguish genuine uncertainty from a failed provider request and require initial enrichment before opening an activity. Settle the learner-facing representation and persistence consequences before defining Prisma/Zod/frontend fields. Proposed behavior for discussion:
+D23 accepted 2026-12-02: if completed analysis cannot confidently resolve the grammar, the song remains usable once its other required preparation is complete. Hide the song's grammar information as a whole; do not replace it with learner-facing alternatives or a “Grammar uncertain” label. Translations and supported word meanings remain available. This supersedes the previous proposal to display uncertainty and refines the earlier all-enrichments-ready rule for this specific outcome.
 
-| Analysis outcome | Proposed representation | Persistence consequence |
+Keep uncertainty explicit internally. Hiding song grammar does not discard independently supported dictionary facts or publish a guessed mapping. Missing or withheld grammar is not a zero occurrence count. Future song grammar profiles must respect this display boundary; detailed ranking behavior remains unselected. Provider failures and missing required processing results remain separate and follow the existing retry/readiness policy; D23 is about completed analysis with unresolved grammar.
+
+Next specify how persistent dictionary data, temporary contextual analysis and learner-facing output represent this distinction. Final status enum names and field placement remain open; no runtime or prompt change has been made.
+
+## Final workshop review: model and data contracts
+
+Topic 4 of 4, presented 2026-12-02. This consolidates the accepted concepts; the diagram is a conceptual overview, not a claim of finalized Prisma tables, cardinalities or field types. The contract separation was accepted as D26 on 2026-12-02. Concrete field/schema drafting is now authorized; no migration or runtime integration is implied.
+
+```mermaid
+flowchart TD
+    F["Written forms"] --> A["Form analyses and grammar"]
+    A --> E["Canonical dictionary entries"]
+    V["Confirmed spelling-variant links"] --> F
+    R["Diminutive and related-entry links"] --> E
+    P["Morphology sources and coverage"] --> A
+    E --> S["Individual meanings"]
+    S --> T["English translations"]
+    S --> U["Regional usage and register"]
+    S --> C["English comparison words and assessments"]
+```
+
+The relationship box summarizes existing distinctions rather than introducing one universal relation table: spelling links connect written forms, productive diminutives retain explicit formation information and applicable base meanings, and distinct derived/pronominal lexical identities remain separately addressable. Formation records also identify the observed written form. Multiple coherent form analyses and meanings remain supported. D12/D19/D20/D22 govern reuse and spelling identity.
+
+D27 expands the song catalogue beyond D21's minimal video ID: include title, artists, vocabulary/sense associations and aggregate grammar profiles in the current schema design. The earlier diagram remains as design history; exact records are to be drafted next. No source-sentence table, persistent contextual occurrence index, or current group-output object is introduced. Whole-sentence literal/natural translations remain temporary; the existing owner-selected source-excerpt browser-cache exception is unchanged. D23 hides song grammar when completed analysis leaves it unresolved, and D24 excludes a separate grammatical-group output. Definitions, examples, per-word expression generation and refresh-workflow optimization remain outside the agreed current scope.
+
+Accepted contract decision D26: use the same domain concepts and shared enum definitions across three purpose-specific shapes, with explicit validation/mapping between them:
+
+| Contract | Responsibility | Boundary |
 | --- | --- | --- |
-| Resolved with supporting evidence | Selected interpretation for the occurrence | Reusable accepted lexical facts may enter the dictionary; occurrence stays temporary |
-| Several supported alternatives remain | Explicitly ambiguous result with coherent alternatives, without choosing one arbitrarily | Preserve independently supported dictionary analyses; do not publish an unverified contextual selection |
-| No supported analysis after completed analysis | Explicit unresolved result; do not invent grammar or claim the word is invalid | Do not publish a guessed canonical mapping as accepted |
-| Provider failed or required result is missing | Processing failure, separate from linguistic uncertainty | Existing retry and readiness rules apply; failed work cannot be marked complete |
+| Prisma persistence model | Store reusable dictionary entries, forms, coherent analyses, meanings, usage, comparisons and source/coverage evidence | Application assigns database identities and controls publication; AI does not return a whole database record |
+| Operation-specific Zod schemas | Validate programmatic analyses and the particular enrichment requested from AI; validate temporary sentence outputs separately | Requested fields only, coherent analyses, known references and coverage checks; shape validation is not linguistic proof |
+| Frontend response types | Present the assembled dictionary information and temporary sentence translations/learning results | Expose what the screen needs, apply grammar availability rules, omit internal import/publication metadata |
 
-Open question: should the learner see labeled alternatives/unresolved grammar when analysis genuinely cannot settle it, provided all other required preparation is complete, or must such uncertainty also prevent opening the activity? This does not reopen refresh workflow optimization. Final enum names, whether statuses belong per feature/category, and exact publication constraints follow this product decision.
+For example, an operation enriching meanings could return English alternatives and supported meaning-level metadata, without database timestamps or all conjugations. A morphology adapter can supply form analyses under the same grammar vocabulary. The application validates and assembles these into persistent records and frontend results. D26 accepts this contract separation; concrete schemas are being drafted without changing current prompts or AI calls.
+
+After this review, draft exact schema fields, enum definitions, constraints and mappings against these boundaries. Unselected morphology tools, physical representation choices, source/coverage checks and browser excerpt-cache policy remain explicit implementation or later product work; the workshop does not claim these are resolved. Do not mark the design task complete merely because the conceptual review is presented.
 
 ## Saved diagram inventory
 
@@ -395,14 +432,15 @@ All workshop diagrams are stored as Mermaid source in version-controlled Markdow
 
 | Diagram | Location and status |
 | --- | --- |
+| Consolidated model | [Final workshop review](#final-workshop-review-model-and-data-contracts); accepted concepts consolidated; D26 contract separation accepted |
 | Shared forms and meanings | [Piece 1](#piece-1-shared-meanings-and-written-forms); accepted concepts |
 | Multiple grammatical analyses | [Piece 2](#piece-2-grammatical-alternatives-proposal); accepted ambiguity requirement, detailed structure illustrative |
 | Canonical entries and morphology lookup | [Morphology refinement](#piece-2-refinement-morphology-tools-and-canonical-entries); accepted behavior |
 | Tool-first processing | [Canonical reuse](#canonical-reuse-and-contextual-classification) and [D15 flow](decisions/classification-first-enrichment.md#accepted-processing-flow); accepted routing |
 | Core relational model | [Database impact](#database-impact-of-d03d06); accepted conceptual separation, fields illustrative |
-| Spelling variants | [Variant refinement](#proposed-refinement-spelling-variants); detailed relation proposal |
+| Spelling variants | [Variant refinement](#accepted-refinement-spelling-variants); D12 behavior accepted, detailed relation fields proposed |
 | Predictable diminutives | [Diminutive identity rule](#accepted-refinement-predictable-diminutives-and-lexical-identity); D19 accepted, physical schema pending |
-| Compound verbal groups | [Lexical alternatives and groups](#proposed-refinement-lexical-alternatives-and-grammatical-groups); temporary-output structure proposal |
+| Compound verbal groups | [Lexical alternatives and groups](#proposed-refinement-lexical-alternatives-and-grammatical-groups); retained for future/internal recognition under D24, not current output |
 | Meaning-specific metadata | [Meanings and usage](#current-piece-meanings-usage-and-english-comparisons); agreed meaning-level ownership, record details proposed |
 | Context and persistence boundary | [D13 flow](decisions/contextual-word-processing.md#temporary-input-and-result-boundary); accepted boundary |
 | Updates and revision history | [Future iteration](#future-iteration-enrichment-updates-and-revision-history); frozen under D18, including D17 retention |

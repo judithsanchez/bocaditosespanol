@@ -8,7 +8,7 @@ updated: 2026-12-02
 
 ## Outcome and scope
 
-Define the database in small diagrams, clarify product choices with the user, and document agreed semantics before drafting Prisma, AI/Zod and frontend contracts. Revisit older choices where necessary. This is design/documentation work; no runtime implementation, AI provider calls or migrations are authorized. The user explicitly authorized committing and pushing the accumulated design/research documentation on 2026-12-01.
+Define the database in small diagrams, clarify product choices with the user, and document agreed semantics before drafting Prisma, AI/Zod and frontend contracts. Revisit older choices where necessary. This is design/documentation work, expanded on 2026-12-02 to concrete Prisma/Zod/frontend schema drafts. No runtime integration, AI provider calls or migrations are authorized. The user explicitly authorized committing and pushing the accumulated design/research documentation on 2026-12-01.
 
 ## Done when
 
@@ -28,9 +28,9 @@ D15/D16 record the user-approved tool-first architecture and nonpersistent sente
 
 ## Next step
 
-D20 now accepts the programmatic/lexical/contextual identification direction; D22 accepts accent-sensitive lookup. D21's minimal video reference, combined-topic and compound-group counts, aggregate coverage and full-song temporary processing are accepted; discovery implementation and exact metrics remain deferred. Next resolve learner-facing ambiguity/unsupported-analysis handling and its readiness/persistence consequences using the [saved proposal](../knowledge-base/database-design.md#next-discussion-unresolved-linguistic-analyses), before finalizing operation enums and fields.
+D26 accepts the three-contract separation: Prisma persistence, operation-specific Zod validation and frontend response types with shared domain/enums. D27 expands the song model to YouTube ID, title, artist names, grammar-topic frequencies and selected word/sense associations, with no database lyrics or sentence translations. Publish the accumulated documentation/diagrams as requested, then begin the concrete song fields/schema draft. Design is still in progress; exact fields and constraints need review.
 
-D19 is accepted: predictable same-category diminutives reuse applicable base meanings with explicit formation analysis; established distinct lexical meanings receive separate entries. The diagram records the accepted rule; D04's other identity questions remain open. Continue current-iteration domain and operation contracts: initial publication/readiness, D15 schemas and enums, variant/derivation identity (D04/D12), grammatical-group fields (D14), English comparison semantics and catalogue/transient boundaries. D18 freezes refresh triggers and update/revision workflow optimization; D17 retention is deferred. Preserve the diagram for later without designing schedules, refresh controls or rollback/history policy now. Expressions remain deferred under D10. Implementation stays in its backlog until the domain/tool decisions are ready.
+D12/D23/D24/D25 settle spelling-variant reuse, hiding unresolved song grammar, excluding a current group-output object and explicit English comparison targets. Preserve D18's deferral of refresh/revision optimization and D10's deferral of expressions. D27 replaces the earlier deferral of song relationships for schema-design purposes, not permission to invoke analysis or change prompts/providers. Morphology tool choice remains open.
 
 ## Verification
 
@@ -46,13 +46,15 @@ Git confirms the new branch starts at current master. Documentation links and wh
 
 The investigation now covers /d/ loss and appreciative derivation. The user explicitly accepted [contextual word processing](../knowledge-base/decisions/contextual-word-processing.md) as the standard process, D13. This refines canonicalization inputs without changing prompts or calling AI; original context and contextual interpretations remain within the existing activity retention boundary.
 
-[Participles and compound tenses](../research/participles-compound-tenses.md) supports proposed D14 and its saved diagram. Source inspection found no proposed grammatical-group contract in the token types; no grouping runtime was exercised. The proposed transient construction does not reopen deferred persistent expression entries.
+[Participles and compound tenses](../research/participles-compound-tenses.md) supports proposed D14 and its saved diagram. Source inspection found no proposed grammatical-group contract in the token types; no grouping runtime was exercised. D24 now defers that group-output proposal; the diagram is retained for future/internal counting considerations, not a current contract requirement.
 
 ## Knowledge impact
 
 [Database design workshop](../knowledge-base/database-design.md) separates proposed semantics from current code and retains the latest accepted excerpt-storage boundary.
 
 ## Delivery
+
+The prior checkpoint was pushed as `f9ca382`. On 2026-12-02 the user requested a new documentation/diagram publication including D23–D27, then concrete schema drafting starting with the expanded song model. Git commit/remote verification establish publication separately from implementation.
 
 On 2026-12-02 the user accepted the latest explanation and requested committing/pushing all accumulated documentation and diagrams. This checkpoint includes D18–D22, pronominal/accent research, future song-discovery diagrams and the explicitly unaccepted next-discussion proposal. All workshop diagrams remain Markdown Mermaid source. Commit/push completion is verified through Git after creating this checkpoint; design remains in progress.
 
