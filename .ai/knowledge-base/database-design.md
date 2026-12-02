@@ -70,6 +70,7 @@ Canonical expression entries and components are deferred to Piece 2. Homographs 
 | D34 | Adopt the 69-topic tracking breakdown across the twelve accepted families, with per-topic counts/rates and permitted overlap. Keep form recognition distinct from contextual-use interpretation. | Accepted 2026-12-02; detector implementation and validation remain open |
 | D35 | A song vocabulary association always links the canonical word and may additionally identify the supported meaning used in the song. If the meaning is uncertain, keep only the word link; all dictionary meanings remain accessible. | Accepted 2026-12-02; existing draft relations support this |
 | D36 | Select interesting song vocabulary automatically, with optional owner additions/removals and no mandatory approval before activity readiness. | Accepted 2026-12-02; detailed selection criteria and UI are implementation work |
+| D37 | If canonical word identity or POS remains uncertain after analysis, retain that word analysis only temporarily. Do not create a provisional dictionary entry or persistent song-word link; supported sentence translations follow the existing readiness rules. | Accepted 2026-12-02 |
 | D18 | Freeze refresh triggers and update/revision-workflow optimization for a later iteration. Preserve the diagram and future requirements; focus current work on initial enrichment, validation, persistence and reuse. | Accepted 2026-12-01 |
 | D15 | Use programmatic classification first; AI uses original sentence context for gaps/ambiguity. Both producers map to enums. Replace the separate AI grammar-generation pass once required responsibilities are covered; populate supported forms programmatically. | Accepted 2026-12-01; [decision and implementation backlog](decisions/classification-first-enrichment.md) |
 | D16 | Deliver both literal and natural sentence translations, retained only in permitted process/activity memory, not durable storage. Existing explicitly selected source-excerpt cache permission does not extend to sentence translations. | Confirmed 2026-12-01 |
@@ -442,6 +443,8 @@ D33 accepts all twelve families in the [grammar tracking catalogue](song-grammar
 The [combined concrete schema](concrete-data-schema.md) now defines dictionary and song fields, Prisma relationships, strict Zod operation/write contracts and inferred frontend response types. The [song schema note](song-schema.md) covers D27–D36 in detail. All artifacts remain isolated from application code. Product decisions are settled; provider adapters, recognizers, migrations and runtime enforcement are future implementation.
 
 ## Saved diagram inventory
+
+The [database design atlas](../../docs/design/database/README.md) is now the canonical current diagram set: all 23 named models and read/write interaction flows. Earlier charts below remain workshop history, including deferred proposals. D37 resolves uncertain identity without provisional dictionary storage.
 
 All workshop diagrams are stored as Mermaid source in version-controlled Markdown. Status distinguishes accepted behavior from proposed schema details; expression diagrams are deliberately retained as future scope.
 

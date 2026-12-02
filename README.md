@@ -12,6 +12,7 @@ The frontend, Next.js API routes, React UI, styling framework, and web build con
 - `docs/data`: existing JSON data, retained unchanged.
 - `lib/**/__tests__`: existing Jest tests.
 - [`.ai/`](.ai/README.md): canonical instructions, skills, knowledge, research, and task records.
+- [Database design atlas](docs/design/database/README.md): proposed Prisma model and database interactions, with formal diagrams; not integrated into the retained core.
 
 ## Development
 

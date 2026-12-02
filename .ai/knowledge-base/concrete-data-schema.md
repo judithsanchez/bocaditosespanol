@@ -2,6 +2,8 @@
 
 Design completed to draft-contract scope on 2026-12-02. This implements the workshop decisions **as reviewable design artifacts**, not application behavior. The relational target is PostgreSQL with Prisma; grammar values use strictly validated JSON. Nothing here changes prompts, provider calls, configuration, existing data or migrations.
 
+Current formal charts: [database design atlas](../../docs/design/database/README.md). It covers every named model and the read/write interaction flows. D37 keeps uncertain canonical identity/POS temporary; it does not add provisional entries.
+
 ## Artifacts and ownership
 
 | Artifact | Responsibility |

@@ -5,6 +5,7 @@ Use this folder for durable project facts, decisions, constraints, and focused t
 ## Sources and current context
 
 - [Database design workshop](database-design.md): proposed diagrams, open questions and agreed decisions for the future Prisma model; not implemented.
+- [Database design atlas](../../docs/design/database/README.md): canonical ER and interaction diagrams, storage boundaries and final proposal review.
 - [Concrete data schema](concrete-data-schema.md): complete dictionary/song field drafts, operation contracts, frontend projections and validation evidence; no runtime integration.
 - [Concrete song schema draft](song-schema.md): artist credits, grammar aggregates, selected vocabulary links and isolated Prisma/Zod/frontend drafts; not integrated.
 - [Song grammar tracking catalogue](song-grammar-topics.md): twelve accepted families, 69 accepted tracking topics and counting rules; recognition unimplemented.
