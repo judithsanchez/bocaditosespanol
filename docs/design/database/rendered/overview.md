@@ -1,37 +1,37 @@
 <!-- Generated from ../overview.md; edit the Mermaid source and regenerate. -->
 
-# How the app uses and saves information
+# System and storage boundary
 
-This page describes the planned system. It has not been connected to a database yet. [Guide to the diagrams](../README.md).
+Atlas version 1, 2026-12-02. This is the target architecture; the retained processing core has not been connected to Prisma. [Atlas guide](../README.md).
 
-## OV-01 — What we save and what we use temporarily
-
-Bocaditos turns songs into Spanish lessons. It uses the lyrics to understand words in their sentences and prepare translations and explanations. **We save reusable word information and song details, but we do not save the lyrics or their sentence translations in our database.**
-
-Read the chart from top to bottom: prepare the lesson, then separate material needed for this activity from information we can reuse in future lessons.
+## OV-01 — What persists and what stays temporary
 
 ![diagram](./overview-1.svg)
 
-For example, a lesson might contain **hablemos**. We can save its link to **hablar**, its grammatical information and supported forms in the dictionary. We do not save the song sentence containing it or the English translation of that sentence. If we cannot confidently identify a word, its analysis stays temporary instead of becoming a guessed dictionary entry.
+Only independent dictionary translations persist. Whole-sentence translations, source sentences, occurrence positions, raw provider responses and sentence-derived insights stay out of the database, durable queues and logs. D37 adds that uncertain canonical identity/POS never creates a provisional dictionary record. The existing narrow owner-selected browser source-excerpt exception remains separate from this database design; it never permits durable translation caching.
 
-### What the labels mean
+The processing box does not define a new AI call or a fixed call count. Existing required enrichment responsibilities must be preserved when adapters are implemented. Normal dictionary reads reuse locally stored forms and grammar.
 
-| Label | Plain-language meaning |
-| --- | --- |
-| Word forms | Different forms of the same dictionary word, such as `hablar`, `hablo` and `hablemos`. |
-| Grammar counts | How often a topic appears in a song, counting repeated passages once. We save totals, not the sentences or their positions. |
-| Selected words | Links from a song to useful dictionary words, with an optional link to a specific supported meaning. This is not a stored copy of every lyric word. |
-| Information sources and completed checks | Which tool or source supplied a word fact, which checks finished, and where information is still missing or uncertain. |
-| Use for this activity only | Keep this material in temporary working memory while preparing or using the lesson. Do not keep permanent copies in the database, saved browser data, background tasks or logs. The limited excerpt exception is explained below. |
+### Worked example — a sentence containing hablemos
 
-**Word translations and sentence translations are different.** An English equivalent for a dictionary meaning can be saved and reused. A translation of a sentence from a song stays temporary.
-
-A separate, previously agreed exception lets the owner choose specific source excerpts that may be saved in the learner's browser. That exception does not allow saving full lyrics or sentence translations, and it does not change what belongs in our database.
-
-For implementation details, the planned database is PostgreSQL and the application accesses it through Prisma. The [interaction diagrams](../interactions.md) explain the checks and database reads/writes. This overview does not prescribe the number of AI calls or change the agreed processing workflow.
-
-## OV-02 — How the stored pieces fit
+Imagine the app receives **“Quiero que hablemos mañana.”** This is a sentence written for this documentation, not a lyric. The app needs the whole sentence to understand the particular use of **hablemos**.
 
 ![diagram](./overview-2.svg)
 
+The learner can see the sentence translations, but those translations do not become dictionary records. The reusable fact is that **hablemos** can be a form of **hablar**, with the supported grammatical analyses. Other supported uses remain available in the dictionary even when this sentence selects one of them. If the word cannot be identified confidently, its uncertain analysis stays temporary instead of being saved as a guessed entry.
+
+The arrows describe the intended result, not a fixed number of AI calls or a completed tool integration. The narrow browser-cache exception for owner-selected source excerpts remains as described above.
+
+## OV-02 — How the stored pieces fit
+
+![diagram](./overview-3.svg)
+
 This is a conceptual map, not a foreign-key diagram. Follow [the ER diagrams](../entities.md) for exact fields and cardinalities. A form can have several analyses, and the same spelling can refer to different entries. Word links do not store lyric positions or a complete ordered token list.
+
+### Worked example — two forms, one shared dictionary word
+
+A learner can encounter **hablo** in one lesson and **hablemos** in another. The app retains the spelling and grammar of each form, while both lead to the reusable **hablar** entry and its meanings.
+
+![diagram](./overview-4.svg)
+
+This shows one analysis per spelling and one meaning for illustration. It is not an exhaustive list of analyses or meanings. A song may highlight **hablar**, optionally link the supported meaning, and store grammar totals without saving either lesson sentence. The selected meaning does not restrict access to the word's other dictionary meanings.

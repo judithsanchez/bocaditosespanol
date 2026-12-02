@@ -17,7 +17,7 @@ No additional current-scope product question was found in this review. Previousl
 | Current-iteration domain and retention decisions | Complete | D01–D37; deferred items remain explicitly outside this iteration. |
 | Concrete persistence fields and relationships | Draft complete | 23 named Prisma models, source-free records and declared uniqueness/FKs. The schema is not an applied migration. |
 | Zod and frontend contracts | Draft complete | Separate write/proposal/activity/response contracts; existing enrichment responsibility map. |
-| Formal diagram documentation | Complete and verified | Two overview charts, five ER diagrams and four sequence diagrams. |
+| Formal diagram documentation | Complete and verified | Two overview charts, five ER diagrams and four sequence diagrams, now paired with seven example charts and four narrated walkthroughs. |
 | Morphology provider and native-feature mapping | Implementation decision | Compare the already investigated tools against supported forms, dialect coverage and license requirements; no provider selected by this review. |
 | Canonical/sense reconciliation and evidence acceptance | Implementation specification | Define deterministic adapter policies for collisions, homographs and competing evidence. Do not blindly trust AI output or introduce a manual approval gate. |
 | Counting implementation | Not implemented | Specify passage segmentation and evaluate all 69 predicates. Same numerator/denominator material; full-song contextual inspection; no persisted passage hashes/positions. |

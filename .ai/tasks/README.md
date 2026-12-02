@@ -4,6 +4,7 @@ Task files are the source of truth for work status. This board is a small naviga
 
 | Task | Status | Purpose |
 | --- | --- | --- |
+| [Database atlas worked examples](database-atlas-examples.md) | done | Pair technical charts with concrete records and narrated scenarios |
 | [Database design atlas and final review](database-design-atlas.md) | done | Formal database/interaction diagrams and remaining-decision audit |
 | [Database model design workshop](database-model-design.md) | done | Diagrams and agreed semantics for Prisma, AI/Zod outputs and frontend contracts |
 | [Tool-first classification and enrichment](classification-first-enrichment.md) | backlog | Replace separate AI grammar generation with programmatic analysis and contextual AI for coverage gaps |

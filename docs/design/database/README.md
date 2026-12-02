@@ -17,6 +17,12 @@ This atlas is the maintained visual reference for the agreed PostgreSQL/Prisma p
 
 Source of truth for exact model declarations: [schema.prisma](../song-model/schema.prisma). Semantic rules and Zod/TypeScript links: [concrete fields and contracts](../../../.ai/knowledge-base/concrete-data-schema.md). Accepted decisions: [workshop register](../../../.ai/knowledge-base/database-design.md). Interaction arrows describe intended calls, not existing API routes.
 
+## Technical charts and worked examples
+
+Each formal chart is followed by a concrete example using ordinary words, sample records or a step-by-step scenario. Keep the technical chart intact: the example explains how to read it rather than replacing its field names or relationships. Seven companion Mermaid charts illustrate the overview and ER diagrams; the four sequence diagrams have narrated walkthroughs.
+
+Examples use clearly labeled illustrative data and shortened IDs, never real lyric records. Explain any omitted rows, unconfirmed relationships or unfinished assessments. The schemas and technical diagrams remain authoritative.
+
 ## Diagram conventions
 
 - ER diagrams use crow's-foot cardinalities. Field lists include all scalar fields for models owned by that chart; reference-only boxes are detailed elsewhere. Composite keys and publication rules appear in adjacent text.
