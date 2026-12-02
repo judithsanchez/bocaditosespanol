@@ -6,6 +6,7 @@ Save reusable investigations here: external APIs, platform behavior, technical o
 
 | Investigation | Status | Last checked |
 | --- | --- | --- |
+| [Pronominal forms and accents](pronominal-forms-and-accents.md): lexical identity, reflexivity and `se`/`sé` lookup | linguistic/model assessment complete; resolver unverified | 2026-12-01 |
 | [Participles and compound tenses](participles-compound-tenses.md): adjective/participle alternatives and temporary multi-token grammatical groups | linguistic/model assessment complete; grouping contract proposed | 2026-12-01 |
 | [Spelling variants](spelling-variants.md): orthographic aliases, sound loss, diminutives and contextual lookup | model recommendation complete; sentence context accepted; resolver unverified | 2026-12-01 |
 | [Spanish morphology tools](spanish-morphology-tools.md): seven individual investigations, free access, executed probes and storage implications | initial assessment complete; local storage/all supported forms accepted; tool pending | 2026-12-01 |

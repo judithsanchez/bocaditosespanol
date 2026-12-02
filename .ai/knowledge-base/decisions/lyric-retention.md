@@ -23,7 +23,7 @@ Updated by explicit user clarification on 2026-12-01: use selected lyric excerpt
 - No learner feature for saving interesting words. The independent word-to-song index is project data; its storage location/schema remains undecided.
 - Display and cache eligibility are separate owner-controlled choices. Only explicitly selected excerpts may enter localStorage; do not automatically cache every displayed excerpt or full fetched lyrics.
 - Excerpt cache duration, size limits, removal controls, rights-withdrawal handling and cross-lesson cumulative coverage remain unresolved. localStorage does not expire automatically; expiry must be implemented explicitly.
-- Grammar tags/counts for discovery remain a proposed extension, not an accepted schema.
+- Grammar-topic occurrence counts are a desired future discovery feature under D21. The user explicitly selected full-song temporary processing on 2026-12-01; only aggregates would persist, without lyric text, ordered occurrences, timestamps or positions. Detailed schema and counting rules remain proposed. This does not expand excerpt display/cache permissions.
 
 Clarification D16 on 2026-12-01: literal and natural sentence translations are delivered as temporary activity results and must not be durably stored, including in browser translation caches. The source-excerpt localStorage exception does not extend to those translations. See the [classification-first decision](classification-first-enrichment.md); no cache implementation changed.
 

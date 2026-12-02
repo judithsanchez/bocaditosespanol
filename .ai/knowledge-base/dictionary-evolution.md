@@ -26,6 +26,8 @@ Show preparation status and let the learner cancel preparation and choose anothe
 
 Confirmed on 2026-12-01: initially, users choose from a supplied song catalogue rather than submit arbitrary YouTube songs. Catalogue references are distinct from a server-side history of completed processing.
 
+Workshop clarification D21: use a YouTube video ID as the minimal song reference. This identifies the video, not a verified lyric-source match. Any additional identifier needed for reliable pairing remains open.
+
 Recommended catalogue behavior: associate each item with its intended recording and lyric-source record; do not treat live performances, remixes, covers, and studio recordings as interchangeable. Cached learning material should correspond to the selected pairing. The catalogue-maintenance process and pairing verification remain open; a catalogue entry alone does not establish verified synchronization. This direction neither authorizes lyric persistence nor introduces a human approval gate for enrichment.
 
 If a catalogue video or lyric source becomes unavailable, mark the song unavailable and let the learner choose another song.
@@ -35,6 +37,8 @@ If a catalogue video or lyric source becomes unavailable, mark the song unavaila
 Structured outputs and Zod validation should establish response structure and field validity. Application checks must also verify expected IDs and result coverage. These checks cannot establish linguistic accuracy. Evals are planned for later to assess the quality of meanings, translations, grammar, and usage; no evaluation suite or passing threshold was chosen in this discussion.
 
 ## Enrichment triggers and future owner feedback
+
+Iteration boundary confirmed 2026-12-01: the user froze optimization of this refresh/update workflow for later (D18). Owner refresh triggers, feedback-driven updates, scheduling, detailed rollback and history-retention design below are retained as future direction. They do not expand this iteration beyond initial enrichment, validation and reuse. Basic source/version/completeness metadata remains in scope.
 
 Confirmed on 2026-12-01: the owner can manually trigger enrichment, while AI performs the analysis and updates with automatic checks. Routine enrichment must not depend on manual editing, review, or approval. Scheduled enrichment is a future capability; no schedule has been selected or created.
 
@@ -47,6 +51,8 @@ Confirmed: preserve previous entry versions so bad updates can be undone. Includ
 ## Interesting vocabulary linked to songs
 
 Selected words or meanings may reference songs that showcase interesting vocabulary, using identifiers such as a YouTube ID. This supports discovery and learning, rather than marking a word as defective or establishing that a song has already been processed.
+
+Later discovery should also support grammatical-topic occurrence counts, including combined criteria such as reflexive preterite and present subjunctive. The user selected full-song temporary analysis on 2026-12-01. Persist aggregates, not sentences or occurrence positions; track coverage so incomplete analyses are not mistaken for complete counts. The [D21 diagram and proposal](database-design.md#minimal-song-reference-and-future-grammar-discovery) retain this as a future iteration, with detailed counting and schema rules still open.
 
 Initial interesting-vocabulary categories are expressions, slang, and regional meanings, confirmed on 2026-12-01. More detailed selection criteria and automation remain undecided. Retain references within the boundaries of the [lyric retention decision](decisions/lyric-retention.md); this feature does not authorize saving a complete ordered word list or reconstructing lyrics from dictionary associations.
 

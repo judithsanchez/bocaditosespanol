@@ -1,7 +1,7 @@
 ---
 status: in-progress
 branch: codex/data-model-design
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 
 # Database model design workshop
@@ -15,7 +15,7 @@ Define the database in small diagrams, clarify product choices with the user, an
 - [x] Preserve original local edits with the user-authorized stash and update the main checkout from master.
 - [x] Bring the prior database research into this branch and start a canonical proposed-design page.
 - [ ] Agree current-iteration dictionary identity, forms, senses and usage. Expressions are recorded as future scope under D10.
-- [ ] Agree enrichment/revision/feedback behavior and catalogue/transient boundaries.
+- [ ] Agree initial enrichment/readiness/failure behavior and catalogue/transient boundaries. Refresh/revision/feedback workflow optimization is deferred under D18.
 - [ ] Record clear mappings between persistence, AI responses and frontend contracts, with open decisions labeled.
 
 ## Current checkpoint
@@ -28,13 +28,17 @@ D15/D16 record the user-approved tool-first architecture and nonpersistent sente
 
 ## Next step
 
-Discuss the saved update/revision diagram and D17 history retention (all accepted revisions initially versus a bounded count). Existing requirements already establish automatic validation, targeted category updates and rollback. Keep exact publication mechanics, D15 operation schemas, enum dimensions, variant/derivation identity (D04/D12), grammatical-group fields (D14), English comparison semantics and catalogue contracts on the remaining list. Expressions remain deferred under D10. Implementation stays in its backlog until the domain/tool decisions are ready.
+D20 now accepts the programmatic/lexical/contextual identification direction; D22 accepts accent-sensitive lookup. D21's minimal video reference, combined-topic and compound-group counts, aggregate coverage and full-song temporary processing are accepted; discovery implementation and exact metrics remain deferred. Next resolve learner-facing ambiguity/unsupported-analysis handling and its readiness/persistence consequences using the [saved proposal](../knowledge-base/database-design.md#next-discussion-unresolved-linguistic-analyses), before finalizing operation enums and fields.
+
+D19 is accepted: predictable same-category diminutives reuse applicable base meanings with explicit formation analysis; established distinct lexical meanings receive separate entries. The diagram records the accepted rule; D04's other identity questions remain open. Continue current-iteration domain and operation contracts: initial publication/readiness, D15 schemas and enums, variant/derivation identity (D04/D12), grammatical-group fields (D14), English comparison semantics and catalogue/transient boundaries. D18 freezes refresh triggers and update/revision workflow optimization; D17 retention is deferred. Preserve the diagram for later without designing schedules, refresh controls or rollback/history policy now. Expressions remain deferred under D10. Implementation stays in its backlog until the domain/tool decisions are ready.
 
 ## Verification
 
 Git confirms the new branch starts at current master. Documentation links and whitespace checked. No application tests are needed for these documentation-only edits; no AI calls or application-data writes were made. External morphology probes used generic standalone words and temporary research files only.
 
 ## Research
+
+[Pronominal forms and accents](../research/pronominal-forms-and-accents.md) records RAE/ASALE evidence for `se`/`sé` and reflexive versus pronominal uses. No new provider probe or contextual accuracy claim accompanies it.
 
 [Relational versus document storage](../research/database-model-choice.md) and [Spanish morphology tools](../research/spanish-morphology-tools.md). Seven per-tool notes distinguish executed API/dataset/library probes from documentation-only candidates. No production integration or dependency installation occurred.
 
@@ -49,5 +53,7 @@ The investigation now covers /d/ loss and appreciative derivation. The user expl
 [Database design workshop](../knowledge-base/database-design.md) separates proposed semantics from current code and retains the latest accepted excerpt-storage boundary.
 
 ## Delivery
+
+On 2026-12-02 the user accepted the latest explanation and requested committing/pushing all accumulated documentation and diagrams. This checkpoint includes D18–D22, pronominal/accent research, future song-discovery diagrams and the explicitly unaccepted next-discussion proposal. All workshop diagrams remain Markdown Mermaid source. Commit/push completion is verified through Git after creating this checkpoint; design remains in progress.
 
 Initial design/research checkpoint committed and pushed as `a6d5f46` on `codex/data-model-design`. Design remains in progress. The user requested all workshop graphs be saved and committed when the workshop is done; all subsequent Mermaid diagrams and decisions, including the labeled next revision-lifecycle proposal, are now included in the requested publication checkpoint. The design page indexes every saved diagram. Git history/remote verification provide delivery evidence without embedding this commit's own hash in its contents. Previous orchestrator MR #17 is merged; this design is not implemented or deployed.

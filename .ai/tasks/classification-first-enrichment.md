@@ -10,6 +10,8 @@ updated: 2026-12-01
 
 User requested recording this future change during the [database workshop](database-model-design.md). Follow [D15/D16](../knowledge-base/decisions/classification-first-enrichment.md): analyze with programmatic tools first and normalize to closed enum-backed contracts; use original sentence context with AI for gaps/ambiguity when needed, discover reusable lexical alternatives, populate supported grammar/forms programmatically, and return both sentence translations without durable storage. This backlog record does not authorize starting code/prompt/provider implementation during the workshop.
 
+Scope clarification D18: do not implement or optimize dictionary refresh triggers, schedules, owner-feedback update workflows or detailed revision-history/rollback policy in this task. Initial population, missing required enrichment, failure handling and reuse remain in scope. Existing fresh-run/session semantics are preserved; they are not a new dictionary refresh workflow.
+
 ## Done when
 
 - [ ] Finalize occurrence, lexical-candidate, enum/unknown and grammatical-group contracts against the agreed domain model. Preserve multiple coherent analyses; distinguish occurrence selection from dictionary possibilities.
