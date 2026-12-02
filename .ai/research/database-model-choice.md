@@ -62,3 +62,7 @@ Agree the domain model and allowed retention first. Derive an AI response schema
 ## Next discussion and revisit
 
 Confirm relational PostgreSQL direction, then agree entry/form/lemma/sense identity, category completion and revision semantics. Decide concrete queries and grammar structure before selecting every table or generating AI schemas. Define excerpt-selection references and browser cache policy separately. Recheck Prisma release/support/runtime compatibility at installation. Revisit database choice if the product becomes independent documents with minimal relationships, or measured workloads reveal different requirements. No migration or prompt change is proposed in this research step.
+
+## Concrete song draft follow-up — 2026-12-02
+
+Rechecked [Prisma v7 explicit many-to-many relations](https://www.prisma.io/docs/orm/v7/prisma-schema/data-model/relations/many-to-many-relations) for artist-credit metadata and selected word/sense associations. The [song schema draft](../knowledge-base/song-schema.md) applies that pattern with compound identities and source-free aggregate grammar data. Checked the locally installed Zod 3.24.2 declarations and executed focused draft checks; the v3 documentation URL returned no readable browser text. These checks do not select/install Prisma or validate its draft against a live database. Earlier release/support observations above were not rechecked in this follow-up.

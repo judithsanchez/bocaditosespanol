@@ -5,6 +5,8 @@ Use this folder for durable project facts, decisions, constraints, and focused t
 ## Sources and current context
 
 - [Database design workshop](database-design.md): proposed diagrams, open questions and agreed decisions for the future Prisma model; not implemented.
+- [Concrete song schema draft](song-schema.md): artist credits, grammar aggregates, selected vocabulary links and isolated Prisma/Zod/frontend drafts; not integrated.
+- [Song grammar tracking catalogue](song-grammar-topics.md): twelve accepted families, 69 accepted tracking topics and counting rules; recognition unimplemented.
 - [Dictionary evolution](dictionary-evolution.md): initial enrichment, owner comments, expressions, regional meanings, song references, and relationship analysis.
 - [Learning insights](learning-insights.md): meaningful units, contextual translations, mixed-level explanations, and intended AI context.
 

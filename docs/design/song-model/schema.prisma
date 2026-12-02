@@ -1,0 +1,189 @@
+// DESIGN DRAFT: not wired into the application and not a migration baseline.
+// DictionaryEntry and Sense below are reference stubs for relation review only.
+// Connection configuration and Prisma version selection belong to integration.
+datasource db {
+  provider = "postgresql"
+}
+
+enum SongGrammarState {
+  READY
+  UNRESOLVED
+}
+
+enum GrammarCountingPolicy {
+  UNIQUE_PASSAGES
+}
+
+// D34 accepted tracking split; design snapshot of topic-catalogue.ts, not implemented recognition.
+enum GrammarTopicCode {
+  SUBJUNCTIVE_DESIRE
+  SUBJUNCTIVE_EMOTION
+  SUBJUNCTIVE_DOUBT
+  SUBJUNCTIVE_EVALUATION
+  SUBJUNCTIVE_FUTURE_TIME
+  SUBJUNCTIVE_PURPOSE
+  SUBJUNCTIVE_CONCESSION
+  INDICATIVE_ASSERTED_CONTENT
+  PRESENT_SUBJUNCTIVE
+  IMPERFECT_SUBJUNCTIVE
+  PERFECT_SUBJUNCTIVE
+  PLUPERFECT_SUBJUNCTIVE
+  INDICATIVE_PRETERITE
+  INDICATIVE_IMPERFECT
+  INDICATIVE_PRESENT_PERFECT
+  INDICATIVE_PLUPERFECT
+  CONDITIONAL_HYPOTHETICAL
+  CONDITIONAL_PAST_COUNTERFACTUAL
+  CONDITIONAL_MIXED
+  REFLEXIVE_USE
+  RECIPROCAL_USE
+  PRONOMINAL_USE
+  IMPERSONAL_SE
+  PASSIVE_SE
+  INVOLUNTARY_SE
+  REFLEXIVE_PRETERITE
+  DIRECT_OBJECT_CLITIC
+  INDIRECT_OBJECT_CLITIC
+  COMBINED_OBJECT_CLITICS
+  DATIVE_SE_SUBSTITUTION
+  PREVERBAL_OBJECT_CLITICS
+  ATTACHED_OBJECT_CLITICS
+  INDIRECT_OBJECT_DOUBLING
+  SER_IDENTITY
+  SER_ADJECTIVE
+  ESTAR_ADJECTIVE
+  SER_EVENT_LOCATION
+  ESTAR_LOCATION
+  POR_CAUSE
+  POR_DURATION
+  POR_ROUTE
+  POR_EXCHANGE
+  PARA_PURPOSE
+  PARA_RECIPIENT
+  PARA_DEADLINE
+  PARA_DESTINATION
+  VERB_REQUIRED_PREPOSITION
+  REPORTED_STATEMENT
+  REPORTED_QUESTION
+  PAST_REPORTING_SEQUENCE
+  PAST_MAIN_SUBJUNCTIVE_SEQUENCE
+  PERIPHRASIS_OBLIGATION
+  PERIPHRASIS_PROGRESSIVE
+  PERIPHRASIS_CONTINUATION
+  PERIPHRASIS_REPETITION
+  PERIPHRASIS_ONSET
+  PERIPHRASIS_CESSATION
+  PERIPHRASIS_RECENT_COMPLETION
+  PERIPHRASIS_DURATION
+  RELATIVE_QUE
+  RELATIVE_QUIEN
+  RELATIVE_EL_QUE_CUAL
+  RELATIVE_LO_QUE
+  RELATIVE_CUYO
+  RELATIVE_SUBJUNCTIVE
+  FUTURE_PRESENT_CONJECTURE
+  FUTURE_PERFECT_CONJECTURE
+  CONDITIONAL_PAST_CONJECTURE
+  CONDITIONAL_PERFECT_CONJECTURE
+}
+
+model Song {
+  id             String              @id @default(uuid()) @db.Uuid
+  youtubeVideoId String              @unique
+  title          String
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  artists        SongArtist[]
+  grammarProfile SongGrammarProfile?
+  vocabulary     SongWord[]
+}
+
+model Artist {
+  id    String       @id @default(uuid()) @db.Uuid
+  name  String
+  songs SongArtist[]
+
+  // Names are searchable, not unique identities.
+  @@index([name])
+}
+
+model SongArtist {
+  songId      String @db.Uuid
+  artistId    String @db.Uuid
+  creditOrder Int
+  song        Song   @relation(fields: [songId], references: [id], onDelete: Cascade)
+  artist      Artist @relation(fields: [artistId], references: [id], onDelete: Restrict)
+
+  @@id([songId, artistId])
+  @@unique([songId, creditOrder])
+  @@index([artistId])
+}
+
+// One current aggregate result, not a run history or persistent occurrence index.
+// No row = not yet analyzed. A provider failure must not create a READY row.
+model SongGrammarProfile {
+  songId              String                  @id @db.Uuid
+  state               SongGrammarState
+  countingPolicy      GrammarCountingPolicy    @default(UNIQUE_PASSAGES)
+  fullSongWordCount   Int
+  countedWordCount    Int
+  unresolvedItemCount Int
+  analyzerVersion     String
+  segmentationVersion String
+  topicSetVersion     String
+  analyzedAt          DateTime
+  song                Song                    @relation(fields: [songId], references: [id], onDelete: Cascade)
+  topicCounts         SongGrammarTopicCount[]
+}
+
+model SongGrammarTopicCount {
+  songId          String             @db.Uuid
+  topicCode       GrammarTopicCode
+  occurrenceCount Int
+  profile         SongGrammarProfile @relation(fields: [songId], references: [songId], onDelete: Cascade)
+
+  @@id([songId, topicCode])
+  @@index([topicCode, occurrenceCount])
+}
+
+// Unordered, selected discovery links, not every token in the song.
+model SongWord {
+  songId   String          @db.Uuid
+  entryId  String          @db.Uuid
+  song     Song            @relation(fields: [songId], references: [id], onDelete: Cascade)
+  entry    DictionaryEntry @relation(fields: [entryId], references: [id], onDelete: Restrict)
+  meanings SongWordSense[]
+
+  @@id([songId, entryId])
+  @@index([entryId])
+}
+
+// Optional specific meanings of an already-associated word.
+// The composite reference prevents linking a meaning of a different entry.
+model SongWordSense {
+  songId   String   @db.Uuid
+  entryId  String   @db.Uuid
+  senseId  String   @db.Uuid
+  songWord SongWord @relation(fields: [songId, entryId], references: [songId, entryId], onDelete: Cascade)
+  sense    Sense    @relation(fields: [entryId, senseId], references: [entryId, id], onDelete: Restrict)
+
+  @@id([songId, entryId, senseId])
+  @@index([entryId, senseId])
+}
+
+// REFERENCE STUBS: not the complete dictionary schema.
+model DictionaryEntry {
+  id    String     @id @default(uuid()) @db.Uuid
+  lemma String
+  senses Sense[]
+  songs SongWord[]
+}
+
+model Sense {
+  id      String          @id @default(uuid()) @db.Uuid
+  entryId String          @db.Uuid
+  entry   DictionaryEntry @relation(fields: [entryId], references: [id], onDelete: Restrict)
+  songs   SongWordSense[]
+
+  @@unique([entryId, id])
+}

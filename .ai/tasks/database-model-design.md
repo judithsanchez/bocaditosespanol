@@ -28,15 +28,21 @@ D15/D16 record the user-approved tool-first architecture and nonpersistent sente
 
 ## Next step
 
-D26 accepts the three-contract separation: Prisma persistence, operation-specific Zod validation and frontend response types with shared domain/enums. D27 expands the song model to YouTube ID, title, artist names, grammar-topic frequencies and selected word/sense associations, with no database lyrics or sentence translations. Publish the accumulated documentation/diagrams as requested, then begin the concrete song fields/schema draft. Design is still in progress; exact fields and constraints need review.
+D36 completes the song-product decisions: automatic vocabulary selection with optional owner adjustments, no mandatory review gate. Publish all accumulated documentation/diagrams and isolated song drafts as requested, then finish concrete Prisma, Zod and frontend schema definitions. Replace dictionary placeholders, specify lexical identity/grammar/usage/comparisons and source evidence, preserve owner include/exclude choices, and validate the combined design without changing runtime prompts/providers or applying migrations.
 
-D12/D23/D24/D25 settle spelling-variant reuse, hiding unresolved song grammar, excluding a current group-output object and explicit English comparison targets. Preserve D18's deferral of refresh/revision optimization and D10's deferral of expressions. D27 replaces the earlier deferral of song relationships for schema-design purposes, not permission to invoke analysis or change prompts/providers. Morphology tool choice remains open.
+D12/D19/D20/D22/D23/D24/D25/D26 and D27–D36 govern the agreed dictionary and song behavior. Morphology-provider selection, detector accuracy, runtime integration and the separate browser excerpt-cache policy remain explicitly outside schema completion. D10/D18 keep expression extraction and advanced refresh/revision workflows deferred. Technical defaults can be chosen and documented without more product questions unless a real conflict emerges.
 
 ## Verification
+
+2026-12-02 topic-catalogue expansion: focused TypeScript compilation passed with Node 20.19.0. Twenty-four inline checks passed for 12 families/69 unique topics, metadata completeness, exact topic-set version, enum parity, complete/duplicate/missing counts, hidden unresolved grammar, rate calculation, zero denominator and forbidden payload fields. No command-specific code is included. These are schema checks, not linguistic-recognition tests; Prisma CLI/database validation and analyzer integration remain unperformed.
+
+2026-12-02 concrete song draft: focused TypeScript compilation passed under Node 20.19.0; 20 inline checks passed using installed Zod 3.24.2, including unknown-field rejection, unresolved-profile hiding, zero/absent distinction, coverage/count constraints and Prisma/Zod enum parity. No test files/frameworks were created. Prisma CLI/database validation was not run because Prisma is not installed; reference dictionary models remain stubs. Existing application suites were not rerun for isolated design artifacts. No AI/network processing or application data writes were made.
 
 Git confirms the new branch starts at current master. Documentation links and whitespace checked. No application tests are needed for these documentation-only edits; no AI calls or application-data writes were made. External morphology probes used generic standalone words and temporary research files only.
 
 ## Research
+
+[Challenging Spanish grammar shortlist](../research/spanish-grammar-topic-shortlist.md) uses the Instituto Cervantes B1–B2/C1–C2 inventories. It distinguishes curriculum content from a universal difficulty ranking and leaves topic selection/detector coverage open.
 
 [Pronominal forms and accents](../research/pronominal-forms-and-accents.md) records RAE/ASALE evidence for `se`/`sé` and reflexive versus pronominal uses. No new provider probe or contextual accuracy claim accompanies it.
 
@@ -53,6 +59,10 @@ The investigation now covers /d/ loss and appreciative derivation. The user expl
 [Database design workshop](../knowledge-base/database-design.md) separates proposed semantics from current code and retains the latest accepted excerpt-storage boundary.
 
 ## Delivery
+
+The user requested a publication checkpoint on 2026-12-02 covering the accepted 69 topics, word/sense links and automatic vocabulary selection with optional adjustments. All accumulated documentation and diagrams, including the isolated song draft, are included before concrete dictionary/schema completion. Git verification records publication separately from application integration.
+
+`fbbe26b` was pushed to `origin/codex/data-model-design` and remote HEAD matched. It includes all 15 workshop diagrams present at that checkpoint. Subsequent concrete-song drafts add a saved relationship diagram and remain local for review; they are not part of that published commit.
 
 The prior checkpoint was pushed as `f9ca382`. On 2026-12-02 the user requested a new documentation/diagram publication including D23–D27, then concrete schema drafting starting with the expanded song model. Git commit/remote verification establish publication separately from implementation.
 

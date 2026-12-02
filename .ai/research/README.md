@@ -6,6 +6,7 @@ Save reusable investigations here: external APIs, platform behavior, technical o
 
 | Investigation | Status | Last checked |
 | --- | --- | --- |
+| [Challenging grammar shortlist](spanish-grammar-topic-shortlist.md): curriculum-informed candidates without commands | scoped review complete; owner selection and analyzer coverage pending | 2026-12-02 |
 | [Pronominal forms and accents](pronominal-forms-and-accents.md): lexical identity, reflexivity and `se`/`sé` lookup | linguistic/model assessment complete; resolver unverified | 2026-12-01 |
 | [Participles and compound tenses](participles-compound-tenses.md): adjective/participle alternatives and temporary multi-token grammatical groups | linguistic/model assessment complete; grouping contract proposed | 2026-12-01 |
 | [Spelling variants](spelling-variants.md): orthographic aliases, sound loss, diminutives and contextual lookup | model recommendation complete; sentence context accepted; resolver unverified | 2026-12-01 |

@@ -61,6 +61,15 @@ Canonical expression entries and components are deferred to Piece 2. Homographs 
 | D25 | Each meaning-level English comparison stores the specific English word and its assessed relationship, separately from valid translation alternatives. A cognate/false-friend flag alone is insufficient. | Accepted 2026-12-02; precise assessment fields remain to be specified |
 | D26 | Use separate Prisma persistence, operation-specific Zod validation and frontend response contracts, sharing domain concepts and enum definitions with explicit validation/mapping. | Accepted 2026-12-02; concrete schemas now being drafted |
 | D27 | Expand the song model to include YouTube video ID, title, one or more artist names, grammatical-topic frequencies and selected vocabulary associations. Bring these fields into the current concrete-schema design. Never store lyrics or sentence translations in the database. | Accepted 2026-12-02; revises D21 minimal-record scope, physical fields proposed next |
+| D28 | Count repeated passages once when computing song grammar frequencies. Analyze the full song transiently; retain only aggregates. | Accepted 2026-12-02; equality settled by D30; passage boundaries remain open |
+| D29 | Keep each grammar topic's occurrence count and its rate per 100 words of non-repeated material. Persist integer counts and the shared counted-word denominator; derive the rate for responses. | Accepted 2026-12-02; zero denominator produces no rate |
+| D30 | Treat passages as repetitions when their words match, ignoring capitalization and extra whitespace. Changed wording remains separate; semantic similarity alone cannot merge passages. | Accepted 2026-12-02; passage segmentation remains a technical design detail |
+| D31 | Associate each song with an ordered list of reusable artist records. Preserve display order without main/featured roles in this iteration. | Accepted 2026-12-02; draft already supports this structure |
+| D32 | Exclude commands/imperative topics from the proposed song-discovery topic catalogue. | User direction 2026-12-02; does not remove imperative forms from dictionary morphology |
+| D33 | Include all twelve challenging-grammar families from the curriculum-informed shortlist in song discovery. | Accepted 2026-12-02; specific tracking predicates proposed in the linked catalogue, detector coverage unverified |
+| D34 | Adopt the 69-topic tracking breakdown across the twelve accepted families, with per-topic counts/rates and permitted overlap. Keep form recognition distinct from contextual-use interpretation. | Accepted 2026-12-02; detector implementation and validation remain open |
+| D35 | A song vocabulary association always links the canonical word and may additionally identify the supported meaning used in the song. If the meaning is uncertain, keep only the word link; all dictionary meanings remain accessible. | Accepted 2026-12-02; existing draft relations support this |
+| D36 | Select interesting song vocabulary automatically, with optional owner additions/removals and no mandatory approval before activity readiness. | Accepted 2026-12-02; detailed selection criteria and UI are implementation work |
 | D18 | Freeze refresh triggers and update/revision-workflow optimization for a later iteration. Preserve the diagram and future requirements; focus current work on initial enrichment, validation, persistence and reuse. | Accepted 2026-12-01 |
 | D15 | Use programmatic classification first; AI uses original sentence context for gaps/ambiguity. Both producers map to enums. Replace the separate AI grammar-generation pass once required responsibilities are covered; populate supported forms programmatically. | Accepted 2026-12-01; [decision and implementation backlog](decisions/classification-first-enrichment.md) |
 | D16 | Deliver both literal and natural sentence translations, retained only in permitted process/activity memory, not durable storage. Existing explicitly selected source-excerpt cache permission does not extend to sentence translations. | Confirmed 2026-12-01 |
@@ -378,9 +387,9 @@ flowchart TD
 The user accepted the counting principles below on 2026-12-02. Exact fields, metrics and repetition policy remain open; no implementation is authorized by this acceptance.
 
 - Topics can combine criteria: present subjunctive, indicative pluperfect, or reflexive preterite. Use enum-backed grammatical dimensions; illustrative labels are not final enum names. Counts for separate dimensions cannot establish their intersection.
-- Count matching verbal occurrences/groups after contextual analysis. A compound such as `había pensado` contributes one pluperfect occurrence, not one per component. Repeated appearances may count as separate practice opportunities; exact repetition policy remains a recommendation, not a settled rule.
+- Count matching verbal occurrences/groups after contextual analysis. A compound such as `había pensado` contributes one pluperfect occurrence, not one per component. D28 now requires repeated passages to count once; D30 settles equality; exact segmentation remains open.
 - A group may match multiple topics. Counts therefore need not sum to the total number of verbal groups. Deduplicate within each topic/group pair while the groups are still in memory.
-- Keep aggregate analysis coverage, unresolved counts and an appropriate denominator alongside counts so a partial analysis is not presented as complete, and a longer song does not automatically rank as denser. Exact metrics, minimum counts, source/version fields and thresholds remain open.
+- Keep aggregate analysis coverage, unresolved counts and an appropriate denominator alongside counts so a partial analysis is not presented as complete, and a longer song does not automatically rank as denser. D29 selects occurrence counts and a rate per 100 retained words; minimum counts, thresholds and exact source/version fields remain open.
 - Selected `saoco` links can target the canonical entry or a particular accepted sense. These are unordered discovery associations, not a complete occurrence list or lyric reconstruction. Actual song/meaning associations still require evidence; none are asserted here.
 
 The future computation would inspect temporary contextual analyses and aggregate them; it must not infer actual usage from every possible dictionary analysis of a form. No new AI calls, prompts, parser, processing trigger or scheduled refresh is selected by this proposal. D27 brings these relationships into the current concrete schema design. Implementing discovery analysis or changing AI calls remains separate work.
@@ -426,6 +435,12 @@ For example, an operation enriching meanings could return English alternatives a
 
 After this review, draft exact schema fields, enum definitions, constraints and mappings against these boundaries. Unselected morphology tools, physical representation choices, source/coverage checks and browser excerpt-cache policy remain explicit implementation or later product work; the workshop does not claim these are resolved. Do not mark the design task complete merely because the conceptual review is presented.
 
+## Concrete schema drafts
+
+D33 accepts all twelve families in the [grammar tracking catalogue](song-grammar-topics.md). Its 69 accepted specific topics distinguish form counts from contextual uses and retain the requested reflexive-preterite intersection. This is a design catalogue, not implemented detection.
+
+The first [song schema draft](song-schema.md) defines proposed fields, constraints, Prisma relationships, Zod validation and inferred frontend types for D26–D31. It remains isolated from application code. The song/artist/grammar/vocabulary diagram and artifact links live in that note.
+
 ## Saved diagram inventory
 
 All workshop diagrams are stored as Mermaid source in version-controlled Markdown. Status distinguishes accepted behavior from proposed schema details; expression diagrams are deliberately retained as future scope.
@@ -433,6 +448,7 @@ All workshop diagrams are stored as Mermaid source in version-controlled Markdow
 | Diagram | Location and status |
 | --- | --- |
 | Consolidated model | [Final workshop review](#final-workshop-review-model-and-data-contracts); accepted concepts consolidated; D26 contract separation accepted |
+| Concrete song relationships | [Song schema draft](song-schema.md#structure); D27–D31 requirements accepted, physical fields proposed |
 | Shared forms and meanings | [Piece 1](#piece-1-shared-meanings-and-written-forms); accepted concepts |
 | Multiple grammatical analyses | [Piece 2](#piece-2-grammatical-alternatives-proposal); accepted ambiguity requirement, detailed structure illustrative |
 | Canonical entries and morphology lookup | [Morphology refinement](#piece-2-refinement-morphology-tools-and-canonical-entries); accepted behavior |
