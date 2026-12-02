@@ -63,6 +63,8 @@ Select affected groups using new words or changed analyses, reusing confirmed re
 
 ## Expressions linked to individual words
 
+Iteration boundary confirmed 2026-12-01: this section is a **future-iteration direction**, not current implementation scope. The user retained the expression/component model for later and excluded expression generation, detection and persistence from this iteration. Do not ask AI to generate expressions per dictionary word. No source of canonical expression records is selected. See D09/D10 and the retained diagram in the [design workshop](database-design.md). Existing sentence insights may still explain expressions within the activity retention boundary.
+
 Confirmed on 2026-12-01: include multiword expressions as dictionary entries with their own meanings and explanations, linked to their component word entries. Learners should be able to explore both the expression as a whole and the individual words. An expression's meaning must not be assumed to equal the combined translations of its words.
 
 For example, `echar de menos` can have an expression entry linked to `echar`, `de`, and `menos`. Store the independent expression, not the source lyric sentence; the existing retention decision still applies. This is intended model behavior, not an implemented expression schema or detection step. Inflected variants such as `te echo de menos` and `te echamos de menos` should link to the same canonical expression, `echar de menos`. Detection mechanisms and enrichment scheduling remain open.

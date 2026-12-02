@@ -20,6 +20,8 @@ These guidelines should inform future prompts and eval criteria. Exact output fo
 
 Confirmed on 2026-12-01: retain both natural/contextual and literal English translations, clearly labeled. Use the natural translation as the main explanation of meaning, with the literal version available for comparison to reveal Spanish structure. A literal rendering must not be presented as normal English. Do not give falsely certain interpretations of ambiguous lyrics.
 
+Confirmed D16: literal/natural sentence translations remain in process/activity memory only and are not durably stored, including in browser translation caches. Source-excerpt caching is a separate narrowly accepted exception. [D15/D16](decisions/classification-first-enrichment.md) also records the revised proposal for tool-first classification with contextual AI help alongside sentence translation; current prompts and runtime remain unchanged.
+
 For example, `Tengo veinte años` can be compared as literal `I have twenty years` and natural `I'm twenty years old`. This is an illustrative language example, not a stored lyric. The [translation prompt](../../lib/factories/ContentInstructionsFactory.ts) already requests both kinds; the agreed presentation and quality guidelines are future product behavior, not a newly implemented interface or verified translation quality.
 
 ## Meaningful learning units
@@ -33,6 +35,8 @@ Basic splitting and tokenization can be deterministic, but identifying coherent 
 The [current formatter](../../lib/pipelines/steps/SentenceFormatterStep.ts) lowercases text, collapses whitespace and line breaks, and splits on sentence-ending punctuation. It does not establish the intended semantic grouping. No segmentation changes or AI experiments were performed for this decision.
 
 ## Context-aware analysis
+
+Word/token processing also requires the original containing sentence and an identified target occurrence as standard input, including when AI is used for word analysis or enrichment. Canonical lemmas supplement that input rather than replace it. See the accepted [contextual word-processing decision](decisions/contextual-word-processing.md) for the separate temporary-input and persistent-dictionary boundaries. This is future process behavior, not a changed prompt or implemented schema.
 
 Confirmed on 2026-12-01: translate and explain each meaningful unit using relevant surrounding context available within the permitted material. Keep each explanation understandable on its own. Preserve source order and contextual relationships during analysis; deduplication and batching must not remove context needed to interpret a unit. Repeated wording must not automatically be assumed to have identical meaning in different contexts.
 

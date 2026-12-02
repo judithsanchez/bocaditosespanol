@@ -1,6 +1,6 @@
 # Database design workshop
 
-Started 2026-12-01. **Draft proposals, not implemented tables or finalized AI contracts.** Working direction: PostgreSQL with Prisma and selectively validated JSONB, following the [database research](../research/database-model-choice.md). The user authorized revisiting prior modeling choices and requested diagrams, clarifying questions and incremental documentation. Detailed choices below remain open until answered.
+Started 2026-12-01. **Accepted concepts and clearly labeled proposals; no implemented tables or finalized AI contracts.** Working direction: PostgreSQL with Prisma and selectively validated JSONB, following the [database research](../research/database-model-choice.md). The user authorized revisiting prior modeling choices and requested diagrams, clarifying questions and incremental documentation. Detailed choices below remain open until answered.
 
 See the [design task](../tasks/database-model-design.md) for progress. Existing [data relationships](data-model.md) document current code; this page is the proposed replacement design, not a second description of implemented behavior.
 
@@ -50,7 +50,14 @@ Canonical expression entries and components are deferred to Piece 2. Homographs 
 | D02 | Sense content uses English translation alternatives without definition or example fields. Do not request or generate definitions/examples as part of this sense-enrichment contract. | Accepted 2026-12-01 |
 | D03 | When adding a canonical dictionary entry, collect and store its grammar and all supported forms, not only the observed form. Coverage is relative to the selected source/version; unsupported or conflicting analyses remain explicit. | Accepted 2026-12-01 |
 | D06 | Persist accepted grammar and form mappings in our own database. Normal reads use local data; tools support initial population, new-word discovery and deliberate refresh. Tool selection is deferred. | Accepted 2026-12-01 |
-| D05 | Resolve observed forms through programmatic morphology before dictionary AI enrichment; enrich/store the canonical lexical entry, such as `hablar` for `hablemos`, while retaining form-specific lookup and grammar. Prefer free tools without API keys or generative-AI token use for this morphology step. | Accepted user direction 2026-12-01; tools and fallback behavior pending |
+| D11 | Geographic usage supports both countries and broader regions. Unspecified geography remains unknown, not universal usage. | Accepted 2026-12-01 |
+| D15 | Use programmatic classification first; AI uses original sentence context for gaps/ambiguity. Both producers map to enums. Replace the separate AI grammar-generation pass once required responsibilities are covered; populate supported forms programmatically. | Accepted 2026-12-01; [decision and implementation backlog](decisions/classification-first-enrichment.md) |
+| D16 | Deliver both literal and natural sentence translations, retained only in permitted process/activity memory, not durable storage. Existing explicitly selected source-excerpt cache permission does not extend to sentence translations. | Confirmed 2026-12-01 |
+| D13 | Standard processing of a word from learning material includes its original containing sentence and target occurrence. Any AI word analysis/enrichment receives that context alongside available canonical candidates. Persist independent lexical results, not the sentence or contextual occurrence. | Accepted 2026-12-01; [authoritative process and retention boundary](decisions/contextual-word-processing.md) |
+| D09 | Do not ask AI to generate expressions for individual dictionary words. Dictionary definitions/examples remain excluded under D02. | Accepted 2026-12-01 |
+| D10 | Retain the expression-entry/component proposal for a later iteration. Expression generation, detection, matching and persistent expression/component records are outside the current iteration. | Accepted 2026-12-01 |
+| D07 | Separate DictionaryEntry, Sense, WrittenForm, FormAnalysis and MorphologyRevision as the conceptual model. Exact fields, constraints and Prisma representation remain to be designed. | Accepted 2026-12-01 |
+| D05 | Enrich/store canonical lexical entries while preserving original forms and analyses; prefer free programmatic morphology. The initial programmatic-before-AI ordering is refined by D13/D15: contextual AI may resolve candidates before form population. | Accepted 2026-12-01; ordering refined by D15 |
 
 The D02 choice replaces the earlier recommendation to add definitions and examples. Grammar, regional usage, register and cognate information remain separately modeled metadata under the existing requirements. This decision concerns dictionary senses; it does not remove the separately agreed sentence learning insights. Translation-language expansion has not been agreed.
 
@@ -91,13 +98,17 @@ Inflection and derivation are different relationships: `rápidas` can reuse adje
 
 | ID | Question | Recommendation | Status |
 | --- | --- | --- | --- |
-| D04 | Apply canonical lexical entries plus form lookup to verbs, nouns and adjectives, keeping derived words as separate linked entries? | Yes; preserve ambiguous analyses and keep physical lookup implementation separate. | Awaiting user |
+| D17 | How much accepted revision history should we retain? | Keep all accepted revisions initially; choose a pruning policy only with measured storage needs. | Proposal awaiting user |
+| D04 | How should derived and pronominal words retain separate lexical identities within the accepted general entry/form model? | Keep distinct lexical meanings addressable; do not automatically merge by spelling or by removing `se`. | Detailed identity rules remain open |
+| D12 | How should nonstandard/stylized spellings such as the user-supplied `saoko` → `saoco` pair resolve? | Preserve original forms and add typed, evidence-bearing spelling-variant links; only accepted mappings participate in canonical lookup. | Proposal awaiting discussion; no resolver selected |
+| D14 | How should adjective/participle alternatives and multi-token compound tenses be represented? | Keep reusable lexical/form alternatives in the dictionary; retain individual tokens and a separate occurrence-based grammatical-group analysis in the temporary activity. | Proposal awaiting discussion; no parser or output contract selected |
+| D08 | In a future iteration, should expression recognition allow intervening words or only adjacent components? | Consider controlled gaps and inflected components separately from word morphology. | Deferred under D10; no current decision needed |
 
-D03 now requires all supported forms when adding an entry. The unresolved questions concern lexical identity, tool choice and representation, not whether to persist forms. It does not change the existing requirement to prepare all required information before an activity opens. Expressions, usage details and revision semantics are next discussion pieces.
+D03 now requires all supported forms when adding an entry. The unresolved questions concern lexical identity, tool choice and representation, not whether to persist forms. It does not change the existing requirement to prepare all required information before an activity opens. Meaning-specific usage and revision semantics are the next current-iteration pieces; expressions are deferred under D10.
 
-## Programmatic canonicalization before dictionary AI
+## Canonical reuse and contextual classification
 
-D05 records the user's direction, not an implementation change. A resolved lemma with relevant lexical identity (including part of speech) is the unit of reusable AI dictionary enrichment. Check existing accepted enrichment first: discovering `hablamos` after `hablemos` should reuse `hablar`, unless an explicit refresh or missing enrichment requires work. This does not replace original sentence text with infinitives in contextual translation or learning insights.
+D05 records canonical reuse, not an implementation change. Accepted D15 requires programmatic lemma/POS/feature lookup first, with contextual AI helping resolve missing or ambiguous candidates before further form population. No blanket AI classification is required for tool-covered words. See the [authoritative revised flow](decisions/classification-first-enrichment.md). A resolved lemma with relevant lexical identity (including part of speech) is the unit of reusable AI dictionary enrichment. **D13 refines the input:** word analysis/enrichment carries the original word, its containing sentence and target occurrence alongside the lemma/candidates. The lemma is the reuse/storage identity, not the entire AI input. Check existing accepted enrichment first: discovering `hablamos` after `hablemos` should reuse `hablar`, unless an explicit refresh or missing enrichment requires work. Reuse does not select a sentence-specific sense merely from spelling. This does not replace original sentence text with infinitives in contextual translation or learning insights.
 
 Ambiguous output remains a set of candidates: `fui` can identify `ser` and `ir`; `hablemos` has more than one grammatical use. Candidate ambiguity, unsupported input and tool failure need distinct outcomes. Do not pick the first result or create a lemma from an unvalidated generator guess. Exact contextual selection/fallback behavior remains open. Pronominal and derived lexical identities still need discussion; stripping `se` must not automatically merge distinct meanings.
 
@@ -116,22 +127,22 @@ Sources fill missing grammar or refresh a version; normal dictionary reads shoul
 
 ```mermaid
 flowchart TD
-    F["Observed form: hablemos"] --> L["Local form lookup"]
-    L -->|"known mapping"| C["Canonical candidate: hablar"]
-    L -->|"missing mapping"| M["Programmatic morphology"]
-    M --> V["Validate candidates and grammar"]
-    V -->|"supported mapping"| C
-    V -->|"unresolved or failed"| U["Explicit unresolved outcome"]
-    C --> E["Reuse accepted dictionary enrichment"]
-    E -->|"missing or explicitly refreshed"| A["AI enriches canonical entry"]
-    A --> S["Validate and store entry enrichment"]
+    F["Original sentence + target occurrences"] --> L["Local dictionary and programmatic analysis"]
+    L --> N["Enum-backed lexical candidates"]
+    N -->|"covered"| V["Validate reusable lexical facts"]
+    N -->|"gap or ambiguity"| A["Contextual AI help<br/>alongside sentence translation"]
+    A -->|"supported"| V
+    A -->|"unresolved"| U["Preserve explicit uncertainty"]
+    V --> M["Programmatic grammar and supported forms"]
+    M --> E["Complete remaining required enrichment"]
+    E --> S["Publish independent dictionary data"]
 ```
 
-This is the proposed processing/storage flow. It does not authorize changing current prompts, AI configuration or provider calls during the design workshop.
+This diagram reflects the accepted D15 dictionary flow, not implemented behavior. Sentence translation remains required even when all word classifications come from tools; the dictionary diagram does not omit that activity responsibility. The separate AI grammar pass will be replaced only after its required responsibilities are accounted for. The [backlog task](../tasks/classification-first-enrichment.md) records implementation work; no prompts, AI configuration or provider calls are changed during this documentation workshop.
 
 ## Database impact of D03/D06
 
-Accepted on 2026-12-01: adding a word now includes locally persisting its grammar and all supported forms. The morphology provider will be selected later. The following is a proposed relational design for that accepted behavior, not a Prisma migration.
+Accepted on 2026-12-01: adding a word now includes locally persisting its grammar and all supported forms. The morphology provider will be selected later. The user accepted the following conceptual separation in D07. Field types and constraints remain illustrative; this is not a Prisma migration.
 
 ```mermaid
 erDiagram
@@ -184,6 +195,147 @@ When `hablemos` introduces an unknown entry, first resolve its candidate lexical
 
 Recommended indexes are written-form language/spelling and form-analysis entry/form references. Candidate integrity rules must keep an analysis's entry consistent with its morphology revision and prevent duplicate feature bundles within the same revision. JSON may hold variable grammatical features, while identity and relationships remain relational. Representation of compound forms, refresh/rollback and concurrent entry creation will be specified before schema implementation. Local here means application-owned persistence, not browser localStorage.
 
+## Proposed refinement: spelling variants
+
+The user's `saoko`/`saoco` example exposes a relationship beyond inflection. A spelling variant (*variante gráfica*) can point to another written form while preserving what the learner actually sees. A deliberate artistic spelling is not automatically a typo. [Research and evidence limits](../research/spelling-variants.md) distinguish the general concept from verification of this particular pair.
+
+```mermaid
+flowchart TD
+    O["Observed written form<br/>saoko"] -->|"spelling variant, if verified"| T["Target written form<br/>saoco"]
+    T --> A["Existing form analysis"]
+    A --> E["Canonical dictionary entry<br/>saoco"]
+    E --> S["Shared senses<br/>context determines interpretation"]
+```
+
+Proposed addition: SpellingVariant links a source WrittenForm to a target WrittenForm with relation type, candidate/accepted state, provenance and any supported usage restrictions. Concrete names/fields remain open. The target still resolves through FormAnalysis, preserving ambiguity and grammar rather than bypassing the existing model. An accepted mapping does not make every target sense applicable to every use of the variant. A later mapping contract may need sense-specific restrictions; do not merge all meanings merely because spellings are linked.
+
+Resolve exact forms first; supplement with accepted variant links, then tool-supplied candidates if available. Similar spelling or sound alone does not confirm equivalence. Prevent cyclic alias traversal and retain distinct candidate targets rather than selecting the first. Unsupported words remain unresolved; they are not fabricated canonical entries or automatically corrected source text. Names/titles remain distinguishable from dictionary-word uses. The inspected morphology tools have not been verified for this pair, so no no-token fallback is promised.
+
+Store accepted reusable spelling relations independently of lyric occurrences; retain original text only within the permitted activity boundary. Canonical semantic enrichment can reuse the resolved entry without creating separate meaning lists for verified variants. No prompt, provider call, source-text mutation or expression extraction is introduced by this design proposal. Detection/source selection and acceptance checks remain open.
+
+### Dropped sounds and diminutive derivation
+
+The user's further examples require typed analyses rather than one universal spelling-alias mechanism. Plausible analyses, subject to sentence context: `apretao` can reflect `apretado` with intervocalic /d/ loss; `apretadito` is an appreciative/diminutive formation based on `apretado`; `apretaito` can combine the appreciative formation with /d/ loss. These are not claims of verified tool coverage or a single meaning in every context. The [research note](../research/spelling-variants.md) records primary linguistic sources.
+
+Preserve the derivational feature/relationship separately from phonetic-spelling variation. Do not remove the diminutive nuance or automatically assign every form to infinitive `apretar`: adjective and verbal-participle interpretations need context. Exact storage of productive derivation versus a lexicalized entry remains D04; no new table choice is silently accepted here.
+
+Under accepted D13, use a temporary word-processing input/result contract carrying original form, sentence, occurrence identifier, candidate links and contextual interpretation. It is not a Prisma sentence/occurrence table. Only validated reusable forms, grammar and lexical relations are candidates for persistent storage. The complete standard flow and its saved diagram are in the [contextual word-processing decision](decisions/contextual-word-processing.md).
+
+## Proposed refinement: lexical alternatives and grammatical groups
+
+The user's `apretado` and `he pensado en ti` questions distinguish lexical identity, word morphology and sentence-level construction. [Primary-source research](../research/participles-compound-tenses.md) supports the grammatical distinctions; concrete structures remain proposed D14.
+
+For `apretado`, preserve both a participle analysis of verb entry `apretar` and an adjective analysis linked to an adjective entry `apretado` with its own senses. Sentence context selects an interpretation; do not permanently assign a spelling one part of speech or flatten the adjective meanings into the verb. Illustrative authored contrasts: `He apretado el botón` uses the verbal participle; `Tenemos un horario muy apretado` uses the adjective. Some participial uses are less clear-cut, so allow unresolved alternatives rather than hard-code a universal neighboring-word rule. Exact entry identity and derivational links remain D04/D14.
+
+For the user's grammatical illustration, tokenize `he | pensado | en | ti` while linking the first two occurrences into a compound-tense analysis:
+
+```mermaid
+flowchart TD
+    H["he<br/>haber: present indicative<br/>first person singular"] -->|"auxiliary"| G["he pensado<br/>pensar: pretérito perfecto compuesto<br/>first person singular"]
+    P["pensado<br/>pensar: participle"] -->|"main verb"| G
+```
+
+This illustrates a temporary construction, not a new dictionary entry or stored lyric occurrence. `he` is present at the token level; the complete construction has compound-perfect tense. `pensado` alone does not carry finite person or that compound tense. Do not attach a context-specific tense or subject gender to its global form record. Within a `haber` compound tense, the participle does not agree with the subject.
+
+Proposed transient construction fields: temporary group ID, member occurrence IDs, member roles (auxiliary/main verb here), main lexical-entry reference, construction type, coherent group-level features and analysis status. Retain tokens for selection and dictionary navigation; clicking either component can also expose the group explanation. Use occurrence IDs, not canonical word IDs, to distinguish repeated appearances. Exact Zod shape, dependency/group detection, discontinuous groups and overlap rules remain open.
+
+Dictionary persistence retains independent lexical entries (`haber`, `pensar`, and `apretado` where lexically appropriate), forms and validated grammar. D03 can also retain independently generated supported compound paradigm forms under the main verb with explicit structure; it does not authorize saving actual sentence groups, source positions or reconstructable ordered word lists. Temporary grouping here handles grammatical constructions and does not reintroduce the deferred persistent idiom/expression feature. No new generic grammar-rule database or additional AI call is required by the proposal; implementation strategy remains to be selected.
+
+## Current piece: meanings, usage and English comparisons
+
+The existing [dictionary requirements](dictionary-evolution.md#regional-usage) already put regional/register information and meaning-dependent cognate/false-friend labels on senses. This diagram proposes the record structure; it does not add definition/example fields, expression extraction or new AI calls.
+
+```mermaid
+flowchart TD
+    E["Canonical word entry"] -->|"one or more"| S["Sense<br/>one distinct meaning"]
+    S --> T["English translation alternatives"]
+    S --> U["Usage records<br/>geographic scope + register"]
+    S --> C["English comparisons<br/>English word + cognate / false-friend assessment"]
+```
+
+| Proposed record | Responsibility |
+| --- | --- |
+| Sense | Stable identity for one meaning belonging to the canonical word; shared across its supported inflections |
+| Translation alternatives | English equivalents of that meaning; separate alternatives rather than a concatenated display string |
+| SenseUsage | A coherent usage claim with geographic scope and applicable register labels, such as informal or slang; one sense may have multiple claims |
+| EnglishComparison | A particular English comparison term linked to the Spanish sense and its assessed relationship; not a single entry-wide boolean |
+
+Keep geography and register as distinct fields in the same usage claim where they depend on each other. Independent lists must not accidentally imply that every register applies in every listed region. Permit unspecified geography and unspecified register separately. Absence of a geographic restriction is not evidence of universal use; absence of a slang claim is not proof a completed check found none. Enrichment status and accepted evidence remain separate from the claims themselves.
+
+Accepted D11 on 2026-12-01: geographic identities must support both countries and broader areas. Multiple area records may apply to one sense. Exact vocabulary, hierarchy, overlapping scopes, exclusions and query behavior remain schema decisions; do not infer country coverage from a broad label without an explicit policy.
+
+An English comparison term may differ from all valid translations, especially when warning about a misleading resemblance. Do not force it to reference a valid translation row. Cognate and false-friend assessments need separate semantics rather than an unexplained mutually exclusive enum; the exact assessment contract remains open. Supported, rejected, unresolved and not-yet-checked results must remain distinguishable without presenting AI confidence as proof. Link accepted usage/comparison data to its source or enrichment revision when that lifecycle is designed.
+
+No definition, example sentence or generic expression list is stored by this proposal. The sentence-level insight flow remains a separate activity contract. Morphology tools supply word forms and grammar; this diagram does not claim they supply reliable semantic usage or English comparisons. Existing AI-enrichment responsibilities are being modeled, not changed or invoked.
+
+## Next piece: enrichment updates and revision history
+
+Existing accepted [quality requirements](dictionary-evolution.md#enrichment-triggers-and-future-owner-feedback) already require targeted enrichment, automatic checks without routine manual approval, and previous versions for rollback. This diagram proposes the publication lifecycle; revision-history retention is the open D17 choice.
+
+```mermaid
+flowchart TD
+    C["Current accepted version"] --> R["Refresh selected enrichment"]
+    R --> N["Candidate update"]
+    N --> V{"Automatic checks pass?"}
+    V -->|"yes"| P["Publish new accepted version<br/>retain previous version"]
+    V -->|"no"| K["Keep current accepted version<br/>record failure and allow retry"]
+    P --> H["Revision history<br/>restore an earlier compatible version"]
+```
+
+The current accepted version remains usable during a refresh and after a failed update. First-time enrichment has no accepted version to fall back to: it stays pending/incomplete until readiness conditions are met, or is handled explicitly as an uncertain item under the agreed policy. A failed request is never presented as confirmed uncertainty or successful enrichment.
+
+Select only the requested categories (for example grammar, senses or usage), then validate affected references together before publication. A grammar refresh should not regenerate meanings unnecessarily. Retain source/model/tool versions, category coverage, validation status and sanitized failure details, never source sentences, raw lyric-bearing prompts/responses or sentence translations. Shape checks and enum membership do not establish linguistic accuracy; quality evidence remains a separate concern.
+
+The exact schema may use immutable category revisions plus an accepted entry revision that references a consistent set. The already accepted MorphologyRevision concept fits grammar provenance. Related sense/usage revisions must remain compatible when meanings split, merge or are removed; rollback must not create dangling or mismatched references. Do not run AI/network calls inside a database transaction. Exact transaction boundaries and rollback mechanics remain pending implementation design.
+
+D17 recommendation: preserve all accepted revisions initially. This is not a decision to keep every rejected payload or request transcript. No pruning job or retention limit is selected. Finalize history retention before implementation; no migration is introduced by this diagram.
+
+## Future iteration: expressions and their component words
+
+**Deferred under D10.** The user agrees this is a useful future direction, explicitly outside the current iteration. The diagram is retained for that later work and must not be included in the current Prisma/AI/frontend implementation scope.
+
+Previously recorded long-term product behavior: expressions have their own dictionary entries and senses, link to individual words, and reuse the canonical expression across inflected variants. See [expression requirements](dictionary-evolution.md#expressions-linked-to-individual-words). D02 also applies here: store translation alternatives without definitions/examples. The schema below is a future proposal; recognition of intervening words is the deferred D08 choice.
+
+```mermaid
+flowchart TD
+    E["Expression entry<br/>echar de menos"] --> S["Own sense<br/>to miss"]
+    E --> C["Ordered component links<br/>1: echar · 2: de · 3: menos"]
+    C --> W1["Word entry<br/>echar"]
+    C --> W2["Word entry<br/>de"]
+    C --> W3["Word entry<br/>menos"]
+    W1 --> F["Stored word forms<br/>echo, echamos, ..."]
+```
+
+Future addition only: give DictionaryEntry a word/expression kind and introduce ExpressionComponent records with an expression-entry reference, component-word reference and canonical position. These are links to existing word entries, not copies of their meanings or conjugations. Each expression keeps its own senses and sense-specific usage. Component ordering describes an independent lexical expression, not the occurrence order of words in a song. Repeated components need distinct positions; a simple unordered many-to-many link is insufficient.
+
+Component links alone do not define recognition. A future matching contract must distinguish fixed spelling from permitted inflections and, if D08 is accepted, controlled intervening slots. `echo de menos` and `echamos de menos` resolve to the same canonical expression using the stored forms of `echar`. `echar mucho de menos` illustrates the additional gap behavior being proposed. Do not treat every inflection of every component as a valid expression variant or materialize every possible phrase combination. D03's supported-form storage remains required for the individual words; expression matching needs its own representation.
+
+In that future iteration, the activity could highlight the matched words and allow opening either the expression or its components. Context-specific matches/spans stay within the existing activity retention boundary. Canonical expression records contain no copied lyric sentence. Ambiguous matches and lexical variants must retain validation evidence; a match is not proof of the contextual sense. Exact matching fields, whether distinct phrase variants need separate records, and expression revision mechanics remain open.
+
+### Expression acquisition remains future work
+
+The storage diagram does not establish a source of expression records. No independent expression lexicon or extraction contract has been selected. D09 rules out generating an expression list for each dictionary word. Current sentence insight output is free-form explanatory text, not validated canonical expression records; it cannot be treated as an implemented expression importer. Existing insights may discuss idioms under their existing activity retention boundary without creating persistent expression records. No sentence storage or new expression AI step is introduced by this proposal.
+
+The current iteration covers canonical word entries, shared senses, local grammar and supported word forms, meaning-specific usage, and the remaining agreed lifecycle/catalogue contracts. The next active design piece is meaning-specific usage; expression-specific tables, recognition rules and acquisition remain deferred.
+
+## Saved diagram inventory
+
+All workshop diagrams are stored as Mermaid source in version-controlled Markdown. Status distinguishes accepted behavior from proposed schema details; expression diagrams are deliberately retained as future scope.
+
+| Diagram | Location and status |
+| --- | --- |
+| Shared forms and meanings | [Piece 1](#piece-1-shared-meanings-and-written-forms); accepted concepts |
+| Multiple grammatical analyses | [Piece 2](#piece-2-grammatical-alternatives-proposal); accepted ambiguity requirement, detailed structure illustrative |
+| Canonical entries and morphology lookup | [Morphology refinement](#piece-2-refinement-morphology-tools-and-canonical-entries); accepted behavior |
+| Tool-first processing | [Canonical reuse](#canonical-reuse-and-contextual-classification) and [D15 flow](decisions/classification-first-enrichment.md#accepted-processing-flow); accepted routing |
+| Core relational model | [Database impact](#database-impact-of-d03d06); accepted conceptual separation, fields illustrative |
+| Spelling variants | [Variant refinement](#proposed-refinement-spelling-variants); detailed relation proposal |
+| Compound verbal groups | [Lexical alternatives and groups](#proposed-refinement-lexical-alternatives-and-grammatical-groups); temporary-output structure proposal |
+| Meaning-specific metadata | [Meanings and usage](#current-piece-meanings-usage-and-english-comparisons); agreed meaning-level ownership, record details proposed |
+| Context and persistence boundary | [D13 flow](decisions/contextual-word-processing.md#temporary-input-and-result-boundary); accepted boundary |
+| Updates and revision history | [Next piece](#next-piece-enrichment-updates-and-revision-history); lifecycle proposal, D17 retention open |
+| Expressions and components | [Future iteration](#future-iteration-expressions-and-their-component-words); deferred under D10 |
+
 ## Documentation and implementation boundary
 
-Record answers here by stable decision ID, revise the relevant diagram, then move to the next piece. Do not automatically adopt unanswered recommendations. Only after the domain and retention choices are agreed should we draft Prisma schema and operation-specific AI/Zod/frontend contracts. No prompts, provider code, data, dependencies or migrations have changed for this workshop.
+Record answers here by stable decision ID, revise the relevant diagram, then move to the next piece. Keep every workshop diagram as Mermaid source in the repository and include all diagram/documentation changes in the final commit/push checkpoint requested by the user. Mark proposed diagrams distinctly from accepted concepts. Do not automatically adopt unanswered recommendations. Only after the domain and retention choices are agreed should we draft Prisma schema and operation-specific AI/Zod/frontend contracts. No prompts, provider code, data, dependencies or migrations have changed for this workshop.

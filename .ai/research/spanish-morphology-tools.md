@@ -32,6 +32,8 @@ No public service numerical rate/uptime guarantee was verified for these morphol
 
 ## Executed evidence and its limits
 
+Follow-up on 2026-12-01: a fourth anonymous Apertium request returned both adjective/participle analyses for `apretado`, `he` → `haber`, and `pensado` → `pensar`. It marked `saoko`, `saoco`, `apretao`, `apretadito` and `apretaito` unknown. See the [individual probe record](../knowledge-base/dependencies/apertium.md#follow-up-classification-and-missing-vocabulary). This supports programmatic classification before contextual AI fallback, not guaranteed complete Spanish coverage. Only standalone inputs were sent; no contextual group parser was evaluated.
+
 | Input/check | Observed result |
 | --- | --- |
 | `hablemos` | Apertium and UniMorph map to `hablar` with subjunctive/imperative alternatives; conjugator generates it; Kaikki lists matching forms. |
@@ -70,3 +72,5 @@ Start a future implementation evaluation with **UniMorph as a local index candid
 Canonical entry identity, derived/pronominal forms, compound-form representation, correction/refresh semantics, data-license obligations and context resolution remain open. Full supported form population and local persistence are now accepted; see D03/D06. Unsupported forms must not disappear or become fabricated dictionary entries. Persisting a source version allows later corrections without re-enriching every meaning with AI. A successful response alone does not establish complete grammar.
 
 Next design discussion: settle D04 lexical identity and compound-form representation, then evaluate a broader explicit Spanish dialect/ambiguity set when selecting the tool before drafting Prisma and Zod contracts. Keep current prompts/provider calls unchanged during this workshop. Revisit findings when selecting versions, importing a snapshot or starting implementation; no scheduled refresh was created.
+
+Related planned implementation: [classification-first enrichment](../tasks/classification-first-enrichment.md) uses these findings; its recorded scope does not imply tool selection or implemented behavior.

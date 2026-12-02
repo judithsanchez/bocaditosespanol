@@ -12,6 +12,14 @@ Only validated consecutive stages enter cache. Nonempty cognate/slang/grammar st
 
 See the [implementation guide](../../lib/pipelines/ContentProcessingPipeline.md) for options, limits and verification, and the [task](../tasks/orchestrator-efficiency.md) for delivery status.
 
+## Planned architecture change — tool-first classification
+
+Recorded 2026-12-01, not implemented: [D15/D16](decisions/classification-first-enrichment.md) record replacement of the separate AI grammar-generation pass. The user-approved routing uses programmatic lemma/POS/feature analysis first, normalized to enums, with contextual AI help for uncovered/ambiguous cases and programmatic supported-form population. Reuse existing sentence translation analysis for necessary AI help rather than adding another compulsory call or reclassifying every known item. Original word/sentence/occurrence context is standard input; lexical alternatives and the selected contextual interpretation are separate outputs.
+
+For example, `apretado` must retain supported verb-participle and adjective analyses, not one forced POS label. Persist canonical `haber`/`pensar` plus searchable `he`/`pensado` form analyses; the compound group and literal/natural sentence translations stay temporary. No durable translation cache is authorized. The existing explicitly selected source-excerpt browser cache exception remains unchanged.
+
+Preserve all other required enrichments. Reconcile source coverage, unsupported/conflicting output, enum/ID validation and readiness before removing `GrammaticalEnricherStep`; classification alone is not complete grammar. This refines older programmatic-before-AI ordering without abandoning canonical dictionary reuse. The [implementation task](../tasks/classification-first-enrichment.md) is backlog only. Current runtime remains the eight-stage pipeline described above; no prompt/provider edits or AI calls were made for this decision. The historical sections below are not the new target architecture.
+
 ## Historical inspection — 2026-11-30
 
 Verified by source inspection on 2026-11-30. No end-to-end AI job was run for this note; the flow below describes implementation, not verified output quality. Consult [development](development.md) for validation status.

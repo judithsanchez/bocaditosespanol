@@ -20,6 +20,8 @@ Use this folder for durable project facts, decisions, constraints, and focused t
 - [Features](features.md): behavior present in source and practical limitations.
 - [Development](development.md): setup prerequisites, commands, and validation baseline.
 - [Lyric retention decision](decisions/lyric-retention.md): owner-selected excerpts and browser-local cache eligibility, song-linked vocabulary data, and no learner progress saving.
+- [Contextual word-processing decision](decisions/contextual-word-processing.md): original word, containing sentence and target occurrence are standard analysis inputs; only independent lexical facts enter persistent dictionary storage.
+- [Tool-first classification and enrichment](decisions/classification-first-enrichment.md): planned replacement of the separate AI grammar pass, programmatic classification with contextual AI for gaps, and nonpersistent sentence translations.
 - [Shared project memory decision](decisions/shared-project-memory.md): why knowledge and tasks are separate, and when to update them.
 - [Task board](../tasks/README.md): current work and resumption checkpoints; these are not statements of shipped behavior.
 - [Research library](../research/README.md): sourced investigations and options; consult these before repeating research, and verify changeable claims before reuse.

@@ -19,6 +19,20 @@ Three anonymous requests to `https://beta.apertium.org/apy/`, with `lang=spa`, r
 
 Requests took approximately 1.05–1.34 seconds each in this single sample. This is not a benchmark or availability guarantee; model version was not exposed or pinned.
 
+### Follow-up: classification and missing vocabulary
+
+On 2026-12-01, a fourth anonymous request to `/apy/analyze` with `lang=spa`, `modes=morph` and eight standalone words returned HTTP 200. No sentence or private text was transmitted.
+
+| Input | Observed analyses |
+| --- | --- |
+| `apretado` | `apretado` adjective masculine singular; `apretar` verbal participle masculine singular |
+| `he` | `haber`, present indicative, first person singular |
+| `pensado` | `pensar`, verbal participle masculine singular |
+| `saoko`, `saoco` | Both marked unknown |
+| `apretao`, `apretadito`, `apretaito` | All marked unknown |
+
+This confirms that the tested analyzer supplies POS/grammar alternatives without AI, but leaves meaningful coverage gaps. The generic participle tags are not evidence of subject gender or contextual agreement; that interpretation requires the construction. No contextual tagger, compound-group recognition or alternative source was tested in this follow-up. Unknown is not a misspelling verdict. This evidence informs the [tool-first orchestration proposal](../decisions/classification-first-enrichment.md).
+
 ## Limits and storage
 
 No published numerical quota or uptime commitment was verified. Anonymous access does not imply unlimited traffic. Prefer a local engine or imported mappings if selected; public beta should not be a mandatory dependency for every activity.

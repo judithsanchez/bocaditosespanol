@@ -6,6 +6,8 @@ Save reusable investigations here: external APIs, platform behavior, technical o
 
 | Investigation | Status | Last checked |
 | --- | --- | --- |
+| [Participles and compound tenses](participles-compound-tenses.md): adjective/participle alternatives and temporary multi-token grammatical groups | linguistic/model assessment complete; grouping contract proposed | 2026-12-01 |
+| [Spelling variants](spelling-variants.md): orthographic aliases, sound loss, diminutives and contextual lookup | model recommendation complete; sentence context accepted; resolver unverified | 2026-12-01 |
 | [Spanish morphology tools](spanish-morphology-tools.md): seven individual investigations, free access, executed probes and storage implications | initial assessment complete; local storage/all supported forms accepted; tool pending | 2026-12-01 |
 | [Database model choice](database-model-choice.md): PostgreSQL versus document storage, dictionary relationships and AI/frontend contracts | recommendation complete; design discussion underway | 2026-12-01 |
 | [Dutch public lyrics teaching](netherlands-public-lyrics-teaching.md): educational exceptions, fragments, financial exposure and proposed word/grammar indexing | complete to preliminary scope; legal clearance unresolved | 2026-12-01 |

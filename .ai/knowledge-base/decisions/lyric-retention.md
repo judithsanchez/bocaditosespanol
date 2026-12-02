@@ -25,6 +25,8 @@ Updated by explicit user clarification on 2026-12-01: use selected lyric excerpt
 - Excerpt cache duration, size limits, removal controls, rights-withdrawal handling and cross-lesson cumulative coverage remain unresolved. localStorage does not expire automatically; expiry must be implemented explicitly.
 - Grammar tags/counts for discovery remain a proposed extension, not an accepted schema.
 
+Clarification D16 on 2026-12-01: literal and natural sentence translations are delivered as temporary activity results and must not be durably stored, including in browser translation caches. The source-excerpt localStorage exception does not extend to those translations. See the [classification-first decision](classification-first-enrichment.md); no cache implementation changed.
+
 ## Provider selection and accepted risk
 
 On 2026-12-01 the user selected free LRCLIB for the current personal, for-fun project and explicitly accepted the unresolved lyric-rights risk after reviewing the research. Keep Musixmatch only as a future licensing lead; no paid-provider integration or further licensing investigation is currently requested. Personal motivation does not change the previously selected public audience.
@@ -38,6 +40,8 @@ This is the chosen product direction, not legal clearance. Browser-local caching
 The [Dutch legal research](../../research/netherlands-public-lyrics-teaching.md) separates the accepted direction from legal findings. A licensed catalogue is a deferred alternative, not a prerequisite the user has adopted. Any provider agreement must cover excerpts, exercises, processing and local caching.
 
 ## Consequences and verification
+
+The accepted [contextual word-processing decision](contextual-word-processing.md) requires the original word, containing sentence and identified occurrence as standard analysis inputs, including AI word analysis/enrichment. Processing context is temporary input, not permission to persist lyric sentences, prompts or contextual occurrence records. Only independent accepted lexical facts enter dictionary storage. The existing owner-selected browser excerpt exception remains unchanged.
 
 The [LRCLIB prototype](../dependencies/lrclib.md) verified live loading and session clearing; the selected excerpt cache and full application enforcement are not implemented; learner progress saving is excluded. Future implementation must check persistence, logging and telemetry boundaries and confirm that stored records cannot reconstruct songs. Existing core JSON persistence does not automatically meet this decision.
 
