@@ -1,19 +1,11 @@
 // DESIGN DRAFT: isolated from lib/ and all runtime/provider integrations.
 import { z } from "zod";
 import { GRAMMAR_TOPIC_CODES, GRAMMAR_TOPIC_SET_VERSION } from "./topic-catalogue";
+import { id, text, count, version, uniqueIds, ownerOverrideSchema, isSelected } from "./domain";
 
 export const grammarTopicCodeSchema = z.enum(GRAMMAR_TOPIC_CODES);
 export const countingPolicySchema = z.enum(["UNIQUE_PASSAGES"]);
 export const grammarStateSchema = z.enum(["READY", "UNRESOLVED"]);
-
-const id = z.string().uuid();
-const text = z.string().trim().min(1);
-const version = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/);
-const count = z.number().int().min(0).max(2147483647);
-const uniqueIds = z.array(id).refine(
-  (ids) => new Set(ids).size === ids.length,
-  "Duplicate identifiers",
-);
 
 export const artistInputSchema = z.object({ name: text }).strict();
 
@@ -32,6 +24,33 @@ export const songWordInputSchema = z.object({
   entryId: id,
   senseIds: uniqueIds,
 }).strict();
+
+// Owner and automatic writes are separate operations. Neither accepts the other's field.
+export const ownerWordAdjustmentSchema = z.object({
+  songId: id, entryId: id, ownerOverride: ownerOverrideSchema,
+}).strict();
+export const ownerSenseAdjustmentSchema = z.object({
+  songId: id, entryId: id, senseId: id, ownerOverride: ownerOverrideSchema,
+}).strict();
+export const automaticWordSelectionSchema = songWordInputSchema;
+const selectedMeaningSchema = z.object({
+  senseId: id, automaticSelected: z.boolean(), ownerOverride: ownerOverrideSchema,
+}).strict();
+export const storedWordSelectionSchema = z.object({
+  entryId: id, lemma: text, automaticSelected: z.boolean(), ownerOverride: ownerOverrideSchema,
+  meanings: z.array(selectedMeaningSchema).refine(xs => new Set(xs.map(x => x.senseId)).size === xs.length, "Duplicate meanings"),
+}).strict();
+
+export function toSelectedVocabulary(input: unknown): SongResponse["vocabulary"] {
+  const rows = z.array(storedWordSelectionSchema).parse(input);
+  if (new Set(rows.map(r => r.entryId)).size !== rows.length) throw new Error("Duplicate word links");
+  const selected = (r: { automaticSelected: boolean; ownerOverride: z.infer<typeof ownerOverrideSchema> }) =>
+    isSelected({ automaticSelected: r.automaticSelected, ownerOverride: r.ownerOverride });
+  return rows.filter(selected).map(row => ({
+    entryId: row.entryId, lemma: row.lemma,
+    senseIds: row.meanings.filter(selected).map(s => s.senseId),
+  }));
+}
 
 const topicCountSchema = z.object({
   topicCode: grammarTopicCodeSchema,

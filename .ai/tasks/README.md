@@ -4,7 +4,7 @@ Task files are the source of truth for work status. This board is a small naviga
 
 | Task | Status | Purpose |
 | --- | --- | --- |
-| [Database model design workshop](database-model-design.md) | in-progress | Diagrams and agreed semantics for Prisma, AI/Zod outputs and frontend contracts |
+| [Database model design workshop](database-model-design.md) | done | Diagrams and agreed semantics for Prisma, AI/Zod outputs and frontend contracts |
 | [Tool-first classification and enrichment](classification-first-enrichment.md) | backlog | Replace separate AI grammar generation with programmatic analysis and contextual AI for coverage gaps |
 | [Free Spanish grammar tools](grammar-tool-investigation.md) | done | Seven candidate investigations, bounded probes and canonicalization/storage recommendations |
 | [Orchestrator batching and session reuse](orchestrator-efficiency.md) | done | Offline refactor of batching, orchestration, lookup, and memory reuse; prompts and AI calls unchanged |

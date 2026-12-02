@@ -1,7 +1,7 @@
 ---
 status: backlog
 branch: null
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 
 # Replace the separate AI grammar pass with tool-first analysis
@@ -25,11 +25,11 @@ Scope clarification D18: do not implement or optimize dictionary refresh trigger
 
 ## Current checkpoint
 
-Architecture direction recorded, implementation not started. The user approved tool-first classification with AI for gaps/context, replacing the initial blanket AI-classification proposal. Detailed schemas, sources and validation remain to be designed. Current source still uses separate AI stages and lacks the proposed contextual classification contract. Existing enums are not sufficient evidence of linguistic completeness. Tool/provider choices, exact enum vocabulary, field ownership and source conflict policy remain to be settled.
+Architecture direction recorded, implementation not started. The user approved tool-first classification with AI for gaps/context, replacing the initial blanket AI-classification proposal. The workshop has completed isolated [concrete schema drafts](../knowledge-base/concrete-data-schema.md), including occurrence/proposal contracts, source-free writes and the full existing-enrichment mapping. Their strict TypeScript checks and Prisma structural validation passed; provider encoding and linguistic reconciliation remain implementation work. Current source still uses separate AI stages and lacks the proposed contextual classification contract. Existing enums are not sufficient evidence of linguistic completeness. Tool/provider choices, native-feature mapping, source-conflict policy and measured linguistic coverage remain open. Draft enum vocabulary and field ownership are now specified.
 
 ## Next step
 
-Complete domain/contract decisions in the workshop, then scope implementation and choose morphology sources before editing runtime stages or prompts.
+Use the completed workshop contracts as the design baseline; scope implementation and choose morphology sources before editing runtime stages or prompts. Verify provider-specific structured-output compatibility rather than assuming every Zod refinement is enforced by a provider.
 
 ## Verification
 

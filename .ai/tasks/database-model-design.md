@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 branch: codex/data-model-design
 updated: 2026-12-02
 ---
@@ -14,25 +14,29 @@ Define the database in small diagrams, clarify product choices with the user, an
 
 - [x] Preserve original local edits with the user-authorized stash and update the main checkout from master.
 - [x] Bring the prior database research into this branch and start a canonical proposed-design page.
-- [ ] Agree current-iteration dictionary identity, forms, senses and usage. Expressions are recorded as future scope under D10.
-- [ ] Agree initial enrichment/readiness/failure behavior and catalogue/transient boundaries. Refresh/revision/feedback workflow optimization is deferred under D18.
-- [ ] Record clear mappings between persistence, AI responses and frontend contracts, with open decisions labeled.
+- [x] Agree current-iteration dictionary identity, forms, senses and usage. Expressions are recorded as future scope under D10.
+- [x] Agree initial enrichment/readiness/failure behavior and catalogue/transient boundaries. Refresh/revision/feedback workflow optimization is deferred under D18.
+- [x] Record clear mappings between persistence, AI responses and frontend contracts, with open decisions labeled.
 
 ## Current checkpoint
 
-Original checkout stashed with untracked files under `Before database model design: local copies of merged refactor and docs` (stash object `61a503273fc40b6961623c05dab5609561fe14ae`). Main checkout fast-forwarded to master `5c5ed6c`, then branch `codex/data-model-design` created. Stash retained; nothing dropped or reapplied. The earlier research worktree is preserved.
+Design acceptance criteria are met on 2026-12-02. D01–D36 are recorded, all diagrams remain saved, and [concrete dictionary/song schemas](../knowledge-base/concrete-data-schema.md) replace the earlier dictionary placeholders. Strict source-free write schemas, proposed operation outputs and explicit frontend projections are defined. The current model preserves all agreed enrichment responsibilities, local supported forms, accent-sensitive identities, multiple analyses, meaning-level usage/comparisons, optional supported song meanings and durable owner selection overrides.
 
-D01/D02 accepted: inflected forms share meanings and retain form-specific grammar; senses contain translations without definitions/examples. Updated [database design](../knowledge-base/database-design.md) and added a proposed diagram for multiple grammatical analyses of one form. The user proposed a conjugator/morphology library and canonical infinitive entries, reframing D03. The completed [initial grammar investigation](grammar-tool-investigation.md) now covers seven tools with executed bounded probes for four. D05 accepts programmatic canonicalization before dictionary AI; D03/D06 now accept storing grammar and all supported forms locally whenever a canonical entry is added, with ordinary reads reusing stored mappings. D04 proposes a general entry/form-lookup model with derivation kept separate. No library has been selected; application-owned database persistence is agreed. D07 now accepts the conceptual separation into entries, senses, written forms, analyses and morphology revisions; concrete fields/constraints remain open. The saved expression component diagram is retained as future scope under accepted D10. D09 excludes asking AI for per-word expressions; acquisition and D08 matching details are deferred. The saved meaning-level diagram proposes translations, coherent geographic/register usage claims and English comparisons attached to senses. D11 accepts geographic scope for both countries and broader regions, with unspecified geography distinct from universal usage. Working PostgreSQL/Prisma direction is documented without creating a schema.
+`388141e` was pushed to `origin/codex/data-model-design`, including all accumulated decisions, sixteen diagrams and the initial song draft; remote HEAD matched. The following schema-completion checkpoint adds the full dictionary model, temporary activity contracts, two saved diagrams and validation evidence. Publication is separate from runtime integration, merge and deployment.
 
-D15/D16 record the user-approved tool-first architecture and nonpersistent sentence translations. [Implementation backlog](classification-first-enrichment.md) records accepted tool-first enum classification, contextual AI for missing/ambiguous analyses, programmatic forms and retirement of the separate AI grammar pass after coverage checks. Routing is accepted; detailed payload/schema/tool choices remain open; no prompt/provider/runtime edits are authorized by this documentation request.
+Original edits remain in the authorized stash `61a503273fc40b6961623c05dab5609561fe14ae`; nothing was dropped or reapplied. The branch started from master `5c5ed6c`. No runtime prompts, providers, dependencies, existing data or migrations changed.
 
 ## Next step
 
-D36 completes the song-product decisions: automatic vocabulary selection with optional owner adjustments, no mandatory review gate. Publish all accumulated documentation/diagrams and isolated song drafts as requested, then finish concrete Prisma, Zod and frontend schema definitions. Replace dictionary placeholders, specify lexical identity/grammar/usage/comparisons and source evidence, preserve owner include/exclude choices, and validate the combined design without changing runtime prompts/providers or applying migrations.
-
-D12/D19/D20/D22/D23/D24/D25/D26 and D27–D36 govern the agreed dictionary and song behavior. Morphology-provider selection, detector accuracy, runtime integration and the separate browser excerpt-cache policy remain explicitly outside schema completion. D10/D18 keep expression extraction and advanced refresh/revision workflows deferred. Technical defaults can be chosen and documented without more product questions unless a real conflict emerges.
+The design workshop is complete to its agreed scope. Use [tool-first classification and enrichment](classification-first-enrichment.md) for future implementation planning. Select/verify the morphology provider, evaluate detector and segmentation coverage, bind adapters to these contracts, add database CHECK/transaction enforcement and plan a reviewed migration before integration. These are implementation tasks, not unanswered song-product decisions. D10/D18 keep expressions and advanced refresh/revision/feedback workflows deferred.
 
 ## Verification
+
+2026-12-02 combined-schema completion: strict isolated TypeScript compilation passed on Node 20.19.0 / Zod 3.24.2. Forty-two inline checks passed: accent identity, coherent feature states, ownership/coverage, source-field rejection, accepted-only variants, owner-selection precedence, rates and hidden unresolved grammar, activity request/occurrence coverage and all 17 Prisma/Zod persistent-enum snapshots. Six additional checks passed after supporting spelling variants of productive formations: exclusive target choice, target acceptance and both response projections. No test files/frameworks were added.
+
+Prisma CLI 7.10.1 formatting and validation passed using a temporary npm-exec cache, with no project dependency change or database contact. An initial P1012 failure exposed two implicit many-to-many evidence relations to composite-primary-key models; internal UUID IDs plus retained composite unique constraints fixed them. A transitive package emitted a Node >=22 engine warning despite successful CLI execution on 20.19.0; integration must verify its own pinned dependency set. Full application tests were not rerun for isolated design artifacts. Documentation links/fences and whitespace were checked; no AI or application-data operations ran.
+
+Earlier checks below are historical and their then-open placeholder/CLI gaps are superseded by this checkpoint.
 
 2026-12-02 topic-catalogue expansion: focused TypeScript compilation passed with Node 20.19.0. Twenty-four inline checks passed for 12 families/69 unique topics, metadata completeness, exact topic-set version, enum parity, complete/duplicate/missing counts, hidden unresolved grammar, rate calculation, zero denominator and forbidden payload fields. No command-specific code is included. These are schema checks, not linguistic-recognition tests; Prisma CLI/database validation and analyzer integration remain unperformed.
 
@@ -60,9 +64,9 @@ The investigation now covers /d/ loss and appreciative derivation. The user expl
 
 ## Delivery
 
-The user requested a publication checkpoint on 2026-12-02 covering the accepted 69 topics, word/sense links and automatic vocabulary selection with optional adjustments. All accumulated documentation and diagrams, including the isolated song draft, are included before concrete dictionary/schema completion. Git verification records publication separately from application integration.
+The user requested publication checkpoints on 2026-12-02 covering the accepted 69 topics, word/sense links and automatic vocabulary selection with optional adjustments. All accumulated documentation and diagrams, including the isolated song draft, are included before concrete dictionary/schema completion. Git verification records publication separately from application integration.
 
-`fbbe26b` was pushed to `origin/codex/data-model-design` and remote HEAD matched. It includes all 15 workshop diagrams present at that checkpoint. Subsequent concrete-song drafts add a saved relationship diagram and remain local for review; they are not part of that published commit.
+`fbbe26b` was pushed to `origin/codex/data-model-design` and remote HEAD matched. It includes all 15 workshop diagrams present at that checkpoint. Subsequent concrete-song drafts added a sixteenth saved diagram and were published in `388141e`.
 
 The prior checkpoint was pushed as `f9ca382`. On 2026-12-02 the user requested a new documentation/diagram publication including D23–D27, then concrete schema drafting starting with the expanded song model. Git commit/remote verification establish publication separately from implementation.
 

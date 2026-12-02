@@ -1,6 +1,6 @@
 # Database design workshop
 
-Started 2026-12-01. **Accepted concepts and clearly labeled proposals; no implemented tables or finalized AI contracts.** Working direction: PostgreSQL with Prisma and selectively validated JSONB, following the [database research](../research/database-model-choice.md). The user authorized revisiting prior modeling choices and requested diagrams, clarifying questions and incremental documentation. Detailed choices below remain open until answered.
+Started 2026-12-01. **Accepted concepts and concrete schema drafts; no implemented tables or changed AI calls.** Working direction: PostgreSQL with Prisma and selectively validated JSONB, following the [database research](../research/database-model-choice.md). The user authorized revisiting prior modeling choices and requested diagrams, clarifying questions and incremental documentation. Accepted decisions are recorded below; concrete field/schema drafting is complete to the scope in the [combined schema note](concrete-data-schema.md). Provider integration remains future work.
 
 See the [design task](../tasks/database-model-design.md) for progress. Existing [data relationships](data-model.md) document current code; this page is the proposed replacement design, not a second description of implemented behavior.
 
@@ -439,7 +439,7 @@ After this review, draft exact schema fields, enum definitions, constraints and 
 
 D33 accepts all twelve families in the [grammar tracking catalogue](song-grammar-topics.md). Its 69 accepted specific topics distinguish form counts from contextual uses and retain the requested reflexive-preterite intersection. This is a design catalogue, not implemented detection.
 
-The first [song schema draft](song-schema.md) defines proposed fields, constraints, Prisma relationships, Zod validation and inferred frontend types for D26–D31. It remains isolated from application code. The song/artist/grammar/vocabulary diagram and artifact links live in that note.
+The [combined concrete schema](concrete-data-schema.md) now defines dictionary and song fields, Prisma relationships, strict Zod operation/write contracts and inferred frontend response types. The [song schema note](song-schema.md) covers D27–D36 in detail. All artifacts remain isolated from application code. Product decisions are settled; provider adapters, recognizers, migrations and runtime enforcement are future implementation.
 
 ## Saved diagram inventory
 
@@ -448,6 +448,7 @@ All workshop diagrams are stored as Mermaid source in version-controlled Markdow
 | Diagram | Location and status |
 | --- | --- |
 | Consolidated model | [Final workshop review](#final-workshop-review-model-and-data-contracts); accepted concepts consolidated; D26 contract separation accepted |
+| Concrete dictionary relationships and contract flow | [Combined schema diagrams](concrete-data-schema.md); concrete design, not deployed |
 | Concrete song relationships | [Song schema draft](song-schema.md#structure); D27–D31 requirements accepted, physical fields proposed |
 | Shared forms and meanings | [Piece 1](#piece-1-shared-meanings-and-written-forms); accepted concepts |
 | Multiple grammatical analyses | [Piece 2](#piece-2-grammatical-alternatives-proposal); accepted ambiguity requirement, detailed structure illustrative |
@@ -465,4 +466,4 @@ All workshop diagrams are stored as Mermaid source in version-controlled Markdow
 
 ## Documentation and implementation boundary
 
-Record answers here by stable decision ID, revise the relevant diagram, then move to the next piece. Keep every workshop diagram as Mermaid source in the repository and include all diagram/documentation changes in the final commit/push checkpoint requested by the user. Mark proposed diagrams distinctly from accepted concepts. Do not automatically adopt unanswered recommendations. Only after the domain and retention choices are agreed should we draft Prisma schema and operation-specific AI/Zod/frontend contracts. No prompts, provider code, data, dependencies or migrations have changed for this workshop.
+Record answers here by stable decision ID, revise the relevant diagram, then move to the next piece. Keep every workshop diagram as Mermaid source in the repository and include all diagram/documentation changes in the final commit/push checkpoint requested by the user. Mark proposed diagrams distinctly from accepted concepts. Do not automatically adopt unanswered recommendations. The agreed domain and retention choices are now represented in isolated Prisma and operation-specific Zod/frontend drafts; future integration must preserve these boundaries. No prompts, provider code, data, dependencies or migrations have changed for this workshop.

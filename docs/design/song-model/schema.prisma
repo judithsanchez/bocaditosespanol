@@ -1,8 +1,104 @@
 // DESIGN DRAFT: not wired into the application and not a migration baseline.
-// DictionaryEntry and Sense below are reference stubs for relation review only.
+// Combined dictionary and song design. All JSON fields have strict Zod contracts.
 // Connection configuration and Prisma version selection belong to integration.
 datasource db {
   provider = "postgresql"
+}
+
+enum PartOfSpeech {
+  NOUN
+  VERB
+  ADJECTIVE
+  ADVERB
+  PRONOUN
+  DETERMINER
+  ARTICLE
+  PREPOSITION
+  CONJUNCTION
+  INTERJECTION
+  NUMERAL
+}
+
+enum CompletionState {
+  PENDING
+  COMPLETE
+  UNRESOLVED
+  UNSUPPORTED
+  FAILED
+}
+
+enum EnrichmentStage {
+  MORPHOLOGY
+  MEANINGS
+  USAGE
+  ENGLISH_COMPARISONS
+}
+
+enum SourceKind {
+  PROGRAMMATIC
+  AI
+  OWNER
+}
+
+enum CoverageState {
+  COMPLETE_FOR_SOURCE
+  PARTIAL
+  UNSUPPORTED
+  UNKNOWN
+}
+
+enum DecisionState {
+  CANDIDATE
+  ACCEPTED
+  REJECTED
+}
+
+enum OwnerOverride {
+  INHERIT
+  INCLUDE
+  EXCLUDE
+}
+
+enum Assessment {
+  YES
+  NO
+  UNKNOWN
+}
+
+enum RegisterCode {
+  NEUTRAL
+  FORMAL
+  INFORMAL
+  SLANG
+  VULGAR
+  LITERARY
+  ARCHAIC
+}
+
+enum GeographicScope {
+  UNSPECIFIED
+  GENERAL
+  REGIONAL
+}
+
+enum RegionKind {
+  COUNTRY
+  AREA
+}
+
+enum VariantKind {
+  ORTHOGRAPHIC
+  PHONETIC_ELISION
+}
+
+enum FormationKind {
+  DIMINUTIVE
+}
+
+enum EntryRelationKind {
+  DERIVATION
+  PRONOMINAL_VARIANT
+  PARTICIPLE_ADJECTIVE
 }
 
 enum SongGrammarState {
@@ -124,7 +220,7 @@ model SongArtist {
 model SongGrammarProfile {
   songId              String                  @id @db.Uuid
   state               SongGrammarState
-  countingPolicy      GrammarCountingPolicy    @default(UNIQUE_PASSAGES)
+  countingPolicy      GrammarCountingPolicy   @default(UNIQUE_PASSAGES)
   fullSongWordCount   Int
   countedWordCount    Int
   unresolvedItemCount Int
@@ -148,11 +244,13 @@ model SongGrammarTopicCount {
 
 // Unordered, selected discovery links, not every token in the song.
 model SongWord {
-  songId   String          @db.Uuid
-  entryId  String          @db.Uuid
-  song     Song            @relation(fields: [songId], references: [id], onDelete: Cascade)
-  entry    DictionaryEntry @relation(fields: [entryId], references: [id], onDelete: Restrict)
-  meanings SongWordSense[]
+  songId            String          @db.Uuid
+  entryId           String          @db.Uuid
+  song              Song            @relation(fields: [songId], references: [id], onDelete: Cascade)
+  entry             DictionaryEntry @relation(fields: [entryId], references: [id], onDelete: Restrict)
+  automaticSelected Boolean         @default(false)
+  ownerOverride     OwnerOverride   @default(INHERIT)
+  meanings          SongWordSense[]
 
   @@id([songId, entryId])
   @@index([entryId])
@@ -161,29 +259,254 @@ model SongWord {
 // Optional specific meanings of an already-associated word.
 // The composite reference prevents linking a meaning of a different entry.
 model SongWordSense {
-  songId   String   @db.Uuid
-  entryId  String   @db.Uuid
-  senseId  String   @db.Uuid
-  songWord SongWord @relation(fields: [songId, entryId], references: [songId, entryId], onDelete: Cascade)
-  sense    Sense    @relation(fields: [entryId, senseId], references: [entryId, id], onDelete: Restrict)
+  songId            String        @db.Uuid
+  entryId           String        @db.Uuid
+  senseId           String        @db.Uuid
+  automaticSelected Boolean       @default(false)
+  ownerOverride     OwnerOverride @default(INHERIT)
+  songWord          SongWord      @relation(fields: [songId, entryId], references: [songId, entryId], onDelete: Cascade)
+  sense             Sense         @relation(fields: [entryId, senseId], references: [entryId, id], onDelete: Restrict)
 
   @@id([songId, entryId, senseId])
   @@index([entryId, senseId])
 }
 
-// REFERENCE STUBS: not the complete dictionary schema.
 model DictionaryEntry {
-  id    String     @id @default(uuid()) @db.Uuid
-  lemma String
-  senses Sense[]
-  songs SongWord[]
+  id                String              @id @default(uuid()) @db.Uuid
+  language          String              @default("es")
+  lemma             String
+  lemmaKey          String
+  partOfSpeech      PartOfSpeech
+  homographIndex    Int                 @default(0)
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  senses            Sense[]
+  analyses          FormAnalysis[]
+  morphology        MorphologyRevision?
+  enrichment        EntryEnrichment[]
+  songs             SongWord[]
+  variants          SpellingVariant[]
+  formations        FormationAnalysis[]
+  outgoingRelations EntryRelation[]     @relation("RelationSource")
+  incomingRelations EntryRelation[]     @relation("RelationTarget")
+
+  @@unique([language, lemmaKey, partOfSpeech, homographIndex])
 }
 
 model Sense {
-  id      String          @id @default(uuid()) @db.Uuid
-  entryId String          @db.Uuid
-  entry   DictionaryEntry @relation(fields: [entryId], references: [id], onDelete: Restrict)
-  songs   SongWordSense[]
+  id                String              @id @default(uuid()) @db.Uuid
+  entryId           String              @db.Uuid
+  displayOrder      Int
+  // Strict lexicalPropertiesSchema; no source quotations or definitions.
+  lexicalProperties Json
+  entry             DictionaryEntry     @relation(fields: [entryId], references: [id], onDelete: Restrict)
+  translations      SenseTranslation[]
+  usage             SenseUsage[]
+  comparisons       EnglishComparison[]
+  evidence          SourceEvidence[]    @relation("SenseEvidence")
+  songs             SongWordSense[]
+  variants          VariantSense[]
+  formations        FormationSense[]
 
   @@unique([entryId, id])
+  @@unique([entryId, displayOrder])
+}
+
+model SenseTranslation {
+  id             String @id @default(uuid()) @db.Uuid
+  senseId        String @db.Uuid
+  language       String @default("en")
+  text           String
+  translationKey String
+  displayOrder   Int
+  sense          Sense  @relation(fields: [senseId], references: [id], onDelete: Cascade)
+
+  @@unique([senseId, language, translationKey])
+  @@unique([senseId, displayOrder])
+}
+
+model WrittenForm {
+  id          String              @id @default(uuid()) @db.Uuid
+  language    String              @default("es")
+  spelling    String
+  spellingKey String
+  analyses    FormAnalysis[]
+  variants    SpellingVariant[]
+  formations  FormationAnalysis[]
+
+  @@unique([language, spellingKey])
+}
+
+// One current source/coverage snapshot per entry. Revision history remains deferred.
+model MorphologyRevision {
+  id                    String           @id @default(uuid()) @db.Uuid
+  entryId               String           @unique @db.Uuid
+  coverage              CoverageState
+  importedAnalysisCount Int
+  schemaVersion         String
+  importedAt            DateTime
+  entry                 DictionaryEntry  @relation(fields: [entryId], references: [id], onDelete: Restrict)
+  evidence              SourceEvidence[] @relation("MorphologyEvidence")
+  analyses              FormAnalysis[]
+
+  @@unique([entryId, id])
+}
+
+model FormAnalysis {
+  id          String             @id @default(uuid()) @db.Uuid
+  entryId     String             @db.Uuid
+  formId      String             @db.Uuid
+  revisionId  String             @db.Uuid
+  // SHA-256 of canonical grammar JSON + sorted variety IDs, never source text.
+  analysisKey String
+  grammar     Json
+  entry       DictionaryEntry    @relation(fields: [entryId], references: [id], onDelete: Restrict)
+  form        WrittenForm        @relation(fields: [formId], references: [id], onDelete: Restrict)
+  revision    MorphologyRevision @relation(fields: [entryId, revisionId], references: [entryId, id], onDelete: Restrict)
+  varieties   Region[]           @relation("AnalysisVarieties")
+  evidence    SourceEvidence[]   @relation("AnalysisEvidence")
+  variants    SpellingVariant[]
+
+  @@unique([entryId, id])
+  @@unique([entryId, formId, analysisKey])
+  @@index([formId])
+}
+
+model SourceEvidence {
+  id             String               @id @default(uuid()) @db.Uuid
+  kind           SourceKind
+  sourceName     String
+  sourceVersion  String?
+  adapterVersion String
+  retrievedAt    DateTime
+  // Allowlisted lexical record identifier, not a URL, sentence, response or prompt.
+  recordKey      String?
+  senses         Sense[]              @relation("SenseEvidence")
+  morphology     MorphologyRevision[] @relation("MorphologyEvidence")
+  analyses       FormAnalysis[]       @relation("AnalysisEvidence")
+  usage          SenseUsage[]         @relation("UsageEvidence")
+  comparisons    EnglishComparison[]  @relation("ComparisonEvidence")
+  variants       SpellingVariant[]    @relation("VariantEvidence")
+  formations     FormationAnalysis[]  @relation("FormationEvidence")
+  relations      EntryRelation[]      @relation("RelationEvidence")
+  enrichment     EntryEnrichment[]    @relation("EnrichmentEvidence")
+}
+
+model EntryEnrichment {
+  id          String           @id @default(uuid()) @db.Uuid
+  entryId     String           @db.Uuid
+  stage       EnrichmentStage
+  state       CompletionState
+  completedAt DateTime?
+  entry       DictionaryEntry  @relation(fields: [entryId], references: [id], onDelete: Restrict)
+  evidence    SourceEvidence[] @relation("EnrichmentEvidence")
+
+  @@unique([entryId, stage])
+}
+
+model Region {
+  id       String         @id @default(uuid()) @db.Uuid
+  code     String         @unique
+  name     String
+  kind     RegionKind
+  usage    SenseUsage[]   @relation("UsageRegions")
+  analyses FormAnalysis[] @relation("AnalysisVarieties")
+}
+
+// A coherent claim: these registers and this geography apply together to this sense.
+model SenseUsage {
+  id              String           @id @default(uuid()) @db.Uuid
+  senseId         String           @db.Uuid
+  geographicScope GeographicScope
+  registers       RegisterCode[]
+  slang           Assessment
+  sense           Sense            @relation(fields: [senseId], references: [id], onDelete: Cascade)
+  regions         Region[]         @relation("UsageRegions")
+  evidence        SourceEvidence[] @relation("UsageEvidence")
+}
+
+model EnglishComparison {
+  id             String           @id @default(uuid()) @db.Uuid
+  senseId        String           @db.Uuid
+  englishWord    String
+  englishWordKey String
+  cognate        Assessment
+  falseFriend    Assessment
+  sense          Sense            @relation(fields: [senseId], references: [id], onDelete: Cascade)
+  evidence       SourceEvidence[] @relation("ComparisonEvidence")
+
+  @@unique([senseId, englishWordKey])
+}
+
+// A spelling points at an exact lexical analysis, not every homograph at that spelling.
+model SpellingVariant {
+  id                String             @id @default(uuid()) @db.Uuid
+  formId            String             @db.Uuid
+  entryId           String             @db.Uuid
+  targetAnalysisId  String?            @db.Uuid
+  targetFormationId String?            @db.Uuid
+  kind              VariantKind
+  state             DecisionState
+  form              WrittenForm        @relation(fields: [formId], references: [id], onDelete: Restrict)
+  entry             DictionaryEntry    @relation(fields: [entryId], references: [id], onDelete: Restrict)
+  target            FormAnalysis?      @relation(fields: [entryId, targetAnalysisId], references: [entryId, id], onDelete: Restrict)
+  targetFormation   FormationAnalysis? @relation(fields: [entryId, targetFormationId], references: [entryId, id], onDelete: Restrict)
+  // Explicit applicable meanings. Empty = none established, never all meanings.
+  senses            VariantSense[]
+  evidence          SourceEvidence[]   @relation("VariantEvidence")
+
+  @@unique([entryId, id])
+  @@unique([formId, targetAnalysisId, kind])
+  @@unique([formId, targetFormationId, kind])
+}
+
+model VariantSense {
+  variantId String          @db.Uuid
+  entryId   String          @db.Uuid
+  senseId   String          @db.Uuid
+  variant   SpellingVariant @relation(fields: [entryId, variantId], references: [entryId, id], onDelete: Cascade)
+  sense     Sense           @relation(fields: [entryId, senseId], references: [entryId, id], onDelete: Restrict)
+
+  @@id([variantId, senseId])
+}
+
+model FormationAnalysis {
+  id          String            @id @default(uuid()) @db.Uuid
+  formId      String            @db.Uuid
+  entryId     String            @db.Uuid
+  kind        FormationKind
+  state       DecisionState
+  grammar     Json
+  analysisKey String
+  form        WrittenForm       @relation(fields: [formId], references: [id], onDelete: Restrict)
+  entry       DictionaryEntry   @relation(fields: [entryId], references: [id], onDelete: Restrict)
+  senses      FormationSense[]
+  evidence    SourceEvidence[]  @relation("FormationEvidence")
+  variants    SpellingVariant[]
+
+  @@unique([entryId, id])
+  @@unique([formId, entryId, kind, analysisKey])
+}
+
+model FormationSense {
+  formationId String            @db.Uuid
+  entryId     String            @db.Uuid
+  senseId     String            @db.Uuid
+  formation   FormationAnalysis @relation(fields: [entryId, formationId], references: [entryId, id], onDelete: Cascade)
+  sense       Sense             @relation(fields: [entryId, senseId], references: [entryId, id], onDelete: Restrict)
+
+  @@id([formationId, senseId])
+}
+
+model EntryRelation {
+  id            String            @id @default(uuid()) @db.Uuid
+  sourceEntryId String            @db.Uuid
+  targetEntryId String            @db.Uuid
+  kind          EntryRelationKind
+  state         DecisionState
+  source        DictionaryEntry   @relation("RelationSource", fields: [sourceEntryId], references: [id], onDelete: Restrict)
+  target        DictionaryEntry   @relation("RelationTarget", fields: [targetEntryId], references: [id], onDelete: Restrict)
+  evidence      SourceEvidence[]  @relation("RelationEvidence")
+
+  @@unique([sourceEntryId, targetEntryId, kind])
 }

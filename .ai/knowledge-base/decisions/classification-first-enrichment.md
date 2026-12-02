@@ -78,3 +78,7 @@ Source inspected 2026-12-01: the [pipeline](../../../lib/pipelines/ContentProces
 Documentation only: no prompts, provider/model settings, runtime stages, schemas, dependencies or data were changed; no AI call or end-to-end evaluation was run. Cost/latency savings are a hypothesis: tool deployment/lookup and contextual fallback may offset some savings from removing the later call. Evaluate coverage, quality and request/token costs before claiming improvement.
 
 Scope clarification D24 (2026-12-02): display whole-sentence literal/natural translations without a separate grammatical-group payload or explanation. The earlier auxiliary/participle grouping proposal is deferred; future song grammar counts may need internal compound recognition, whose representation remains unselected. This does not remove previously agreed word enrichments or learning insights.
+
+## Concrete contract follow-up — 2026-12-02
+
+The [completed schema draft](../concrete-data-schema.md) defines POS/feature states, lexical candidates, occurrence coverage, source-free dictionary writes and frontend projections, with a responsibility map for the existing grammar pass. Earlier statements about absent proposed schemas describe the initial inspection; the isolated design files now exist but runtime prompts/calls and stages are unchanged. Provider encoding, lexical reconciliation and detector accuracy are not established by schema validation.
