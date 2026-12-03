@@ -2,6 +2,8 @@
 // Proposed provider-independent operation contracts; no prompts or AI calls are changed.
 import { z } from "zod";
 import { id, text, count, uniqueIds, grammarSchema, partOfSpeechSchema, feature } from "./domain";
+import { grammarTopicCodeSchema } from "./contracts";
+import { dictionaryWriteSchema, dictionaryMinimumSchema, toDictionaryMinimum } from "./dictionary-contracts";
 
 const sentenceSchema = z.object({ sentenceId: id, content: z.string().min(1) }).strict();
 const occurrenceSchema = z.object({
@@ -28,10 +30,10 @@ export const activityAnalysisInputSchema = z.object({
 // A lexical proposal is not an accepted dictionary record. The app resolves identity and evidence.
 export const lexicalProposalSchema = z.object({
   proposalId: id, occurrenceId: id, lemma: text, partOfSpeech: partOfSpeechSchema,
-  grammar: grammarSchema,
-}).strict().refine(v => v.partOfSpeech === v.grammar.partOfSpeech, "Proposal POS mismatch");
+  grammar: grammarSchema.nullable(),
+}).strict().refine(v => v.grammar === null || v.partOfSpeech === v.grammar.partOfSpeech, "Proposal POS mismatch");
 const occurrenceInterpretationSchema = z.object({
-  occurrenceId: id, state: z.enum(["RESOLVED", "UNRESOLVED", "UNSUPPORTED"]),
+  occurrenceId: id, state: z.enum(["RESOLVED", "UNRESOLVED", "UNSUPPORTED", "PENDING", "FAILED"]),
   selectedAnalysisId: id.nullable(), selectedProposalId: id.nullable(),
   // Contextual facts are never global flags on the dictionary entry.
   role: feature(z.enum(["AUXILIARY", "MAIN_VERB", "PREDICATIVE", "MODIFIER", "SUBJECT", "OBJECT", "CONNECTOR"])),
@@ -78,19 +80,79 @@ export function validateActivityResult(input: unknown, output: unknown): Activit
   return result;
 }
 
-// Student output deliberately excludes internal candidate/proposal/role/group data.
+// Application-reconciled lexical bindings, NOT provider proposals or contextual choices.
+// The adapter must establish each occurrence→entry relationship from accepted lexical
+// evidence, including original spelling/variants. IDs alone do not prove that relationship.
+export const wordResolutionSchema = z.object({
+  occurrenceId: id,
+  state: z.enum(["SUPPORTED", "PENDING", "UNRESOLVED", "UNSUPPORTED", "FAILED", "FLAGGED"]),
+  entryIds: uniqueIds,
+}).strict().refine(v => (v.state === "SUPPORTED") === (v.entryIds.length > 0),
+  "Only supported lexical resolution carries accepted entry IDs");
+const wordSpan = { occurrenceId: id, sentenceId: id, surface: z.string().min(1), start: count, end: count };
+export const activityWordSchema = z.discriminatedUnion("available", [
+  z.object({ ...wordSpan, available: z.literal(true), entries: z.array(dictionaryMinimumSchema).min(1) }).strict(),
+  z.object({ ...wordSpan, available: z.literal(false) }).strict(),
+]);
+
+// Student output excludes internal candidates/proposals/failure details and group data.
+export const ACTIVITY_CONTRACT_VERSION = "activity-v2" as const;
 export const activityResponseSchema = z.object({
+  schemaVersion: z.literal(ACTIVITY_CONTRACT_VERSION),
   songId: id.nullable(), sentences: z.array(sentenceSchema.extend({
     literalEnglish: text, naturalEnglish: text, interpretation: z.enum(["SUPPORTED", "AMBIGUOUS"]),
     learningInsight: sentenceResultSchema.shape.learningInsight,
-  }).strict()),
-}).strict();
+  }).strict()).min(1),
+  words: z.array(activityWordSchema),
+}).strict().superRefine((v, ctx) => {
+  const invalid = (message: string) => ctx.addIssue({ code: "custom", message });
+  const sentences = new Map(v.sentences.map(s => [s.sentenceId, s.content]));
+  if (sentences.size !== v.sentences.length) invalid("Duplicate response sentences");
+  if (new Set(v.words.map(w => w.occurrenceId)).size !== v.words.length) invalid("Duplicate response words");
+  for (const word of v.words) {
+    const sentence = sentences.get(word.sentenceId);
+    if (sentence === undefined || word.end <= word.start || word.end > sentence.length ||
+        sentence.slice(word.start, word.end) !== word.surface) invalid("Response word span mismatch");
+    if (word.available && new Set(word.entries.map(e => e.entryId)).size !== word.entries.length) {
+      invalid("Duplicate word dictionary entries");
+    }
+  }
+});
 export type ActivityResponse = z.infer<typeof activityResponseSchema>;
-export function toActivityResponse(input: unknown, output: unknown): ActivityResponse {
+export function toActivityResponse(
+  input: unknown, output: unknown, wordInput: unknown, dictionaryInput: unknown,
+): ActivityResponse {
   const request = activityAnalysisInputSchema.parse(input);
   const result = validateActivityResult(request, output);
+  const resolutions = z.array(wordResolutionSchema).parse(wordInput);
+  const words = new Map(resolutions.map(w => [w.occurrenceId, w]));
+  if (words.size !== resolutions.length || words.size !== request.occurrences.length ||
+      request.occurrences.some(o => !words.has(o.occurrenceId))) throw new Error("Word resolution coverage mismatch");
+  const dictionaries = z.array(dictionaryWriteSchema).parse(dictionaryInput);
+  const entries = new Map(dictionaries.map(d => [d.identity.id, toDictionaryMinimum(d)]));
+  if (entries.size !== dictionaries.length) throw new Error("Duplicate dictionary entries");
+  for (const w of resolutions) {
+    if (w.entryIds.some(entryId => !entries.has(entryId))) throw new Error("Unknown accepted dictionary entry");
+  }
   const translated = new Map(result.sentences.map(s => [s.sentenceId, s]));
-  return activityResponseSchema.parse({ songId: request.songId,
+  return activityResponseSchema.parse({ schemaVersion: ACTIVITY_CONTRACT_VERSION, songId: request.songId,
     sentences: request.sentences.map(s => ({ ...s, ...translated.get(s.sentenceId)! })),
+    words: request.occurrences.map(o => {
+      const { occurrenceId, sentenceId, surface, start, end } = o;
+      const span = { occurrenceId, sentenceId, surface, start, end };
+      const w = words.get(occurrenceId)!;
+      const minimums = w.entryIds.flatMap(entryId => entries.get(entryId) ?? []);
+      return minimums.length ? { ...span, available: true, entries: minimums } : { ...span, available: false };
+    }),
   });
 }
+
+// A failed word is represented inside a READY lesson. Missing required sentence
+// results fail validation above; the orchestrator returns a safe lesson failure instead.
+export const lessonPreparationResultSchema = z.discriminatedUnion("state", [
+  z.object({ requestId: id, state: z.literal("READY"), activity: activityResponseSchema,
+    matchedTopicCodes: z.array(grammarTopicCodeSchema).refine(xs => new Set(xs).size === xs.length, "Duplicate matched topics") }).strict(),
+  z.object({ requestId: id, songId: id, state: z.literal("UNAVAILABLE"),
+    reason: z.enum(["SOURCE_UNAVAILABLE", "TRANSLATION_FAILED", "INSIGHT_ANALYSIS_FAILED", "NO_SUITABLE_EXCERPT"]),
+  }).strict(),
+]);

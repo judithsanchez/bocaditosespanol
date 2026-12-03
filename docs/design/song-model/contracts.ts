@@ -5,7 +5,8 @@ import { id, text, count, version, uniqueIds, ownerOverrideSchema, isSelected } 
 
 export const grammarTopicCodeSchema = z.enum(GRAMMAR_TOPIC_CODES);
 export const countingPolicySchema = z.enum(["UNIQUE_PASSAGES"]);
-export const grammarStateSchema = z.enum(["READY", "UNRESOLVED"]);
+export const grammarTopicStateSchema = z.enum(["PENDING", "READY", "UNRESOLVED", "UNSUPPORTED", "FAILED"]);
+export const GRAMMAR_AGGREGATE_VERSION = "grammar-aggregate-v2" as const;
 
 export const artistInputSchema = z.object({ name: text }).strict();
 
@@ -57,43 +58,40 @@ const topicCountSchema = z.object({
   occurrenceCount: count,
 }).strict();
 
-// Internal, source-free aggregate output, not a request to add an AI call.
-// The application supplies IDs/versions/time; no source text or raw responses.
+// READY means this predicate was evaluated over the full agreed counting scope.
+// Other states never carry a partial/guessed count, including an invented zero.
+export const grammarTopicResultSchema = z.object({
+  topicCode: grammarTopicCodeSchema,
+  state: grammarTopicStateSchema,
+  occurrenceCount: count.nullable(),
+}).strict().superRefine((row, ctx) => {
+  if ((row.state === "READY") !== (row.occurrenceCount !== null)) {
+    ctx.addIssue({ code: "custom", message: "Only READY topics carry an exact count" });
+  }
+});
+
+// Internal source-free snapshot, prepared for catalogue discovery, not an AI payload.
+// No profile until source/segmentation has supplied a valid shared denominator.
 export const grammarAggregateSchema = z.object({
   songId: id,
-  state: grammarStateSchema,
+  schemaVersion: z.literal(GRAMMAR_AGGREGATE_VERSION),
   countingPolicy: countingPolicySchema,
   fullSongWordCount: count,
   countedWordCount: count,
-  unresolvedItemCount: count,
   analyzerVersion: version,
   segmentationVersion: version,
   topicSetVersion: z.literal(GRAMMAR_TOPIC_SET_VERSION),
   analyzedAt: z.string().datetime(),
-  topicCounts: z.array(topicCountSchema),
+  topics: z.array(grammarTopicResultSchema),
 }).strict().superRefine((value, ctx) => {
   const invalid = (message: string) => ctx.addIssue({ code: "custom", message });
-  if (value.countedWordCount > value.fullSongWordCount) {
-    invalid("Counted words exceed the full-song word count");
-  }
-  if (new Set(value.topicCounts.map((row) => row.topicCode)).size !== value.topicCounts.length) {
-    invalid("Duplicate topic counts");
-  }
-  if (value.state === "READY") {
-    if (value.unresolvedItemCount !== 0) invalid("READY analysis cannot contain unresolved items");
-    // Every predicate in the configured catalogue needs a result, including zero.
-    if (value.topicCounts.length !== grammarTopicCodeSchema.options.length) {
-      invalid("READY analysis must include a result for every configured topic, including zero");
-    }
-    if (value.fullSongWordCount > 0 && value.countedWordCount === 0) {
-      invalid("Nonempty ready analysis requires counted words");
-    }
-    if (value.topicCounts.some((row) => row.occurrenceCount > value.countedWordCount)) {
-      invalid("A topic count exceeds the retained word count");
-    }
-  } else {
-    if (value.unresolvedItemCount === 0) invalid("UNRESOLVED analysis requires unresolved items");
-    if (value.topicCounts.length !== 0) invalid("Do not publish partial topic counts");
+  if (value.countedWordCount > value.fullSongWordCount) invalid("Counted words exceed full-song words");
+  if (value.fullSongWordCount > 0 && value.countedWordCount === 0) invalid("Nonempty source requires retained words");
+  if (new Set(value.topics.map(row => row.topicCode)).size !== value.topics.length) invalid("Duplicate topics");
+  // Coverage is explicit even when only some topics are ready. Missing is never zero.
+  if (value.topics.length !== GRAMMAR_TOPIC_CODES.length) invalid("Every configured topic needs a status");
+  if (value.topics.some(row => row.occurrenceCount !== null && row.occurrenceCount > value.countedWordCount)) {
+    invalid("Topic count exceeds retained words");
   }
 });
 
@@ -105,7 +103,7 @@ export const grammarSummarySchema = z.object({
   }).strict()),
 }).strict();
 
-// Null grammar yields no grammar section/uncertainty label in the student UI.
+// Null means no supported topic results. Partial availability exposes only READY topics.
 // The dictionary response can resolve the selected sense IDs separately.
 export const songResponseSchema = z.object({
   id,
@@ -128,15 +126,17 @@ export type GrammarSummary = z.infer<typeof grammarSummarySchema>;
 export function toGrammarSummary(input: unknown): GrammarSummary | null {
   if (input === null) return null; // No completed profile yet.
   const result = grammarAggregateSchema.parse(input);
-  if (result.state !== "READY") return null;
+  const ready = result.topics.filter(row => row.state === "READY");
+  if (!ready.length) return null;
   return grammarSummarySchema.parse({
     countingPolicy: result.countingPolicy,
     countedWordCount: result.countedWordCount,
-    topics: result.topicCounts.map((row) => ({
-      ...row,
+    topics: ready.map((row) => ({
+      topicCode: row.topicCode,
+      occurrenceCount: row.occurrenceCount!,
       occurrencesPer100Words: result.countedWordCount === 0
         ? null
-        : 100 * row.occurrenceCount / result.countedWordCount,
+        : 100 * row.occurrenceCount! / result.countedWordCount,
     })),
   });
 }

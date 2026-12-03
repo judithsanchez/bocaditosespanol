@@ -4,6 +4,10 @@ Task files are the source of truth for work status. This board is a small naviga
 
 | Task | Status | Purpose |
 | --- | --- | --- |
+| [Align backend design contracts](backend-contract-alignment.md) | done | Bring Prisma, validation, activity contracts and diagrams into line with D39–D44 |
+| [Clarify backend product rules](backend-product-rules.md) | done | Minimum word readiness, isolated failures and catalogue-to-excerpt preparation |
+| [Reconcile product review answers](product-answer-reconciliation.md) | done | Apply confirmed product choices and retain deliberately deferred UI decisions |
+| [Core product documentation review](core-product-documentation-review.md) | done | Find product contradictions and concise clarification questions before the refactor |
 | [Database atlas worked examples](database-atlas-examples.md) | done | Pair technical charts with concrete records and narrated scenarios |
 | [Database design atlas and final review](database-design-atlas.md) | done | Formal database/interaction diagrams and remaining-decision audit |
 | [Database model design workshop](database-model-design.md) | done | Diagrams and agreed semantics for Prisma, AI/Zod outputs and frontend contracts |

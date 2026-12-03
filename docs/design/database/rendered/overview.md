@@ -1,12 +1,12 @@
-<!-- Generated from ../overview.md; edit the Mermaid source and regenerate. -->
-
 # System and storage boundary
 
-Atlas version 1, 2026-12-02. This is the target architecture; the retained processing core has not been connected to Prisma. [Atlas guide](../README.md).
+Atlas version 2, 2026-12-02. This is the target architecture; the retained processing core has not been connected to Prisma. [Atlas guide](../README.md).
 
 ## OV-01 — What persists and what stays temporary
 
 ![diagram](./overview-1.svg)
+
+D43 separates advance catalogue preparation from on-demand excerpt lessons; see [the interaction flow](../interactions.md#seq-03--analyze-a-full-song-and-deliver-an-activity). D41 derives word availability from supported English dictionary meanings and POS, independently of full enrichment.
 
 Only independent dictionary translations persist. Whole-sentence translations, source sentences, occurrence positions, raw provider responses and sentence-derived insights stay out of the database, durable queues and logs. D37 adds that uncertain canonical identity/POS never creates a provisional dictionary record. The existing narrow owner-selected browser source-excerpt exception remains separate from this database design; it never permits durable translation caching.
 

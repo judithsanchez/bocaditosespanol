@@ -10,11 +10,11 @@ The [read service](../../lib/services/ReadDatabaseService.ts) reads local files 
 
 ## Retention and reuse boundary
 
-The persistent product asset is the independent word dictionary, not a lyric or sentence collection. There is no server-side song-processing registry for skipping previously encountered songs. Sentence translations and learning insights are transient and regenerated when user-session results are unavailable. Existing dictionary entries are reused without repeated vocabulary AI enrichment. See the [orchestrator](orchestrator.md) and [lyric retention decision](decisions/lyric-retention.md); persistent browser lyric caching is deferred. This intended behavior is not yet enforced by the current JSON writer.
+The persistent product asset is the independent word dictionary, not a lyric or sentence collection. Catalogue metadata, selected vocabulary links and grammar aggregates also persist; they are not a stored prepared lesson. Sentence translations and learning insights are transient and regenerated when session results are unavailable. Reuse completed dictionary enrichment. The [lyric retention decision](decisions/lyric-retention.md) permits only explicitly owner-selected source excerpts in browser storage; a cached source excerpt alone cannot restore a translated activity. No durable sentence-translation cache is allowed. These are intended boundaries, not verification of the current JSON writer.
 
 ## Confirmed direction
 
-- JSON storage is temporary. A non-relational database is planned; no product, schema, hosting, or migration implementation has been selected in this discussion.
+- JSON storage is temporary. The later [database workshop](database-design.md) superseded the non-relational proposal with a PostgreSQL/Prisma draft; no migration or runtime integration is established here.
 - The existing dataset is for testing only. There is no requirement to preserve or migrate these records or their IDs to the future database; data may be regenerated for that transition.
 - This decision does not request deletion now. Keep the current test data available for present work.
 

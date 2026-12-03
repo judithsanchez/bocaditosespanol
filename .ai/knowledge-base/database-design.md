@@ -4,6 +4,10 @@ Started 2026-12-01. **Accepted concepts and concrete schema drafts; no implement
 
 See the [design task](../tasks/database-model-design.md) for progress. Existing [data relationships](data-model.md) document current code; this page is the proposed replacement design, not a second description of implemented behavior.
 
+## Product review follow-up — 2026-12-02
+
+[Core product intent](product-intent.md) records the latest answers. D38 permits cumulative coverage through different excerpt lessons; D39 replaces all-or-nothing song grammar hiding with independent topic availability; D40 gates clicks per word. D41/D42 now define minimum word readiness and failure isolation; D43/D44 settle advance catalogue classification and filter → song → excerpt preparation. UI, curriculum mappings and detailed job/selection rules remain deferred. The isolated drafts and diagrams now implement D39–D44 at contract level; see [alignment evidence](../tasks/backend-contract-alignment.md). Earlier workshop completion statements describe that checkpoint, not closure of these follow-up choices.
+
 ## Existing product constraints
 
 Source: [dictionary requirements](dictionary-evolution.md), [learning units](learning-insights.md) and the latest accepted [retention decision](decisions/lyric-retention.md).
@@ -11,7 +15,7 @@ Source: [dictionary requirements](dictionary-evolution.md), [learning units](lea
 - Spanish source dictionary; learners can inspect all meanings, not just one contextual meaning.
 - Written forms remain individually identifiable and searchable; canonical expressions have their own meanings and link to words.
 - Sense-level region/register and cognate information where meanings differ. Unknown is distinct from false.
-- Initial required enrichment finishes before an activity opens. Candidate uncertainty differs from provider failure. Later relationship work is separate.
+- D41/D42 replace the all-word-enrichments opening gate: require a supported English dictionary meaning and known POS per available word, isolate word failures, and retain required lesson-level preparation. Optional enrichments and later relationships do not gate otherwise ready words.
 - Keep source/version and completeness evidence for initial enrichment. Detailed refresh triggers, revision-history retention, rollback and owner-feedback workflow optimization are future scope under D18; retain the earlier proposal without making it a current implementation prerequisite. No routine manual approval gate.
 - Persist independent dictionary content and unordered catalogue associations. No server lyric/excerpt collection, reconstructable ordered song-word index, learner progress or learner saved-word feature.
 - Owner-selected excerpts may be stored in browser localStorage under the newer accepted exception; eligibility and policy remain separate from server storage. Older memory-only excerpt notes are superseded by that decision.
@@ -56,7 +60,7 @@ Canonical expression entries and components are deferred to Piece 2. Homographs 
 | D21 | Use a YouTube video ID as the minimal song reference. Later support selected vocabulary/sense links and grammatical-topic occurrence counts, including combined criteria and compound-group counting. Analyze the full song temporarily; retain aggregates and coverage, not lyrics or occurrence positions. | Direction confirmed 2026-12-01 and counting principles accepted 2026-12-02; scope expanded for concrete design by D27; physical fields and exact metrics open |
 | D22 | Preserve accents in exact written-form identity and lookup; `se` and `sé` remain distinct, with multiple analyses allowed for `sé`. Any accent-insensitive search only suggests alternatives and cannot merge or silently correct forms. | Accepted 2026-12-02 |
 | D12 | Confirmed spelling variants share the canonical dictionary entry and applicable meanings, while preserving each searchable written form and the original spelling in the activity. Similarity alone cannot establish equivalence; linked spellings do not make every sense interchangeable. | Accepted 2026-12-02; relation fields and resolver remain unimplemented |
-| D23 | When completed analysis leaves grammar uncertain or unsupported, keep the song usable once other required preparation is complete and hide its song-level grammar information. Do not show uncertain alternatives or an uncertainty label to learners. | Accepted 2026-12-02; not implemented |
+| D23 | Historical rule hid all song grammar when any grammar remained unresolved. | Superseded by D39/D40 on 2026-12-02; removed from current draft contracts during D39–D44 alignment |
 | D24 | Current sentence display uses whole-sentence translations; do not require a separate grammatical-group object, explanation or frontend/API contract. Retain compound recognition as a possible internal need for future song grammar counts. | Scope clarified 2026-12-02; prior group-output proposal deferred |
 | D25 | Each meaning-level English comparison stores the specific English word and its assessed relationship, separately from valid translation alternatives. A cognate/false-friend flag alone is insufficient. | Accepted 2026-12-02; precise assessment fields remain to be specified |
 | D26 | Use separate Prisma persistence, operation-specific Zod validation and frontend response contracts, sharing domain concepts and enum definitions with explicit validation/mapping. | Accepted 2026-12-02; concrete schemas now being drafted |
@@ -71,6 +75,13 @@ Canonical expression entries and components are deferred to Piece 2. Homographs 
 | D35 | A song vocabulary association always links the canonical word and may additionally identify the supported meaning used in the song. If the meaning is uncertain, keep only the word link; all dictionary meanings remain accessible. | Accepted 2026-12-02; existing draft relations support this |
 | D36 | Select interesting song vocabulary automatically, with optional owner additions/removals and no mandatory approval before activity readiness. | Accepted 2026-12-02; detailed selection criteria and UI are implementation work |
 | D37 | If canonical word identity or POS remains uncertain after analysis, retain that word analysis only temporarily. Do not create a provisional dictionary entry or persistent song-word link; supported sentence translations follow the existing readiness rules. | Accepted 2026-12-02 |
+| D38 | Different excerpt lessons may cumulatively cover the song; each lesson remains excerpt-only. Length and selection mechanics remain open. | Accepted 2026-12-02; replaces cumulative-coverage prohibition |
+| D39 | Keep supported grammar categories visible independently; hide unresolved categories without fabricating zero/complete counts. | Accepted 2026-12-02; replaces D23 whole-profile hiding |
+| D40 | Keep a word visible but non-clickable when its information is not ready; retain ready word clicks and supported categories. | Accepted 2026-12-02; replaces tentative word explanations |
+| D41 | A supported English dictionary meaning and known part of speech suffice for word readiness; sentence-specific sense selection and further grammar/enrichment are optional for availability. | Accepted 2026-12-02; refines D40, does not declare all enrichment complete |
+| D42 | Isolate word-analysis failures to the affected word when its minimum is unavailable; missing required lesson-wide source/translation/results blocks lesson preparation. | Accepted 2026-12-02; bounded retries and truthful status retained |
+| D43 | Prepare catalogue grammar summaries and reusable dictionary information ahead of discovery; prepare excerpts/translations on demand. | Accepted 2026-12-02; job scheduling unselected |
+| D44 | Filter catalogue songs first; after song selection, examine lyrics and choose relevant excerpts for the lesson. | Accepted 2026-12-02; selection details and fallback open, UI deferred |
 | D18 | Freeze refresh triggers and update/revision-workflow optimization for a later iteration. Preserve the diagram and future requirements; focus current work on initial enrichment, validation, persistence and reuse. | Accepted 2026-12-01 |
 | D15 | Use programmatic classification first; AI uses original sentence context for gaps/ambiguity. Both producers map to enums. Replace the separate AI grammar-generation pass once required responsibilities are covered; populate supported forms programmatically. | Accepted 2026-12-01; [decision and implementation backlog](decisions/classification-first-enrichment.md) |
 | D16 | Deliver both literal and natural sentence translations, retained only in permitted process/activity memory, not durable storage. Existing explicitly selected source-excerpt cache permission does not extend to sentence translations. | Confirmed 2026-12-01 |
@@ -280,7 +291,7 @@ This illustrates a temporary construction, not a new dictionary entry or stored 
 
 Workshop topic 2 of 4: propose separate grammar dimensions with closed enum values where categorical: part of speech, verb form, mood, tense, person, number and applicable gender. Keep coherent alternative analyses separate; do not flatten all candidate features into one contradictory record. Features that do not apply are distinct from unknown features. A participle has a verb-form classification, not its own finite person; adjective alternatives remain separate analyses. Physical fields and exact enum vocabulary are not yet accepted.
 
-Current scope retains reusable word-form grammar and whole-sentence literal/natural translations. No group IDs, component-role payloads, group explanations, group-click interactions or extra group-analysis AI request are required. D23 continues to govern learner-facing grammar availability.
+Current scope retains reusable word-form grammar and whole-sentence literal/natural translations. No group IDs, component-role payloads, group explanations, group-click interactions or extra group-analysis AI request are required. D39/D40 now govern category availability and individual word clicks, superseding D23.
 
 Earlier proposal retained for future consideration only: a compound recognizer could use internal occurrence IDs, auxiliary/main-verb roles and construction features to count compound tenses once. D21 does not require any particular group object or expose it to learners. Parser choice, overlap/discontinuity handling and internal representation should be considered only when that feature is resumed.
 
@@ -397,11 +408,11 @@ The future computation would inspect temporary contextual analyses and aggregate
 
 ## Accepted behavior: unresolved grammar
 
-D23 accepted 2026-12-02: if completed analysis cannot confidently resolve the grammar, the song remains usable once its other required preparation is complete. Hide the song's grammar information as a whole; do not replace it with learner-facing alternatives or a “Grammar uncertain” label. Translations and supported word meanings remain available. This supersedes the previous proposal to display uncertainty and refines the earlier all-enrichments-ready rule for this specific outcome.
+D39/D40 supersede D23 after the 2026-12-02 product review. A completed unresolved category does not hide the song’s supported categories. A word whose information is not ready remains visible but non-clickable; ready words remain usable. D41 defines the word minimum as a supported English dictionary meaning and known POS; no contextual sense selection or detailed grammar is required for availability. D42 isolates word failures. Required translations and insight analysis retain their lesson-level readiness rules. See [core product intent](product-intent.md).
 
-Keep uncertainty explicit internally. Hiding song grammar does not discard independently supported dictionary facts or publish a guessed mapping. Missing or withheld grammar is not a zero occurrence count. Future song grammar profiles must respect this display boundary; detailed ranking behavior remains unselected. Provider failures and missing required processing results remain separate and follow the existing retry/readiness policy; D23 is about completed analysis with unresolved grammar.
+Keep uncertainty explicit internally. Missing or withheld topic counts are not zero; a partially known count must not be presented as complete. Supported categories require their own evidence and coverage. Provider failures remain distinct from completed uncertainty. D42 isolates word failures while required lesson-wide results retain the retry/readiness policy. Current drafts now store per-topic status and derive independent availability; runtime enforcement remains future work.
 
-Next specify how persistent dictionary data, temporary contextual analysis and learner-facing output represent this distinction. Final status enum names and field placement remain open; no runtime or prompt change has been made.
+The [concrete contracts](concrete-data-schema.md#availability-and-preparation-contracts) now specify this distinction and its status fields. Runtime adapters and prompt integration remain future work.
 
 ## Final workshop review: model and data contracts
 
@@ -422,7 +433,7 @@ flowchart TD
 
 The relationship box summarizes existing distinctions rather than introducing one universal relation table: spelling links connect written forms, productive diminutives retain explicit formation information and applicable base meanings, and distinct derived/pronominal lexical identities remain separately addressable. Formation records also identify the observed written form. Multiple coherent form analyses and meanings remain supported. D12/D19/D20/D22 govern reuse and spelling identity.
 
-D27 expands the song catalogue beyond D21's minimal video ID: include title, artists, vocabulary/sense associations and aggregate grammar profiles in the current schema design. The earlier diagram remains as design history; exact records are to be drafted next. No source-sentence table, persistent contextual occurrence index, or current group-output object is introduced. Whole-sentence literal/natural translations remain temporary; the existing owner-selected source-excerpt browser-cache exception is unchanged. D23 hides song grammar when completed analysis leaves it unresolved, and D24 excludes a separate grammatical-group output. Definitions, examples, per-word expression generation and refresh-workflow optimization remain outside the agreed current scope.
+D27 expands the song catalogue beyond D21's minimal video ID: include title, artists, vocabulary/sense associations and aggregate grammar profiles in the current schema design. The earlier diagram remains as design history; exact records are to be drafted next. No source-sentence table, persistent contextual occurrence index, or current group-output object is introduced. Whole-sentence literal/natural translations remain temporary; the existing owner-selected source-excerpt browser-cache exception is unchanged. The original D23 whole-profile hiding rule is superseded by D39/D40; D24 still excludes a separate grammatical-group output and the owner reaffirmed individual-word display on 2026-12-02. Definitions, examples, per-word expression generation and refresh-workflow optimization remain outside the agreed current scope.
 
 Accepted contract decision D26: use the same domain concepts and shared enum definitions across three purpose-specific shapes, with explicit validation/mapping between them:
 
@@ -440,7 +451,7 @@ After this review, draft exact schema fields, enum definitions, constraints and 
 
 D33 accepts all twelve families in the [grammar tracking catalogue](song-grammar-topics.md). Its 69 accepted specific topics distinguish form counts from contextual uses and retain the requested reflexive-preterite intersection. This is a design catalogue, not implemented detection.
 
-The [combined concrete schema](concrete-data-schema.md) now defines dictionary and song fields, Prisma relationships, strict Zod operation/write contracts and inferred frontend response types. The [song schema note](song-schema.md) covers D27–D36 in detail. All artifacts remain isolated from application code. Product decisions are settled; provider adapters, recognizers, migrations and runtime enforcement are future implementation.
+The [combined concrete schema](concrete-data-schema.md) now defines dictionary and song fields, Prisma relationships, strict Zod operation/write contracts and inferred frontend response types. The [song schema note](song-schema.md) covers D27–D36 in detail. All artifacts remain isolated from application code. The workshop baseline was completed; the later [product review](product-intent.md) changes grammar availability and excerpt scope. Contract revision is complete at the isolated design level; provider adapters, recognizers, migrations and runtime enforcement remain future work.
 
 ## Saved diagram inventory
 

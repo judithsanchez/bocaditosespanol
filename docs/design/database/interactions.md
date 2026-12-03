@@ -1,6 +1,6 @@
 # Database interaction diagrams
 
-Atlas version 1, 2026-12-02. These sequence diagrams specify intended application interactions, not existing endpoints, scheduled jobs or fixed AI call counts. Read top to bottom. Solid arrows are requests/actions; dashed arrows return results. `alt` branches are alternatives. All provider work occurs outside database transactions. [Atlas guide](README.md).
+Atlas version 2, 2026-12-02. These sequence diagrams specify intended application interactions, not existing endpoints, scheduled jobs or fixed AI call counts. Read top to bottom. Solid arrows are requests/actions; dashed arrows return results. `alt` branches are alternatives. All provider work occurs outside database transactions. [Atlas guide](README.md).
 
 ## SEQ-01 — Read a known dictionary word
 
@@ -33,7 +33,7 @@ Exact `se` and `sé` remain distinct. Dictionary lookup can return lexical alter
 3. It reads the supported meanings and forms already in our database.
 4. The learner sees that dictionary information. No morphology API call is needed for this normal read.
 
-If the word is being interpreted inside a new sentence, the app still uses that sentence's context to choose among supported analyses. Recognizing the spelling alone does not settle every contextual meaning.
+Context is still used for occurrence analysis. D41 does not require selecting one contextual meaning before making independently supported dictionary meanings/POS available.
 
 ## SEQ-02 — Analyze a word and populate supported dictionary data
 
@@ -60,7 +60,7 @@ sequenceDiagram
         App-->>Activity: Keep unresolved word analysis in memory
         Note over App,DB: D37 - no provisional entry or persistent song-word<br/>link
     else Supported identity with new required enrichment
-        App->>App: Complete meanings, usage and comparisons, preserve<br/>supported alternatives
+        App->>App: Accept supported English meanings and POS,<br/>record optional enrichment status
         App->>App: Build and validate source-free dictionary snapshot
         App->>DB: Short atomic transaction for accepted records and<br/>truthful statuses
         DB-->>App: Stored entry, senses, forms, analyses and evidence
@@ -70,9 +70,9 @@ sequenceDiagram
     end
 ```
 
-Initial enrichment can use the existing AI responsibilities for meanings/usage/comparisons even when classification is fully programmatic. Boxes do not authorize a new operation or changes to prompts. Failed operations follow bounded retry/preparation-failure rules and must not enter the completed-uncertainty branch. Validation errors and provider payloads must be redacted rather than serialized with context.
+Initial enrichment can use the existing AI responsibilities for meanings/usage/comparisons even when classification is fully programmatic. Boxes do not authorize a new operation or changes to prompts. Failed operations retain bounded retries and truthful FAILED status. D42 isolates word failures when their minimum remains unavailable; optional enrichment failures do not disable an otherwise ready word. Validation errors and provider payloads must be redacted rather than serialized with context.
 
-If identity is supported but grammar is incomplete, store only supported independent facts with honest coverage/status. D23 governs unresolved grammar display. If identity itself remains uncertain, D37 keeps that word analysis temporary; sentence translations and all other required preparation remain subject to their own readiness checks. No assumed meaning or inferred canonical relation becomes global merely because an AI returned valid JSON.
+If identity is supported but detailed grammar is incomplete, store supported independent facts with honest coverage/status. D41 permits word availability with supported English meanings and POS; morphology may be absent. If identity itself remains uncertain, D37 keeps that word analysis temporary; sentence translations and all other required preparation remain subject to their own readiness checks. No assumed meaning or inferred canonical relation becomes global merely because an AI returned valid JSON.
 
 ### Worked example — encountering hablemos for the first time
 
@@ -88,52 +88,54 @@ These steps explain the intended flow. They are not a promise that one tool can 
 
 ```mermaid
 sequenceDiagram
-    actor Learner
-    participant App as Activity orchestration
-    participant Memory as Temporary source and results
-    participant Analyze as Analysis and validation
+    participant Prep as Advance catalogue preparation
+    participant App as Application and validators
     participant DB as PostgreSQL via Prisma
-    Learner->>App: Open a catalogue song
-    App->>DB: Read song, artist credits and reusable dictionary data
-    DB-->>App: Metadata and independent lexical facts
-    App->>Memory: Obtain permitted source material or reusable in-memory<br/>results
-    Note over Memory,Analyze: No durable full lyrics, sentence translations or<br/>occurrence index
-    Memory->>Analyze: Full-song context, selected activity material for<br/>display preparation
-    Analyze->>Analyze: Analyze original contexts and identify repeated<br/>passages temporarily
-    Analyze->>Analyze: Count each repeated passage once, same retained-word<br/>denominator
-    Analyze-->>Memory: Literal/natural translations, insights and contextual<br/>results
-    alt Completed grammar analysis is resolved
-        Analyze->>DB: Atomic READY profile and all 69 counts, selected<br/>supported word links
-    else Completed grammar analysis remains unresolved
-        Analyze->>DB: Atomic UNRESOLVED profile without topic counts,<br/>supported word links only
-    else Required processing failed after bounded retries
-        Analyze-->>App: Preparation failure, publish no successful replacement
-        App-->>Learner: Activity unavailable, retry action
-    end
-    opt All required activity preparation is satisfied
-        App->>DB: Read current validated profile and effective<br/>vocabulary selections
-        DB-->>App: Aggregates and selected entry or sense IDs
-        App->>App: Derive rates, omit unresolved grammar, apply owner<br/>overrides
-        Memory-->>App: Temporary translations and optional insights
-        App-->>Learner: Prepared activity with supported dictionary<br/>information
+    actor Learner
+    participant Memory as Temporary lesson source and results
+    Prep->>App: Prepare catalogue song by ID
+    App->>App: Fetch source transiently, analyze full song,<br/>establish repeated-passage denominator
+    App->>DB: Atomic profile with 69 topic statuses,<br/>READY counts and accepted dictionary facts
+    Note over App,DB: Unavailable topics carry null counts, not zero<br/>No lyrics or occurrence index persisted
+    Learner->>App: Filter catalogue by grammar topics
+    App->>DB: Query READY topics with positive counts<br/>using explicit ALL or ANY semantics
+    DB-->>App: Matching songs and supported summaries
+    App-->>Learner: Project catalogue results
+    Learner->>App: Select song and retain filter focus
+    App->>Memory: Obtain source or permitted in-memory results
+    App->>App: Choose coherent excerpts under owner policy<br/>and verify requested topic focus
+    App->>Memory: Prepare literal/natural translations,<br/>insight analysis and word resolutions
+    alt Source or required lesson results unavailable
+        App-->>Learner: Explicit unavailable result, no false completion
+    else Required lesson results ready
+        App->>DB: Read accepted English dictionary meanings and POS
+        DB-->>App: Independent minimums and optional enrichments
+        App->>App: Map each word independently<br/>Unavailable minimum disables only that word
+        Memory-->>App: Temporary sentences and translations
+        App-->>Learner: READY activity with per-word availability
     end
 ```
 
-A count is an occurrence count, not a percentage. The displayed rate is `100 × count / countedWordCount`; zero denominator produces no rate. Topics overlap, so their counts are not summed into a family total. READY requires coverage of the complete configured catalogue; absent results are not zero. UNRESOLVED hides the entire song grammar section without an uncertainty label. Provider failure is not UNRESOLVED and cannot mark incomplete preparation ready.
+Catalogue preparation and lesson preparation have separate requests in [preparation contracts](../song-model/preparation-contracts.ts). PREPARED catalogue results mean a counting scope and explicit topic statuses exist, not that all predicates succeeded. Source/segmentation failure cannot replace a valid profile with invented zeros. Publish a coherent snapshot atomically; do not mix denominators or analyzer versions across topics.
 
-The diagram does not prescribe refetching/reprocessing on every open: reuse permitted in-memory activity results and completed independent dictionary facts. Full-song grammar analysis does not grant permission to display/cache the full lyrics. Exact passage segmentation and full-song recognizer coverage require implementation/evaluation; the equality/counting policy is already agreed.
+The discovery helper matches only positive READY counts. An evaluated zero remains a valid summary result but is not a positive filter match. ALL/ANY is explicit in the backend contract; no frontend filter layout is selected. Missing/unresolved/unsupported/failed topics cannot satisfy filters.
+
+On selection, the request carries a song ID and optional grammar focus, never learner-submitted lyrics. The backend inspects transient lyrics to select excerpts. READY responses must match the request/song and report matched topics satisfying its focus; this checks declared coverage, not linguistic truth. NO_SUITABLE_EXCERPT is an explicit internal outcome, without selecting a fallback UI or an excerpt-length policy.
+
+Word availability is derived from accepted dictionary minima and separately validated lexical bindings, not AI proposals or a chosen contextual interpretation. Optional enrichment or contextual-analysis failures do not remove supported minima. An unavailable minimum disables that word only. Missing required sentence translations or insight analysis prevents a READY lesson; a completed insight analysis may return no insight. All lyric-bearing results remain memory-only.
 
 ### Worked example — the song has 4 present-subjunctive occurrences
 
 | Step | What happens in this invented example |
 | --- | --- |
-| Temporary input | The full song contains 400 words before repeated passages are removed from the count. |
-| Counted material | Counting repeated passages once leaves 200 words. Original contexts are still analyzed. |
-| Topic result | The analyzer finds 4 PRESENT_SUBJUNCTIVE occurrences in that retained material. |
-| Database | Save the integer count 4 and denominator 200, together with the complete required topic results and profile metadata. Save no source passages. |
-| Student display | Calculate 2 occurrences per 100 words. Show supported dictionary links and the temporary sentence translations. |
+| Advance preparation | Analyze 400 source words transiently; deduplicated counting scope contains 200 words. |
+| Independent topics | PRESENT_SUBJUNCTIVE is READY with count 4; another topic is UNRESOLVED with a null count. |
+| Catalogue result | Store statuses and denominator; publish 2 occurrences per 100 words for the supported topic. |
+| Filter and select | The song matches present subjunctive; then the learner selects it. |
+| Lesson preparation | Choose relevant excerpts from transient lyrics and generate sentence translations. |
+| Word failure | One word has no supported English meaning; its text remains while details are unavailable. Other ready words work. |
 
-The figures are illustrative, not a real-song measurement. If completed grammar analysis remains unresolved, the student sees no song grammar section. If required preparation fails after retries, the activity stays unavailable; neither case becomes a fabricated zero.
+These are illustrative values, not a real-song measurement. Full-song analysis does not expand excerpt persistence. Reuse permitted in-memory lesson results and independent dictionary facts; do not regenerate the whole catalogue merely because a learner opens a song.
 
 ## SEQ-04 — Automatic vocabulary and owner adjustments
 

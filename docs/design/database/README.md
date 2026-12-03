@@ -1,6 +1,8 @@
 # Database design atlas
 
-**Version 1 · 2026-12-02 · Canonical design documentation, not deployed behavior.**
+**Version 2 — D39–D44 aligned, 2026-12-02:** the current Prisma/Zod design and these charts now use independent topic statuses, minimum English-meaning/POS word availability and separate advance catalogue/on-demand lesson flows. [Alignment task](../../../.ai/tasks/backend-contract-alignment.md). No runtime integration or migration is implied.
+
+**Version 2 · 2026-12-02 · Canonical design documentation, not deployed behavior.**
 
 Mermaid is the authoritative, editable chart format and the default for discussion. SVG files are optional exports and visual-check artifacts, not replacements for Mermaid.
 

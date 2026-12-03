@@ -6,6 +6,8 @@ last_checked: 2026-12-01
 
 # YouTube links, transcripts, and synchronized lyrics
 
+Product-scope update 2026-12-02: [D38](../knowledge-base/product-intent.md) now allows different excerpt lessons to cumulatively cover a song. Older cumulative-coverage restrictions below describe the previous design. Research evidence and `last_checked` are unchanged; this update is not a reassessment of permissions or legal conclusions.
+
 ## Purpose and scope
 Can a learner paste a YouTube song URL and receive synchronized lyrics, with no persisted lyrics, free educational access, and only embeddable videos? Documentation research only: no lyric payloads fetched or stored, no API credentials used, no implementation, and no legal clearance established. Complete means the feasibility investigation is complete; coverage, rights and runtime behavior remain unverified.
 

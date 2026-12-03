@@ -57,7 +57,7 @@ Confirmed on 2026-12-01; this is product intent, not implemented behavior.
 - Reuse sentence translations and insights while they remain available in the user’s current session. Once unavailable, process supplied lyrics again and regenerate sentence translations and learning insights with AI.
 - Splitting text into sentences and words and looking up dictionary entries require no AI.
 - Persist a shared dictionary of independent words and their enrichment. Reuse existing entries; request vocabulary AI enrichment only for missing words. If every word exists, there are no vocabulary AI calls, although sentence AI calls are still needed when sentence results are unavailable.
-- Do not persist lyrics, sentence translations, insights tied to those sentences, or ordered word relationships that reconstruct songs on the service. Follow the [lyric retention decision](decisions/lyric-retention.md): page-memory reuse is allowed; persistent browser lyric caching is deferred.
+- Do not persist lyrics, sentence translations, insights tied to those sentences, or ordered word relationships that reconstruct songs on the service. Follow the [lyric retention decision](decisions/lyric-retention.md): page-memory reuse and explicitly owner-selected source-excerpt browser caching are allowed; durable sentence translations remain excluded.
 - No human approval gate is required. Dictionary existence is a reuse rule, not proof that an entry is complete; the completion gap below remains a separate follow-up.
 
 The current code still saves content and sentences and can append duplicate content records. The intended retention and reuse behavior requires future implementation; this note changes no runtime behavior.

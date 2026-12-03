@@ -1,12 +1,10 @@
-<!-- Generated from ../entities.md; edit the Mermaid source and regenerate. -->
-
 # Database entity–relationship diagrams
 
-Atlas version 1, 2026-12-02. These formal ER diagrams describe the **proposed Prisma model**, not a deployed database. All 23 named models and every scalar field are represented. [Read the atlas guide](../README.md) before the details.
+Atlas version 2, 2026-12-02. These formal ER diagrams describe the **proposed Prisma model**, not a deployed database. All 23 named models and every scalar field are represented. [Read the atlas guide](../README.md) before the details.
 
 `||` means exactly one; `o|` zero or one; `o{` zero or many. Edges describe declared relations. PK = primary key, FK = foreign-key field, UK = independently unique field. Composite uniqueness is listed below each chart; a component alone is not unique. Nullable fields are labeled. Boxes without attributes refer to models detailed on another chart. Implicit many-to-many links are shown logically; Prisma creates additional join tables during migration. These charts are not an inventory of generated SQL tables.
 
-The diagrams show schema-permitted minimums. Application publication rules requiring artists, translations, evidence and complete topic coverage are stated alongside them. Cross-field rules such as the variant XOR need the eventual database CHECK and transactional writers.
+The diagrams show schema-permitted minimums. Application publication rules requiring artists, translations, evidence and explicit topic status coverage are stated alongside them. Cross-field rules such as the variant XOR need the eventual database CHECK and transactional writers.
 
 Worked examples below use short labels such as E1 and W1 in place of real UUIDs. They show selected records and fields, not complete validated payloads, seed data or an exhaustive dictionary. Fictitious records are not evidence of a tool result or a deployed database.
 
@@ -93,13 +91,13 @@ A source record answers **“where did this information come from?”** A comple
 
 ## ER-05 — Songs, artist credits, grammar and selected vocabulary
 
-Artist creditOrder is display metadata, never lyric order. Publication requires at least one artist. READY profiles require all 69 topic results including zero; UNRESOLVED profiles have no counts and are hidden from students. Rates are derived from counts and countedWordCount, never stored separately. Song-word links are selected and unordered; owner exclusions survive automatic selection. No lyrics, sentence translations or occurrence positions are stored.
+Artist creditOrder is display metadata, never lyric order. Publication requires at least one artist. Each snapshot includes all 69 topic statuses. Only READY topics carry counts (including genuine zero); other topics have null counts and are omitted from learner results. One unavailable topic does not hide supported topics. Rates are derived from counts and countedWordCount, never stored separately. Song-word links are selected and unordered; owner exclusions survive automatic selection. No lyrics, sentence translations or occurrence positions are stored.
 
 ![Proposed schema fields and relationships for songs, artist credits, grammar and selected vocabulary.](./entities-9.svg "ER-05 - Songs, artist credits, grammar and selected vocabulary")
 
 - `SongArtist(songId, artistId)`: composite primary key.
 - `SongArtist(songId, creditOrder)`: composite uniqueness.
-- `SongGrammarTopicCount(songId, topicCode)`: composite primary key.
+- `SongGrammarTopicResult(songId, topicCode)`: composite primary key.
 - `SongWord(songId, entryId)`: composite primary key.
 - `SongWordSense(songId, entryId, senseId)`: composite primary key.
 
@@ -109,4 +107,4 @@ Use a fictional catalogue song, **Song1**, with one credited artist. Its vocabul
 
 ![diagram](./entities-10.svg)
 
-The displayed rate for that topic is **2 occurrences per 100 retained words**: `100 × 4 / 200`. The example shows just one topic row; a READY profile requires all 69 configured topics, including zero counts. The totals are invented to explain the calculation, not measurements of a real song. There is no sentence text, word order or lyric position in these records.
+The displayed rate for that topic is **2 occurrences per 100 retained words**: `100 × 4 / 200`. The example shows just one topic row; the snapshot records all 69 topic statuses, but only READY topics have counts. Another topic may be FAILED with a null count while this result remains available. The totals are invented to explain the calculation, not measurements of a real song. There is no sentence text, word order or lyric position in these records.

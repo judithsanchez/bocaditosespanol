@@ -25,11 +25,13 @@ Scope clarification D18: do not implement or optimize dictionary refresh trigger
 
 ## Current checkpoint
 
+D39–D44 contract alignment is complete in the [isolated design task](backend-contract-alignment.md): per-topic status/counts, English-meaning/POS word minima, isolated word failures and distinct catalogue/lesson requests. Runtime integration remains this backlog’s future scope. Use the current contracts rather than the superseded all-enrichments/all-topics readiness gate.
+
 Architecture direction recorded, implementation not started. The user approved tool-first classification with AI for gaps/context, replacing the initial blanket AI-classification proposal. The workshop has completed isolated [concrete schema drafts](../knowledge-base/concrete-data-schema.md), including occurrence/proposal contracts, source-free writes and the full existing-enrichment mapping. Their strict TypeScript checks and Prisma structural validation passed; provider encoding and linguistic reconciliation remain implementation work. Current source still uses separate AI stages and lacks the proposed contextual classification contract. Existing enums are not sufficient evidence of linguistic completeness. Tool/provider choices, native-feature mapping, source-conflict policy and measured linguistic coverage remain open. Draft enum vocabulary and field ownership are now specified.
 
 ## Next step
 
-Use the completed workshop contracts as the design baseline; scope implementation and choose morphology sources before editing runtime stages or prompts. Verify provider-specific structured-output compatibility rather than assuming every Zod refinement is enforced by a provider.
+Use the D39–D44-aligned draft contracts as the implementation baseline; scope implementation and choose morphology sources before editing runtime stages or prompts. Verify provider-specific structured-output compatibility rather than assuming every Zod refinement is enforced by a provider.
 
 ## Verification
 

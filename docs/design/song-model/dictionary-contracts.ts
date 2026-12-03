@@ -5,9 +5,12 @@ import {
   lexicalPropertiesSchema, completionStateSchema, enrichmentStageSchema,
   sourceKindSchema, coverageStateSchema, decisionStateSchema, assessmentSchema,
   registerCodeSchema, geographicScopeSchema, regionKindSchema, variantKindSchema,
-  formationKindSchema, entryRelationKindSchema, lexicalKey,
+  formationKindSchema, entryRelationKindSchema,
 } from "./domain";
 
+// Refinements may run after a child string fails min-length validation. Do not
+// throw from a nested parse: safeParse must return ordinary validation issues.
+const comparisonKey = (value: string) => value.trim().normalize("NFC").toLocaleLowerCase("es");
 const evidenceIds = uniqueIds.refine(ids => ids.length > 0, "Evidence required");
 export const sourceEvidenceSchema = z.object({
   id, kind: sourceKindSchema, sourceName: text, sourceVersion: text.nullable(),
@@ -37,7 +40,7 @@ export const englishComparisonSchema = z.object({
 }).strict();
 export const senseSchema = z.object({
   id, entryId: id, displayOrder: count, lexicalProperties: lexicalPropertiesSchema,
-  englishTranslations: z.array(text).min(1).refine(xs => new Set(xs.map(lexicalKey)).size === xs.length, "Duplicate translations"),
+  englishTranslations: z.array(text).min(1).refine(xs => new Set(xs.map(comparisonKey)).size === xs.length, "Duplicate translations"),
   usage: z.array(usageSchema), comparisons: z.array(englishComparisonSchema), evidenceIds,
 }).strict();
 export const formAnalysisSchema = z.object({
@@ -74,7 +77,7 @@ export const entryRelationSchema = z.object({
 // Full current entry snapshot, not an arbitrary patch. A transaction resolves shared forms/evidence first.
 // Referenced external entries, regions and evidence must also be checked against the database.
 export const dictionaryWriteSchema = z.object({
-  identity: entryIdentitySchema, morphology: morphologyRevisionSchema,
+  identity: entryIdentitySchema, morphology: morphologyRevisionSchema.nullable(),
   senses: z.array(senseSchema), forms: z.array(writtenFormSchema), analyses: z.array(formAnalysisSchema),
   variants: z.array(variantSchema), formations: z.array(formationSchema),
   enrichment: z.array(enrichmentSchema),
@@ -87,16 +90,16 @@ export const dictionaryWriteSchema = z.object({
   for (const [label, rows] of Object.entries({ senses: v.senses, forms: v.forms, analyses: v.analyses, variants: v.variants, formations: v.formations })) {
     if (new Set(rows.map(r => r.id)).size !== rows.length) invalid(`Duplicate ${label} IDs`);
   }
-  if (new Set(v.forms.map(f => lexicalKey(f.spelling))).size !== v.forms.length) invalid("Duplicate written form keys");
+  if (new Set(v.forms.map(f => comparisonKey(f.spelling))).size !== v.forms.length) invalid("Duplicate written form keys");
   if (new Set(v.senses.map(s => s.displayOrder)).size !== v.senses.length) invalid("Duplicate sense display order");
-  if (v.morphology.entryId !== entryId) invalid("Morphology belongs to another entry");
-  if (v.morphology.importedAnalysisCount !== v.analyses.length) invalid("Imported analysis count mismatch");
-  if (v.morphology.coverage === "UNSUPPORTED" && v.analyses.length) invalid("Unsupported morphology cannot claim imported analyses");
-  if (v.morphology.coverage === "COMPLETE_FOR_SOURCE" && !v.analyses.length) invalid("Complete morphology requires supported analyses");
+  if (v.morphology && v.morphology.entryId !== entryId) invalid("Morphology belongs to another entry");
+  if ((v.morphology?.importedAnalysisCount ?? 0) !== v.analyses.length) invalid("Imported analysis count mismatch");
+  if (v.morphology?.coverage === "UNSUPPORTED" && v.analyses.length) invalid("Unsupported morphology cannot claim imported analyses");
+  if (v.morphology?.coverage === "COMPLETE_FOR_SOURCE" && !v.analyses.length) invalid("Complete morphology requires supported analyses");
   const rows = [...v.senses, ...v.analyses, ...v.variants, ...v.formations];
   if (rows.some(r => r.entryId !== entryId)) invalid("Child belongs to another entry");
   for (const a of v.analyses) {
-    if (!forms.has(a.formId) || a.revisionId !== v.morphology.id) invalid("Unknown form or mismatched revision");
+    if (!forms.has(a.formId) || a.revisionId !== v.morphology?.id) invalid("Unknown form or mismatched revision");
     if (a.grammar.partOfSpeech !== v.identity.partOfSpeech) invalid("Analysis POS differs from entry identity");
   }
   for (const r of [...v.variants, ...v.formations]) {
@@ -115,7 +118,7 @@ export const dictionaryWriteSchema = z.object({
   const stages = new Map(v.enrichment.map(e => [e.stage, e]));
   if (stages.size !== v.enrichment.length || stages.size !== enrichmentStageSchema.options.length) invalid("Each enrichment stage needs exactly one status");
   if (stages.get("MEANINGS")?.state === "COMPLETE" && !v.senses.length) invalid("Complete meanings require at least one sense");
-  if (stages.get("MORPHOLOGY")?.state === "COMPLETE" && v.morphology.coverage !== "COMPLETE_FOR_SOURCE") invalid("Incomplete morphology cannot claim COMPLETE");
+  if (stages.get("MORPHOLOGY")?.state === "COMPLETE" && v.morphology?.coverage !== "COMPLETE_FOR_SOURCE") invalid("Incomplete morphology cannot claim COMPLETE");
   if (stages.get("USAGE")?.state === "COMPLETE" && v.senses.some(s => !s.usage.length || s.usage.some(u => u.slang === "UNKNOWN"))) {
     invalid("Complete usage requires a slang assessment per sense");
   }
@@ -184,3 +187,23 @@ export const wordEnrichmentResultSchema = z.object({
   }).strict()).min(1).refine(xs => new Set(xs.map(s => s.senseKey)).size === xs.length, "Duplicate sense keys"),
 }).strict();
 export type WordEnrichmentResult = z.infer<typeof wordEnrichmentResultSchema>;
+
+// Accepted independent facts only. This is a minimum projection, not a claim that
+// every enrichment stage is COMPLETE or that a contextual sense was selected.
+export const dictionaryMinimumSchema = z.object({
+  entryId: id, lemma: text, partOfSpeech: partOfSpeechSchema,
+  senses: z.array(z.object({
+    senseId: id, englishTranslations: z.array(text).min(1),
+  }).strict()).min(1),
+}).strict();
+export type DictionaryMinimum = z.infer<typeof dictionaryMinimumSchema>;
+export function toDictionaryMinimum(input: unknown): DictionaryMinimum | null {
+  const entry = dictionaryWriteSchema.parse(input);
+  if (!entry.senses.length) return null;
+  return dictionaryMinimumSchema.parse({
+    entryId: entry.identity.id, lemma: entry.identity.lemma, partOfSpeech: entry.identity.partOfSpeech,
+    senses: [...entry.senses].sort((a, b) => a.displayOrder - b.displayOrder).map(s => ({
+      senseId: s.id, englishTranslations: s.englishTranslations,
+    })),
+  });
+}

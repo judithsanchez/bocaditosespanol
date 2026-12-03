@@ -19,7 +19,7 @@ The [AI response schema](../../lib/factories/TokenAIEnrichmentFactory.ts) requir
 
 ## Confirmed product intent
 
-- Learners should be able to see all stored meanings and information for a word, not only a meaning selected for the current sentence. A sentence-specific sense selection is not a prerequisite for this experience.
+- Preserve all supported dictionary meanings, not only a meaning selected for the current sentence. Clarified 2026-12-02: the activity's word information depends on learner level/activity; default ordering and access to other meanings remain undecided. D40/D41 disable details only when a supported English dictionary meaning or known POS is unavailable; further grammar and sentence-specific sense selection are not required for readiness. This does not delete reusable dictionary meanings. See [core product intent](product-intent.md).
 - Spanish is the only source language in scope for now. The current implementation uses English translation fields; the user has not separately decided future explanation-language support.
 
 These choices document intended behavior, not a newly implemented interface. Exhaustiveness of AI-generated meanings remains unverified. See the [orchestrator guide](orchestrator.md) for the separate completion gap.

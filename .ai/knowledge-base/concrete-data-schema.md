@@ -1,5 +1,7 @@
 # Concrete dictionary and song schema
 
+**Aligned 2026-12-02:** [D39–D44](product-intent.md) are represented in the isolated schema/contracts and atlas. Topic availability, word minima and whole-lesson preparation are independent. See [alignment evidence](../tasks/backend-contract-alignment.md). No runtime integration, migration, provider execution or frontend design is included.
+
 Design completed to draft-contract scope on 2026-12-02. This implements the workshop decisions **as reviewable design artifacts**, not application behavior. The relational target is PostgreSQL with Prisma; grammar values use strictly validated JSON. Nothing here changes prompts, provider calls, configuration, existing data or migrations.
 
 Current formal charts: [database design atlas](../../docs/design/database/README.md). It covers every named model and the read/write interaction flows. D37 keeps uncertain canonical identity/POS temporary; it does not add provisional entries.
@@ -11,8 +13,9 @@ Current formal charts: [database design atlas](../../docs/design/database/README
 | [Prisma schema](../../docs/design/song-model/schema.prisma) | Combined dictionary/song tables, foreign keys, uniqueness, enums and deletion restrictions. The former dictionary placeholders are replaced. |
 | [Shared domain](../../docs/design/song-model/domain.ts) | Closed enums, coherent POS-specific grammatical analyses, feature states, accent-preserving keys and selection precedence. |
 | [Dictionary contracts](../../docs/design/song-model/dictionary-contracts.ts) | Strict source-free write snapshots, lexical-enrichment proposals and explicit student dictionary projection. |
-| [Song contracts](../../docs/design/song-model/contracts.ts) | Song metadata, separate automatic/owner operations, complete grammar aggregates and student vocabulary/grammar projections. |
-| [Activity contracts](../../docs/design/song-model/activity-contracts.ts) | Original sentence/occurrence input, contextual results, literal/natural translations and learning insights; **memory only**. |
+| [Song contracts](../../docs/design/song-model/contracts.ts) | Song metadata, separate automatic/owner operations, per-topic grammar results and student vocabulary/grammar projections. |
+| [Activity contracts](../../docs/design/song-model/activity-contracts.ts) | Original input, contextual results, translations, insights, independent word bindings/availability and explicit lesson outcomes; **memory only**. |
+| [Preparation contracts](../../docs/design/song-model/preparation-contracts.ts) | Separate source-free catalogue and selected-song requests, explicit grammar-filter matching and request/result correlation. |
 | [Topic catalogue](../../docs/design/song-model/topic-catalogue.ts) | The 69 accepted tracking predicates in twelve families. Schema support does not implement recognition. |
 
 These files remain under the original `song-model` design folder to preserve existing links; the Prisma schema now covers both domains. They are not imported by `lib/`. UUID identities, normalized keys, source records, completion timestamps and acceptance decisions belong to application adapters, not unconstrained AI output. Frontend types are inferred from response schemas, not generated Prisma records.
@@ -117,6 +120,18 @@ The activity input carries request, sentence and occurrence IDs, original text, 
 
 The student activity mapper preserves original sentence order and exposes translations/optional insights without internal proposals, candidates or grammatical-group objects. All activity payloads and sentence-derived insights are memory-only, including errors, traces, caches, queues and backups. Strict schemas reject unknown fields but cannot detect lyrics placed inside an allowed string: trusted field construction and redacted error handling are still required. The existing narrow owner-selected source-excerpt browser-cache exception remains separate; it does not authorize durable translations.
 
+## Availability and preparation contracts
+
+`grammar-aggregate-v2` replaces profile-wide readiness with `SongGrammarTopicResult.state` and nullable `occurrenceCount`. The profile retains a shared denominator and analysis versions. Every configured topic has a status; READY alone carries an exact count. Missing, partial, unsupported and failed analyses cannot become fabricated zeros. Publishing source/segmentation failure must not overwrite accepted data with a fake completed snapshot. Updates remain atomic to avoid mixing different counting scopes.
+
+Dictionary snapshot morphology is now nullable, matching Prisma. Analyses require a matching revision when present; MORPHOLOGY cannot claim COMPLETE without complete source coverage. `toDictionaryMinimum` projects accepted English meanings and known POS even when optional stages are pending/failed. Accepted meanings may exist before an exhaustive meanings stage is complete. No guessed identity or raw proposal is accepted by this projection. Full dictionary enrichment and collection of supported forms remain goals, not the learner-availability gate.
+
+`activity-v2` adds exact occurrence spans and independent word availability. The application supplies `wordResolutionSchema` bindings after verifying lexical evidence; provider contextual alternatives cannot directly grant availability. SUPPORTED bindings carry accepted entry IDs; other states carry none. The mapper checks exact occurrence coverage, dictionary identity uniqueness and references, then derives available minima. Contextual sense selection and detailed grammar are not required. A word without a minimum remains visible with `available: false`, without internal failure details. All required translated sentences still need exact coverage; a completed insight analysis may yield null insight. POS-only lexical proposals allow null detailed grammar but remain proposals until reconciled.
+
+Catalogue preparation requests identify a song; results either contain a versioned status snapshot or a source/counting-scope failure. Grammar discovery uses positive READY results and explicit ALL/ANY combinations. This backend capability does not select a frontend filter layout or ranking rule. Lesson preparation requests identify the selected song and optional focus, without source text. READY results must match the request/song and declared matched topics must satisfy that focus; failures use safe codes including no suitable excerpt. Declared matches need independent recognition evidence; schema validation cannot prove the excerpt contains a construction. Selection limits, automatic scheduling and UI fallback remain deferred.
+
+Request metadata can be queued without lyrics. Activity requests/results, word bindings, excerpts, provider prompts and sentence translations remain transient. Runtime adapters must redact validation errors and verify ownership/evidence before invoking these mappers. Optional payload errors must be rejected/isolated before acceptance, not stored as successful enrichment.
+
 ## Enforcement and integration contract
 
 | Rule | Design enforcement now | Required runtime implementation |
@@ -126,14 +141,14 @@ The student activity mapper preserves original sentence order and exposes transl
 | All supported forms and truthful coverage | Snapshot counts/status and provenance schema | Verify provider completeness, canonicalize all results and deduplicate, then publish snapshot atomically; schema validity does not prove coverage. |
 | Related evidence/regions/analyses | IDs and local ownership checks | Verify referenced records exist, language/POS agree, region codes are allowlisted, evidence is appropriate; hash and deduplicate analyses. |
 | At least one artist/translation, exact stage/topic set | Input/snapshot validators | Transactional writers must preserve minimums and validate the resulting snapshot after partial updates. Never expose a partially written profile. |
-| Initial readiness | Explicit COMPLETE/PENDING/UNRESOLVED/UNSUPPORTED/FAILED states | Require completed meanings/usage/comparisons, translations and insight analysis. Apply D23 only to completed unresolved grammar; provider failure stays a preparation failure subject to bounded retries. |
-| Song grammar | All 69 topics including zero, exact topic version, count bounds; unresolved profile maps to null | Verify full-song coverage and recognition; perform repeated-passage segmentation temporarily and publish counts atomically. |
+| Initial readiness | Dictionary minima, independent word bindings and versioned activity response | Establish accepted occurrence-to-entry evidence. Required English meanings + POS allow availability even when optional stages fail; keep lesson-wide translation/insight failures separate. |
+| Song grammar | All 69 statuses; READY count versus null for other states; version/denominator bounds | Verify full scope for each READY topic; publish a coherent snapshot atomically. Add SQL checks for state/count nullability, nonnegative counts and schema version. |
 | Manual selection durability | Separate operation schemas, precedence mapper | Restrict each writer's update fields and retain override rows. Authorize owner operations. |
 | No source retention | No source-bearing persistent fields; explicit projections | Redact validation errors/provider logs, prevent automatic payload serialization, exclude temporary data from queues/backups and browser persistence. |
 
 Normal dictionary reads use stored grammar/forms and accepted relations; they do not require a third-party lookup. No approval gate is added for routine machine-supported facts. Acceptance policy and linguistic checks remain separate from Zod shape validation.
 
-The schema is ready as the implementation design baseline, **not as an applied or production-ready migration**. Remaining implementation choices are provider/model, tool coverage and licensing, passage segmentation, detector accuracy, adapter reconciliation, configured Prisma runtime/connection and database CHECK/transaction enforcement. Deferred expressions, owner feedback/refresh/revision-history optimization stay deferred. No further song-product decision is pending in this workshop.
+The schema is ready as the implementation design baseline, **not as an applied or production-ready migration**. Remaining implementation choices are provider/model, tool coverage and licensing, passage segmentation, detector accuracy, adapter reconciliation, configured Prisma runtime/connection and database CHECK/transaction enforcement. Deferred expressions, owner feedback/refresh/revision-history optimization stay deferred. D39–D44 alignment is complete at draft-contract level; remaining product choices are recorded in [core product intent](product-intent.md).
 
 ## Verification
 

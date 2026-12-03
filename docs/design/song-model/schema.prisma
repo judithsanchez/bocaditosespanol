@@ -101,9 +101,12 @@ enum EntryRelationKind {
   PARTICIPLE_ADJECTIVE
 }
 
-enum SongGrammarState {
+enum GrammarTopicState {
+  PENDING
   READY
   UNRESOLVED
+  UNSUPPORTED
+  FAILED
 }
 
 enum GrammarCountingPolicy {
@@ -216,30 +219,32 @@ model SongArtist {
 }
 
 // One current aggregate result, not a run history or persistent occurrence index.
-// No row = not yet analyzed. A provider failure must not create a READY row.
+// No row = source/counting scope not yet prepared. Topic readiness is independent.
+// Publish snapshot atomically; every configured topic has a truthful status.
 model SongGrammarProfile {
-  songId              String                  @id @db.Uuid
-  state               SongGrammarState
-  countingPolicy      GrammarCountingPolicy   @default(UNIQUE_PASSAGES)
+  songId              String                   @id @db.Uuid
+  schemaVersion       String                   @default("grammar-aggregate-v2")
+  countingPolicy      GrammarCountingPolicy    @default(UNIQUE_PASSAGES)
   fullSongWordCount   Int
   countedWordCount    Int
-  unresolvedItemCount Int
   analyzerVersion     String
   segmentationVersion String
   topicSetVersion     String
   analyzedAt          DateTime
-  song                Song                    @relation(fields: [songId], references: [id], onDelete: Cascade)
-  topicCounts         SongGrammarTopicCount[]
+  song                Song                     @relation(fields: [songId], references: [id], onDelete: Cascade)
+  topics              SongGrammarTopicResult[]
 }
 
-model SongGrammarTopicCount {
+model SongGrammarTopicResult {
   songId          String             @db.Uuid
   topicCode       GrammarTopicCode
-  occurrenceCount Int
+  state           GrammarTopicState
+  // CHECK required at migration: count is non-null iff state is READY.
+  occurrenceCount Int?
   profile         SongGrammarProfile @relation(fields: [songId], references: [songId], onDelete: Cascade)
 
   @@id([songId, topicCode])
-  @@index([topicCode, occurrenceCount])
+  @@index([topicCode, state, occurrenceCount])
 }
 
 // Unordered, selected discovery links, not every token in the song.

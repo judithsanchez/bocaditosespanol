@@ -11,18 +11,18 @@ Bocaditos needs interactive song exercises without retaining a lyric collection.
 
 ## Desired outcome and data boundary
 
-The owner curates excerpts for a free public Spanish-learning experience using official YouTube embeds and LRCLIB. Learners interact with the chosen material; they do not choose the excerpts or cache policy. The data boundary is the central requirement. The app must not reveal the full song through successive excerpts.
+The owner curates excerpts for a free public Spanish-learning experience using official YouTube embeds and LRCLIB. Learners interact with the chosen material; owner control of selection and cache eligibility remains. D38, confirmed 2026-12-02: different lessons may select any relevant passage even if cumulative exposure could cover the whole song. Each individual lesson remains excerpt-only. D44 clarifies that learners filter/select songs, then the application examines lyrics and chooses relevant excerpts under the owner’s policy. Exact selection rules and excerpt length remain undecided.
 
 ## Decision and rationale
 
-Updated by explicit user clarification on 2026-12-01: use selected lyric excerpts for lessons, not access to the entire song through successive fragments. The project owner chooses which excerpts are displayed and which may be cached in the learner's localStorage; learners do not select excerpts. Persist independent words/lemmas linked to song IDs as project data, not as a learner save-word feature. This supersedes the earlier memory-only requirement for excerpts; full lyric payloads remain transient.
+The 2026-12-01 decision selected lyric excerpts and owner-controlled browser caching. D38 (2026-12-02) replaces only its prohibition on cumulative whole-song exposure: excerpts may vary across lessons, with no cumulative coverage cap currently selected. It does not permit a full-song lesson or broader caching. Persist independent words/lemmas linked to song IDs as project data, not as a learner save-word feature. Full lyric payloads remain transient.
 
 - Do not persist lyrics or excerpts on the application server, in logs, analytics or backups. The selected exception is browser-local excerpt storage.
 - Persist independent vocabulary with unordered song-ID associations; do not save ordered words or positions that reconstruct songs. Use original or appropriately licensed definitions/examples.
 - No learner progress saving. Completion, scores, mastery and playback-resume persistence are out of scope. This supersedes the earlier progress-persistence decision.
 - No learner feature for saving interesting words. The independent word-to-song index is project data; its storage location/schema remains undecided.
 - Display and cache eligibility are separate owner-controlled choices. Only explicitly selected excerpts may enter localStorage; do not automatically cache every displayed excerpt or full fetched lyrics.
-- Excerpt cache duration, size limits, removal controls, rights-withdrawal handling and cross-lesson cumulative coverage remain unresolved. localStorage does not expire automatically; expiry must be implemented explicitly.
+- Excerpt length, cache duration, size limits, removal controls and rights-withdrawal handling remain unresolved. Cross-lesson cumulative exposure is allowed under D38; this does not automatically make every displayed excerpt cache-eligible. localStorage does not expire automatically; expiry must be implemented explicitly.
 - Grammar-topic occurrence counts were introduced under D21; D27 (2026-12-02) brings their concrete schema, artist/title metadata and selected vocabulary associations into current design scope. Implementing analysis remains separate work. The user explicitly selected full-song temporary processing on 2026-12-01; only aggregates would persist, without lyric text, ordered occurrences, timestamps or positions. Detailed schema and counting rules remain proposed. This does not expand excerpt display/cache permissions.
 
 Clarification D16 on 2026-12-01: literal and natural sentence translations are delivered as temporary activity results and must not be durably stored, including in browser translation caches. The source-excerpt localStorage exception does not extend to those translations. See the [classification-first decision](classification-first-enrichment.md); no cache implementation changed.
@@ -34,6 +34,8 @@ On 2026-12-01 the user selected free LRCLIB for the current personal, for-fun pr
 Continue with selected lesson excerpts, browser-local excerpt caching and independent vocabulary linked by song IDs. This acceptance does not establish legal permission, change the documented evidence, or mean the design is implemented. Preserve the research for future reconsideration rather than repeatedly reopening the same provider choice without new evidence or a scope change.
 
 ## Legal assessment and alternatives
+
+Scope note, 2026-12-02: the assessment below predates D38's cumulative-exposure change. Its evidence remains historical; no new legal conclusion was reached for rotating excerpts. The owner reaffirmed excerpt-only lessons for now, with a paid service a possible future direction. See [current product intent](../product-intent.md).
 
 This is the chosen product direction, not legal clearance. Browser-local caching is persistent reproduction; user-side location does not itself establish an exemption. Limited excerpts supporting original explanations are a potential quotation-based approach, subject to purpose, proportionality, lawful publication and attribution. There is no safe percentage or word count, and less than 100% does not automatically qualify.
 

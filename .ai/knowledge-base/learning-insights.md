@@ -4,7 +4,7 @@ Product direction confirmed on 2026-12-01. Source inspected on the same date; no
 
 ## Audience and purpose
 
-Serve a mix of learner levels, including beginners and intermediate learners. Explain something useful for understanding or reusing the Spanish. Mixed-level support does not establish personalized generation or a learner-level selection feature.
+Serve a mix of learner levels, including beginners and intermediate learners. Explain something useful for understanding or reusing the Spanish. Clarified 2026-12-02: learners select a level, and the level/activity should influence the excerpts, grammar focus and word information offered. The same song can support different focuses. Exact level labels, curriculum mappings and presentation are deferred; this does not require personalized AI generation. See [core product intent](product-intent.md).
 
 ## Agreed guidelines
 
@@ -12,7 +12,7 @@ Serve a mix of learner levels, including beginners and intermediate learners. Ex
 - Keep explanations brief and avoid merely repeating the translation.
 - Explain relevant grammar, expressions, usage, or cultural context where they help understanding.
 - Allow no insight when there is nothing useful to add; do not manufacture an explanation for every sentence.
-- Distinguish uncertain interpretations from facts, especially for poetic or ambiguous lyrics.
+- Distinguish uncertain sentence interpretations from facts, especially for poetic or ambiguous lyrics. For word details, D40/D41 disable only words lacking a supported English dictionary meaning or known POS. Unresolved optional grammar or an unselected contextual sense does not itself disable the word; do not present tentative analysis as established fact.
 
 These guidelines should inform future prompts and eval criteria. Exact output format, length limits, and evaluation thresholds remain open. Sentence-derived insights remain subject to the [lyric retention decision](decisions/lyric-retention.md).
 

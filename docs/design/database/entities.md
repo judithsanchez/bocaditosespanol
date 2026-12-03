@@ -1,10 +1,10 @@
 # Database entity–relationship diagrams
 
-Atlas version 1, 2026-12-02. These formal ER diagrams describe the **proposed Prisma model**, not a deployed database. All 23 named models and every scalar field are represented. [Read the atlas guide](README.md) before the details.
+Atlas version 2, 2026-12-02. These formal ER diagrams describe the **proposed Prisma model**, not a deployed database. All 23 named models and every scalar field are represented. [Read the atlas guide](README.md) before the details.
 
 `||` means exactly one; `o|` zero or one; `o{` zero or many. Edges describe declared relations. PK = primary key, FK = foreign-key field, UK = independently unique field. Composite uniqueness is listed below each chart; a component alone is not unique. Nullable fields are labeled. Boxes without attributes refer to models detailed on another chart. Implicit many-to-many links are shown logically; Prisma creates additional join tables during migration. These charts are not an inventory of generated SQL tables.
 
-The diagrams show schema-permitted minimums. Application publication rules requiring artists, translations, evidence and complete topic coverage are stated alongside them. Cross-field rules such as the variant XOR need the eventual database CHECK and transactional writers.
+The diagrams show schema-permitted minimums. Application publication rules requiring artists, translations, evidence and explicit topic status coverage are stated alongside them. Cross-field rules such as the variant XOR need the eventual database CHECK and transactional writers.
 
 Worked examples below use short labels such as E1 and W1 in place of real UUIDs. They show selected records and fields, not complete validated payloads, seed data or an exhaustive dictionary. Fictitious records are not evidence of a tool result or a deployed database.
 
@@ -286,7 +286,7 @@ A source record answers **“where did this information come from?”** A comple
 
 ## ER-05 — Songs, artist credits, grammar and selected vocabulary
 
-Artist creditOrder is display metadata, never lyric order. Publication requires at least one artist. READY profiles require all 69 topic results including zero; UNRESOLVED profiles have no counts and are hidden from students. Rates are derived from counts and countedWordCount, never stored separately. Song-word links are selected and unordered; owner exclusions survive automatic selection. No lyrics, sentence translations or occurrence positions are stored.
+Artist creditOrder is display metadata, never lyric order. Publication requires at least one artist. Each snapshot includes all 69 topic statuses. Only READY topics carry counts (including genuine zero); other topics have null counts and are omitted from learner results. One unavailable topic does not hide supported topics. Rates are derived from counts and countedWordCount, never stored separately. Song-word links are selected and unordered; owner exclusions survive automatic selection. No lyrics, sentence translations or occurrence positions are stored.
 
 ```mermaid
 erDiagram
@@ -310,20 +310,20 @@ erDiagram
     }
     SongGrammarProfile {
         String songId PK, FK
-        SongGrammarState state
+        String schemaVersion
         GrammarCountingPolicy countingPolicy
         Int fullSongWordCount
         Int countedWordCount
-        Int unresolvedItemCount
         String analyzerVersion
         String segmentationVersion
         String topicSetVersion
         DateTime analyzedAt
     }
-    SongGrammarTopicCount {
+    SongGrammarTopicResult {
         String songId PK, FK
         GrammarTopicCode topicCode PK
-        Int occurrenceCount
+        GrammarTopicState state
+        Int occurrenceCount "nullable"
     }
     SongWord {
         String songId PK, FK
@@ -341,7 +341,7 @@ erDiagram
     Song ||--o{ SongArtist : credits
     Artist ||--o{ SongArtist : credited_in
     Song ||--o| SongGrammarProfile : current_result
-    SongGrammarProfile ||--o{ SongGrammarTopicCount : counts
+    SongGrammarProfile ||--o{ SongGrammarTopicResult : summarizes
     Song ||--o{ SongWord : selects
     DictionaryEntry ||--o{ SongWord : referenced_word
     SongWord ||--o{ SongWordSense : specifies
@@ -350,7 +350,7 @@ erDiagram
 
 - `SongArtist(songId, artistId)`: composite primary key.
 - `SongArtist(songId, creditOrder)`: composite uniqueness.
-- `SongGrammarTopicCount(songId, topicCode)`: composite primary key.
+- `SongGrammarTopicResult(songId, topicCode)`: composite primary key.
 - `SongWord(songId, entryId)`: composite primary key.
 - `SongWordSense(songId, entryId, senseId)`: composite primary key.
 
@@ -366,7 +366,7 @@ flowchart TB
     SONG --> WORD["SongWord<br/>entryId = E1, hablar<br/>automaticSelected = true<br/>ownerOverride = INHERIT"]
     WORD --> MEANING["SongWordSense<br/>entryId = E1, senseId = S1<br/>automaticSelected = true<br/>ownerOverride = INHERIT"]
     SONG --> PROFILE["SongGrammarProfile<br/>countedWordCount = 200"]
-    PROFILE --> COUNT["SongGrammarTopicCount<br/>topicCode = PRESENT_SUBJUNCTIVE<br/>occurrenceCount = 4"]
+    PROFILE --> COUNT["SongGrammarTopicResult<br/>topicCode = PRESENT_SUBJUNCTIVE<br/>state = READY<br/>occurrenceCount = 4"]
 ```
 
-The displayed rate for that topic is **2 occurrences per 100 retained words**: `100 × 4 / 200`. The example shows just one topic row; a READY profile requires all 69 configured topics, including zero counts. The totals are invented to explain the calculation, not measurements of a real song. There is no sentence text, word order or lyric position in these records.
+The displayed rate for that topic is **2 occurrences per 100 retained words**: `100 × 4 / 200`. The example shows just one topic row; the snapshot records all 69 topic statuses, but only READY topics have counts. Another topic may be FAILED with a null count while this result remains available. The totals are invented to explain the calculation, not measurements of a real song. There is no sentence text, word order or lyric position in these records.

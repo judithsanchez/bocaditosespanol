@@ -4,6 +4,8 @@ Use this folder for durable project facts, decisions, constraints, and focused t
 
 ## Sources and current context
 
+- [Core product intent](product-intent.md): current learner experience, accepted review answers and deliberately deferred UI/curriculum choices.
+- [Core product review](product-review.md): original questions and owner answers, with reconciliation status.
 - [Database design workshop](database-design.md): proposed diagrams, open questions and agreed decisions for the future Prisma model; not implemented.
 - [Database design atlas](../../docs/design/database/README.md): canonical ER and interaction diagrams, storage boundaries and final proposal review.
 - [Concrete data schema](concrete-data-schema.md): complete dictionary/song field drafts, operation contracts, frontend projections and validation evidence; no runtime integration.
@@ -17,7 +19,7 @@ Use this folder for durable project facts, decisions, constraints, and focused t
 - [Architecture](architecture.md): code responsibilities and read/write flows.
 - [Content orchestrator](orchestrator.md): product flow, AI use, intended reuse, and the flagged completion gap.
 - [Data relationships](data-model.md): content, sentences, words, senses, and confirmed vocabulary and language scope.
-- [Storage and data lifecycle](storage.md): temporary JSON storage, testing-only data, and the planned non-relational database.
+- [Storage and data lifecycle](storage.md): temporary JSON storage, testing-only data and the current retention boundaries.
 - [LRCLIB](dependencies/lrclib.md): lyric API endpoints, access, rate limits, and prototype limitations.
 - [YouTube](dependencies/youtube.md): embedded player API, playback controls, and synchronization limitations.
 - Grammar candidates (investigated, not integrated): [Apertium](dependencies/apertium.md), [UniMorph](dependencies/unimorph.md), [conjugator](dependencies/conjugator.md), [Kaikki/Wiktionary](dependencies/kaikki.md), [FreeLing](dependencies/freeling.md), [spaCy](dependencies/spacy.md), [Verbix](dependencies/verbix.md). See the [comparison and executed probes](../research/spanish-morphology-tools.md).

@@ -1,5 +1,7 @@
 # Final proposal review
 
+**D39–D44 alignment — 2026-12-02:** schema/contracts and charts now represent independent topic results, word availability from supported English meanings + POS, isolated word failures and advance catalogue versus on-demand lesson preparation. [Validation evidence](../../../.ai/tasks/backend-contract-alignment.md). Earlier D01–D37 checks below remain historical evidence; no runtime integration is claimed.
+
 Reviewed 2026-12-02 against schema baseline `e64175a`, accepted decisions D01–D36 and the user's D37 answer. [Atlas guide](README.md).
 
 ## Remaining product question: resolved
@@ -14,9 +16,9 @@ No additional current-scope product question was found in this review. Previousl
 
 | Area | Status | Evidence or remaining work |
 | --- | --- | --- |
-| Current-iteration domain and retention decisions | Complete | D01–D37; deferred items remain explicitly outside this iteration. |
+| Current-iteration domain and retention decisions | Complete | D01–D44 with superseded rules identified; UI/curriculum and operational choices remain deferred. |
 | Concrete persistence fields and relationships | Draft complete | 23 named Prisma models, source-free records and declared uniqueness/FKs. The schema is not an applied migration. |
-| Zod and frontend contracts | Draft complete | Separate write/proposal/activity/response contracts; existing enrichment responsibility map. |
+| Zod and frontend contracts | Draft complete | Separate write/proposal/activity/preparation/response contracts; word readiness is distinct from complete enrichment. |
 | Formal diagram documentation | Complete and verified | Two overview charts, five ER diagrams and four sequence diagrams, now paired with seven example charts and four narrated walkthroughs. |
 | Morphology provider and native-feature mapping | Implementation decision | Compare the already investigated tools against supported forms, dialect coverage and license requirements; no provider selected by this review. |
 | Canonical/sense reconciliation and evidence acceptance | Implementation specification | Define deterministic adapter policies for collisions, homographs and competing evidence. Do not blindly trust AI output or introduce a manual approval gate. |

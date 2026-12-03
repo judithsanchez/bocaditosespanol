@@ -1,6 +1,6 @@
 # System and storage boundary
 
-Atlas version 1, 2026-12-02. This is the target architecture; the retained processing core has not been connected to Prisma. [Atlas guide](README.md).
+Atlas version 2, 2026-12-02. This is the target architecture; the retained processing core has not been connected to Prisma. [Atlas guide](README.md).
 
 ## OV-01 — What persists and what stays temporary
 
@@ -21,7 +21,7 @@ flowchart TB
         DICT["Dictionary<br/>Entries, meanings, forms and grammar"]
         EVIDENCE["Evidence and completion status"]
         SONG["Songs and artist credits"]
-        DISCOVERY["Grammar counts and selected word links"]
+        DISCOVERY["Independent topic results and selected word links"]
     end
     VALIDATE --> DICT
     VALIDATE --> EVIDENCE
@@ -33,6 +33,8 @@ flowchart TB
     RESPONSE --> UI
     RESULTS --> UI
 ```
+
+D43 separates advance catalogue preparation from on-demand excerpt lessons; see [the interaction flow](interactions.md#seq-03--analyze-a-full-song-and-deliver-an-activity). D41 derives word availability from supported English dictionary meanings and POS, independently of full enrichment.
 
 Only independent dictionary translations persist. Whole-sentence translations, source sentences, occurrence positions, raw provider responses and sentence-derived insights stay out of the database, durable queues and logs. D37 adds that uncertain canonical identity/POS never creates a provisional dictionary record. The existing narrow owner-selected browser source-excerpt exception remains separate from this database design; it never permits durable translation caching.
 
@@ -68,7 +70,7 @@ flowchart LR
     SONG["Song<br/>video ID, title, ordered artists"] --> LINK["Selected word link<br/>optional supported meanings"]
     LINK --> ENTRY
     LINK -.-> SENSE
-    SONG --> COUNTS["Grammar topic counts<br/>rate derived per 100 retained words"]
+    SONG --> COUNTS["READY topic counts<br/>rate derived per 100 retained words"]
 ```
 
 This is a conceptual map, not a foreign-key diagram. Follow [the ER diagrams](entities.md) for exact fields and cardinalities. A form can have several analyses, and the same spelling can refer to different entries. Word links do not store lyric positions or a complete ordered token list.

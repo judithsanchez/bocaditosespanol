@@ -4,29 +4,31 @@ Product direction confirmed on 2026-12-01. This note records future behavior, no
 
 ## Incremental enrichment and quality
 
-The dictionary should improve over time. A large dictionary batch should be enriched ahead of learner use. Newly encountered words must complete all initial enrichment before their song activity opens; later relationship enrichment and improvements can continue over time. This supersedes the earlier proposal to open with basic meanings while initial grammar remained incomplete. Reuse completed work and revisit missing or questioned information rather than regenerate an entire entry unnecessarily. Slang and cognate/false-friend labels should attach to individual meanings when they differ, rather than indiscriminately label the whole word.
+The dictionary should improve over time and reusable information should be prepared ahead of learner use. D41/D42 (2026-12-02) supersede the earlier all-enrichments-before-opening requirement: minimum word readiness requires a supported English dictionary meaning and a known part of speech. Further grammar, usage and cognate enrichment can remain incomplete without disabling an otherwise ready word or lesson. Continue collecting the agreed dictionary information and all supported forms; learner readiness is not a claim of complete dictionary enrichment. Reuse completed work and revisit missing/questioned information. Slang and cognate/false-friend labels remain meaning-specific.
 
 ### Readiness before opening a song
 
-Confirmed on 2026-12-01: the song learning activity opens only when required sentence translations, the learning-insight analysis, and all initial enrichment for new words (meanings, grammar, slang, and cognates) are ready. Reuse available cached results and dictionary information; otherwise show a preparation state before opening the activity. A preparation wait is acceptable, but no latency guarantee has been established.
+D41/D42 accepted 2026-12-02: required source material, sentence translations and learning-insight analysis retain their lesson-level preparation rules. Each word is independently available when it has a supported dictionary meaning in English and a known part of speech. A sentence-specific sense choice, tense/person and further enrichment are not minimum requirements. An unavailable word stays visible but non-clickable. A preparation wait is acceptable; no latency guarantee is established.
 
-Do not open an incomplete activity and fill in required information during use. Subsequent dictionary improvements and word relationships can happen later; this does not defer the required initial enrichment of new words. Completion of insight analysis does not require an insight on every sentence: the existing insight instructions intentionally select useful learning opportunities. This readiness rule is product intent, not an implemented gate.
+Do not publish required lesson-level results as ready before they are complete. Word failures are isolated under D42, so an otherwise prepared lesson can contain non-clickable words. No promise of live incremental updates is introduced. Completing insight analysis may yield no insight for a sentence. Keep word availability distinct from completion of every dictionary enrichment category.
 
-Clarification D23 accepted 2026-12-02: completed analysis that leaves grammar genuinely unresolved does not block the song when other required preparation is complete. Hide all song-level grammar information, without learner-facing uncertainty labels or alternative analyses; retain translations and supported word meanings. Keep unresolved status internally and do not label it complete or convert absent grammar counts to zero. This is a specific exception to the earlier readiness wording, not permission to skip analysis or ignore provider failures.
+D39 keeps supported grammar categories available independently of unresolved categories; missing or uncertain counts are not zero or complete counts. D40/D41 gate only words missing their minimum required information, while D42 isolates word failures. Do not mark optional categories complete merely because a word is usable. See [current product intent](product-intent.md).
 
 ### Preparation failures
 
-Confirmed on 2026-12-01: retry temporary preparation failures automatically with a limit. Preserve successful work for reuse within the applicable retention boundaries. If required information is still unavailable after retries, show that the song could not be prepared and offer a retry action. Keep the incomplete activity closed, and do not save failed word enrichment as complete. Retry counts, delay, and classification of temporary failures remain implementation choices. This is intended behavior, not verification of the existing batch retry implementation.
+D42 accepted 2026-12-02: retry temporary failures automatically within a limit and preserve successful work within retention boundaries. An isolated word-analysis failure disables only that word if its minimum is unavailable, not the whole lesson. Missing source material, required sentence translations or another required lesson-wide result keeps the lesson unavailable and offers retry. Optional enrichment failures do not disable a word whose minimum information is ready. Never save failed analysis as complete. Retry counts, delay and error classification remain implementation choices.
 
 ### Cache reuse and cancellation
 
-Confirmed on 2026-12-01: if a song is already processed in the available user-device cache, reuse it without starting sentence or word processing again. Do not automatically restart processing merely to check for lyric changes. If cached results are absent, prepare the material again while reusing the shared dictionary. This does not establish a server-side processed-song registry; cache contents remain governed by the retention decision.
+Reuse prepared activity results while they remain in permitted session memory, without restarting processing merely to check for lyric changes. Once they are unavailable, regenerate translations/insights while reusing completed dictionary data. A browser-cached source excerpt is not a cached prepared lesson: D16 forbids persistent sentence translations. Catalogue grammar aggregates are independent of this temporary activity cache.
 
 Show preparation status and let the learner cancel preparation and choose another song. Request cancellation mechanics and treatment of already running provider work are implementation choices.
 
 ### Initial song catalogue
 
 Confirmed on 2026-12-01: initially, users choose from a supplied song catalogue rather than submit arbitrary YouTube songs. Catalogue references are distinct from a server-side history of completed processing.
+
+D43/D44, accepted 2026-12-02: prepare grammar classifications and reusable dictionary information ahead of grammar-filtered catalogue discovery. Learners filter songs and choose a result; the application then examines lyrics temporarily to select relevant excerpts and prepare translations on demand. This does not introduce stored lyric positions, source text or sentence translations. Timing of jobs, selection limits and no-match handling remain open.
 
 Workshop clarification D27 (2026-12-02) supersedes the ID-only scope: the song record includes its YouTube video ID, title and one or more artists, plus grammar-frequency and selected vocabulary relationships. This identifies the video, not a verified lyric-source match. Any additional identifier needed for reliable pairing remains open.
 
@@ -58,7 +60,7 @@ Selected words or meanings may reference songs that showcase interesting vocabul
 
 Later discovery should also support grammatical-topic occurrence counts, including combined criteria such as reflexive preterite and present subjunctive. The user selected full-song temporary analysis on 2026-12-01. Persist aggregates, not sentences or occurrence positions; track coverage so incomplete analyses are not mistaken for complete counts. D28/D30 (2026-12-02) count repeated passages once when their words match, ignoring capitalization and extra whitespace. Changed wording stays distinct; exact segmentation remains open. D27 brings the [song model](database-design.md#minimal-song-reference-and-future-grammar-discovery) into the current concrete-schema design, with detailed counting rules still open. Do not store lyrics or sentence translations in the database.
 
-Initial interesting-vocabulary categories are expressions, slang, and regional meanings, confirmed on 2026-12-01. More detailed selection criteria and automation remain undecided. Retain references within the boundaries of the [lyric retention decision](decisions/lyric-retention.md); this feature does not authorize saving a complete ordered word list or reconstructing lyrics from dictionary associations.
+Current featured vocabulary includes supported slang and regional meanings. Expression links remain future scope under D10; temporary sentence insights may explain idioms without creating expression records. Detailed selection criteria remain undecided. References follow the [retention decision](decisions/lyric-retention.md); no complete ordered word list or reconstructable lyric index is permitted.
 
 ## Two layers for word relationships
 
@@ -81,9 +83,9 @@ For example, `echar de menos` can have an expression entry linked to `echar`, `d
 
 ## Unfamiliar and uncertain words
 
-Confirmed on 2026-12-01: distinguish explaining an item in an activity from accepting it into the shared dictionary. Check existing entries and related forms first. Recognized words, slang, regional forms, and contractions can be enriched and saved. For ambiguous or possibly mistaken forms, explain the likely interpretation with explicit uncertainty in the activity; do not silently correct source lyrics or save a guessed meaning as established dictionary knowledge.
+D40/D41 supersede tentative word explanations: keep original text visible but disable details when a supported English dictionary meaning or known part of speech is unavailable. Optional grammar/enrichment gaps alone do not disable a ready word, and selecting a sentence-specific sense is not required. Preserve supported dictionary alternatives rather than invent a contextual choice. Do not silently correct lyrics or store guessed interpretations as dictionary facts.
 
-Names, vocal sounds, and invented forms must not automatically become ordinary dictionary entries. Uncertain candidates may be revisited through enrichment without mandatory manual review; how candidates are represented and retained remains open and subject to the lyric-retention policy. A clearly communicated uncertainty can count as a handled activity item, whereas a failed AI request cannot. This qualifies the word-analysis readiness requirement without allowing failures to masquerade as completed analysis. Detection and acceptance checks are future implementation work.
+Names, vocal sounds and invented forms must not automatically become ordinary dictionary entries. D37 still forbids creating entries/song-word links from guessed identity or POS. Multiple already supported dictionary alternatives are not themselves an unready word: D41 requires supported English meanings and known POS, not a unique contextual lemma/sense choice. D42 isolates word-analysis failures; distinguish failure, uncertainty and optional enrichment gaps internally. No UI component is selected.
 
 ## Open topics
 
