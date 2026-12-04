@@ -25,6 +25,8 @@ Scope clarification D18: do not implement or optimize dictionary refresh trigger
 
 ## Current checkpoint
 
+2026-12-02: the user authorized the [non-AI orchestration phase](non-ai-orchestrator.md). Canonical runtime contracts, dictionary reuse and provider-independent planning are implemented there. This broader task remains backlog for choosing/integrating linguistic sources and replacing AI stages; no live AI operation is authorized by that phase.
+
 D39–D44 contract alignment is complete in the [isolated design task](backend-contract-alignment.md): per-topic status/counts, English-meaning/POS word minima, isolated word failures and distinct catalogue/lesson requests. Runtime integration remains this backlog’s future scope. Use the current contracts rather than the superseded all-enrichments/all-topics readiness gate.
 
 Architecture direction recorded, implementation not started. The user approved tool-first classification with AI for gaps/context, replacing the initial blanket AI-classification proposal. The workshop has completed isolated [concrete schema drafts](../knowledge-base/concrete-data-schema.md), including occurrence/proposal contracts, source-free writes and the full existing-enrichment mapping. Their strict TypeScript checks and Prisma structural validation passed; provider encoding and linguistic reconciliation remain implementation work. Current source still uses separate AI stages and lacks the proposed contextual classification contract. Existing enums are not sufficient evidence of linguistic completeness. Tool/provider choices, native-feature mapping, source-conflict policy and measured linguistic coverage remain open. Draft enum vocabulary and field ownership are now specified.
@@ -44,3 +46,9 @@ Source inspection and documentation checks only. No AI requests, dependency chan
 ## Delivery
 
 Backlog only. The accepted design and this backlog are included in the user-authorized documentation publication checkpoint on `codex/data-model-design`. No implementation branch, MR, merge or deployment.
+
+## Scoped follow-up — 2026-12-04
+
+[Non-AI morphology integration](non-ai-morphology-integration.md) implements candidate analysis and inspector visibility with Apertium/UniMorph. The broader task remains backlog: contextual AI, complete supported-form population, accepted dictionary publication and replacement of the remaining legacy AI enricher are not completed by this integration.
+
+The [lemma expansion follow-up](lemma-paradigm-expansion.md) retrieves all available UniMorph forms per discovered lemma/POS in memory. Complete coverage, supplementary generation, durable publication and AI enrichment still remain outside the implemented scope.

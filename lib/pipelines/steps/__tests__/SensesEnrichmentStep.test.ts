@@ -1,10 +1,10 @@
 import {SensesEnrichmentStep} from '../SensesEnrichmentStep';
-import {ContentProcessingContext} from '../../ContentProcessingPipeline';
+import {ContentProcessingContext} from '../../../types/legacyProcessing';
 import {ContentType} from '@/lib/types/content';
-import {IWord, TokenType} from '@/lib/types/token';
+import {WordToken, TokenType} from '@/lib/types/token';
 import {ISense} from '@/lib/types/sense';
 import {PartOfSpeech} from '@/lib/types/partsOfSpeech';
-import {contentEntryDTMFBadBunny} from './fixtures';
+import {syntheticContent, syntheticInput} from './fixtures';
 import {BatchProcessor} from '../../../utils/BatchProcessor';
 import {GenericAIEnricher} from '../../../utils/GenericAIEnricher';
 import {TokenAIEnrichmentFactory} from '../../../factories/TokenAIEnrichmentFactory';
@@ -24,7 +24,7 @@ const mockGetProvider = jest.fn();
 });
 
 type SensesAIResponse = Array<
-	Pick<IWord, 'tokenId'> & {
+	Pick<WordToken, 'tokenId'> & {
 		senses?: Omit<ISense, 'senseId' | 'lastUpdated'>[];
 	}
 >;
@@ -36,7 +36,9 @@ describe('SensesEnrichmentStep', () => {
 	let mockEnricherEnrich: jest.Mock;
 	let mockCreateSenseSchema: jest.Mock;
 	let mockCreateSensesInstruction: jest.Mock;
-	let mockWordsFromFixture: IWord[];
+	let mockWordsFromFixture: WordToken[];
+
+	afterEach(() => jest.restoreAllMocks());
 
 	beforeEach(() => {
 		jest.clearAllMocks();
@@ -65,9 +67,9 @@ describe('SensesEnrichmentStep', () => {
 
 		enricherStep = new SensesEnrichmentStep();
 
-		mockWordsFromFixture = (contentEntryDTMFBadBunny.processedSentences ?? [])
+		mockWordsFromFixture = (syntheticContent.processedSentences ?? [])
 			.flatMap(s => s?.processedTokens ?? [])
-			.filter(t => t?.tokenType === TokenType.Word) as IWord[];
+			.filter(t => t?.tokenType === TokenType.Word) as WordToken[];
 
 		mockWordsFromFixture = mockWordsFromFixture.map((word, index) => ({
 			...word,
@@ -75,12 +77,12 @@ describe('SensesEnrichmentStep', () => {
 		}));
 
 		mockContext = {
-			input: contentEntryDTMFBadBunny as any,
+			input: structuredClone(syntheticInput),
 			contentType: ContentType.SONG,
 			sentences: {
 				formatted: [],
 				deduplicated: [],
-				enriched: (contentEntryDTMFBadBunny.processedSentences as any) || [],
+				enriched: (syntheticContent.processedSentences as any) || [],
 			},
 			tokens: {
 				words: mockWordsFromFixture.slice(0, 2),
@@ -116,7 +118,7 @@ describe('SensesEnrichmentStep', () => {
 					{
 						tokenId: mockContext.tokens.words[1].tokenId,
 						partOfSpeech: PartOfSpeech.Noun,
-						translations: {english: ['sunset']},
+						translations: {english: ['object']},
 						grammaticalInfo: {type: PartOfSpeech.Noun, gender: '', number: ''},
 						hasSpecialChar: false,
 					},
@@ -127,8 +129,7 @@ describe('SensesEnrichmentStep', () => {
 		mockBatchProcessorProcess.mockImplementation(
 			async ({processingFn, items}) => {
 				mockEnricherEnrich.mockResolvedValue(tokensWithSenses);
-				await processingFn(items);
-				return tokensWithSenses;
+				return processingFn(items);
 			},
 		);
 
@@ -146,8 +147,8 @@ describe('SensesEnrichmentStep', () => {
 			mockContext.tokens.words.length,
 		);
 
-		const firstResultToken = resultContext.tokens.enriched[0] as IWord;
-		const secondResultToken = resultContext.tokens.enriched[1] as IWord;
+		const firstResultToken = resultContext.tokens.enriched[0] as WordToken;
+		const secondResultToken = resultContext.tokens.enriched[1] as WordToken;
 
 		expect(firstResultToken.tokenId).toBe(mockContext.tokens.words[0].tokenId);
 		expect(firstResultToken.senses).toBeDefined();
@@ -159,9 +160,7 @@ describe('SensesEnrichmentStep', () => {
 			'other',
 			'another',
 		]);
-		expect(firstResultToken.senses?.[0].senseId).toBe(
-			`sense-${PartOfSpeech.Adjective}-${firstResultToken.content}`,
-		);
+		expect(firstResultToken.senses[0].senseId).toMatch(/^sense-[0-9a-f-]{36}$/);
 		expect(firstResultToken.senses?.[0].lastUpdated).toBe(fixedTimestamp);
 		expect(firstResultToken.lastUpdated).toBe(fixedTimestamp);
 		expect(firstResultToken.content).toBe(mockContext.tokens.words[0].content);
@@ -171,15 +170,12 @@ describe('SensesEnrichmentStep', () => {
 		expect(secondResultToken.senses?.length).toBe(1);
 		expect(secondResultToken.senses?.[0].partOfSpeech).toBe(PartOfSpeech.Noun);
 		expect(secondResultToken.senses?.[0].translations.english).toEqual([
-			'sunset',
+			'object',
 		]);
-		expect(secondResultToken.senses?.[0].senseId).toBe(
-			`sense-${PartOfSpeech.Noun}-${secondResultToken.content}`,
-		);
+		expect(secondResultToken.senses[0].senseId).toMatch(/^sense-[0-9a-f-]{36}$/);
 		expect(secondResultToken.senses?.[0].lastUpdated).toBe(fixedTimestamp);
 		expect(secondResultToken.lastUpdated).toBe(fixedTimestamp);
 
-		jest.restoreAllMocks();
 	});
 
 	it('should return original token if AI enrichment fails or returns no senses', async () => {
@@ -193,7 +189,7 @@ describe('SensesEnrichmentStep', () => {
 					{
 						tokenId: mockContext.tokens.words[1].tokenId,
 						partOfSpeech: PartOfSpeech.Noun,
-						translations: {english: ['sunset']},
+						translations: {english: ['object']},
 						grammaticalInfo: {type: PartOfSpeech.Noun, gender: '', number: ''},
 						hasSpecialChar: false,
 					},
@@ -204,15 +200,14 @@ describe('SensesEnrichmentStep', () => {
 		mockBatchProcessorProcess.mockImplementation(
 			async ({processingFn, items}) => {
 				mockEnricherEnrich.mockResolvedValue(tokensWithMissingSenses);
-				await processingFn(items);
-				return tokensWithMissingSenses;
+				return processingFn(items);
 			},
 		);
 
 		const resultContext = await enricherStep.process(mockContext);
 
-		const firstResultToken = resultContext.tokens.enriched[0] as IWord;
-		const secondResultToken = resultContext.tokens.enriched[1] as IWord;
+		const firstResultToken = resultContext.tokens.enriched[0] as WordToken;
+		const secondResultToken = resultContext.tokens.enriched[1] as WordToken;
 
 		expect(firstResultToken.senses).toEqual(mockContext.tokens.words[0].senses);
 		expect(firstResultToken.lastUpdated).toEqual(
@@ -225,6 +220,24 @@ describe('SensesEnrichmentStep', () => {
 		expect(secondResultToken.lastUpdated).not.toBe(
 			mockContext.tokens.words[1].lastUpdated,
 		);
+	});
+
+	it('assigns distinct IDs to same-POS senses in one clock tick and preserves supplied IDs', async () => {
+		jest.spyOn(Date, 'now').mockReturnValue(1000);
+		const tokenId = mockContext.tokens.words[0].tokenId;
+		const sense = {tokenId, partOfSpeech: PartOfSpeech.Noun,
+			translations: {english: ['object']}, hasSpecialChar: false};
+		mockEnricherEnrich.mockResolvedValue([{tokenId, senses: [
+			{...sense, senseId: 'accepted-sense'}, sense,
+			{...sense, translations: {english: ['purpose']}},
+		]}]);
+		mockBatchProcessorProcess.mockImplementation(({processingFn, items}) => processingFn(items));
+		const result = await enricherStep.process(mockContext);
+		const word = result.tokens.enriched[0] as WordToken;
+		expect(word.senses.map(s => s.senseId)[0]).toBe('accepted-sense');
+		expect(new Set(word.senses.map(s => s.senseId)).size).toBe(3);
+		expect(word.senses.map(s => s.lastUpdated)).toEqual([1000, 1000, 1000]);
+		expect(word.processingState.error).toBeUndefined();
 	});
 
 	it('should throw an error if contentType is missing in the context', async () => {

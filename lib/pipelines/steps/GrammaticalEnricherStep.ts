@@ -1,7 +1,7 @@
 import {mergeGrammarResults} from '../GrammarResultAssembly';
 import {BatchStepOptions, resolveBatchSizes, validateBatchSize} from '../ContentBatching';
-import {PipelineStep} from '../Pipeline';
-import {ContentProcessingContext} from '../ContentProcessingPipeline';
+import type {PipelineStep} from '../../types/legacyProcessing';
+import {ContentProcessingContext} from '../../types/legacyProcessing';
 import {PartOfSpeech} from '@/lib/types/partsOfSpeech';
 import {TokenType, WordToken, Token} from '@/lib/types/token';
 import {Logger} from '../../utils/index';

@@ -1,11 +1,5 @@
 import {SchemaType} from '@google/generative-ai';
-import {
-	ISong,
-	IBookExcerpt,
-	IVideoTranscript,
-	ContentType,
-} from '@/lib/types/content';
-import {ISentence} from '../types/sentence';
+import {ContentType} from '@/lib/types/content';
 
 export interface ContentSchema {
 	type: SchemaType;
@@ -14,31 +8,6 @@ export interface ContentSchema {
 		properties: Record<string, unknown>;
 		required: string[];
 	};
-}
-
-export interface ContentEnrichmentMetadata {
-	contributor: {
-		main: string;
-		collaborators?: string[];
-	};
-	language: {
-		main: string;
-		variant: string[];
-	};
-}
-
-export interface EnrichmentResult {
-	sentences: ISentence[];
-	metadata: ContentEnrichmentMetadata;
-}
-
-export interface IContentProcessor {
-	enrichContent(
-		content: ISong | IBookExcerpt | IVideoTranscript | unknown,
-		metadata: ContentEnrichmentMetadata,
-	): Promise<EnrichmentResult>;
-	getSchema(): ContentSchema;
-	getSystemInstruction(): string;
 }
 
 export class ContentSchemaFactory {

@@ -4,6 +4,15 @@ Task files are the source of truth for work status. This board is a small naviga
 
 | Task | Status | Purpose |
 | --- | --- | --- |
+| [Morphology contract boundaries](morphology-contract-boundaries.md) | done | Validate tool data, orchestrate morphology and project only lexical candidates |
+| [Lemma paradigm expansion](lemma-paradigm-expansion.md) | done | Analyze observed forms first and inspect every discovered lemma’s available forms |
+| [Non-AI morphology integration](non-ai-morphology-integration.md) | done | Analyze actual forms with Apertium/UniMorph and inspect candidates |
+| [Temporary song inspector](song-inspector.md) | done | Inspect transient preparation results and compare database viewers |
+| [Remaining core checks](remaining-core-checks.md) | done | Fix full tests/types and remove unused legacy definitions |
+| [Legacy cleanup and unit tests](legacy-cleanup-unit-tests.md) | done | Retire superseded processing and add repeatable offline coverage |
+| [Pedro Navajas preparation](pedro-navajas-preparation.md) | done | Verify LRCLIB source preparation and preserve unusual forms before AI |
+| [Claude SDK and local usage](claude-usage-tracking.md) | done | Install the direct API client and track usage/cost estimates without retaining content |
+| [Non-AI song orchestration](non-ai-orchestrator.md) | done | Separate catalogue/lesson workflows and implement deterministic preparation and reuse while AI integration is deferred |
 | [Align backend design contracts](backend-contract-alignment.md) | done | Bring Prisma, validation, activity contracts and diagrams into line with D39–D44 |
 | [Clarify backend product rules](backend-product-rules.md) | done | Minimum word readiness, isolated failures and catalogue-to-excerpt preparation |
 | [Reconcile product review answers](product-answer-reconciliation.md) | done | Apply confirmed product choices and retain deliberately deferred UI decisions |

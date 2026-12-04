@@ -1,9 +1,10 @@
+import {ProcessingStage} from '../../types/processing';
 import {ReadDatabaseService} from '../ReadDatabaseService';
 import {DatabaseConfig} from '../../config/DatabaseConfig';
 import {TokenStorage, TextEntriesStorage} from '../../types/database';
-import {IWord, TokenType, IPunctuationSign} from '../../types/token';
+import {WordToken, TokenType, PunctuationToken} from '../../types/token';
 import {ISentence} from '../../types/sentence';
-import {ContentType, ISong} from '../../types/content';
+import {ContentType, SongContent} from '../../types/content';
 
 const mockFetch = jest.fn();
 global.fetch = mockFetch;
@@ -54,7 +55,7 @@ describe('ReadDatabaseService', () => {
 				expect.stringContaining('HTTP error fetching'),
 			);
 			expect(console.error).toHaveBeenCalledWith(
-				expect.stringContaining('Failed to fetch or parse'),
+				expect.stringContaining('Failed to read/fetch file'),
 				'HTTP error! status: 404',
 			);
 		});
@@ -67,7 +68,7 @@ describe('ReadDatabaseService', () => {
 			expect(result).toBeNull();
 			expect(mockFetch).toHaveBeenCalledTimes(1);
 			expect(console.error).toHaveBeenCalledWith(
-				expect.stringContaining('Failed to fetch or parse'),
+				expect.stringContaining('Failed to read/fetch file'),
 				networkError.message,
 			);
 		});
@@ -83,14 +84,15 @@ describe('ReadDatabaseService', () => {
 			expect(result).toBeNull();
 			expect(mockFetch).toHaveBeenCalledTimes(1);
 			expect(console.error).toHaveBeenCalledWith(
-				expect.stringContaining('Failed to fetch or parse'),
+				expect.stringContaining('Failed to read/fetch file'),
 				jsonError.message,
 			);
 		});
 	});
 
 	describe('getTokens', () => {
-		const mockWord1: IWord = {
+		const mockWord1: WordToken = {
+			processingState: {stage: ProcessingStage.ENRICHED, startedAt: 1},
 			tokenId: 'w1',
 			tokenType: TokenType.Word,
 			content: 'hello',
@@ -101,7 +103,8 @@ describe('ReadDatabaseService', () => {
 			lastUpdated: 100,
 			senses: [],
 		};
-		const mockWord2: IWord = {
+		const mockWord2: WordToken = {
+			processingState: {stage: ProcessingStage.ENRICHED, startedAt: 1},
 			tokenId: 'w2',
 			tokenType: TokenType.Word,
 			content: 'world',
@@ -112,7 +115,8 @@ describe('ReadDatabaseService', () => {
 			lastUpdated: 200,
 			senses: [],
 		};
-		const mockPunc: IPunctuationSign = {
+		const mockPunc: PunctuationToken = {
+			processingState: {stage: ProcessingStage.ENRICHED, startedAt: 1},
 			tokenId: 'p1',
 			tokenType: TokenType.PunctuationSign,
 			content: '.',
@@ -167,6 +171,7 @@ describe('ReadDatabaseService', () => {
 
 	describe('getSentences', () => {
 		const mockSentence: ISentence = {
+			processingState: {stage: ProcessingStage.ENRICHED, startedAt: 1},
 			sentenceId: 's1',
 			content: 'Test sentence.',
 			translations: {english: {literal: '', contextual: ''}},
@@ -200,9 +205,11 @@ describe('ReadDatabaseService', () => {
 	});
 
 	describe('getTextEntries', () => {
-		const mockSong: ISong = {
+		const mockSong: SongContent = {
 			contentType: ContentType.SONG,
 			contentId: 'song1',
+			processedSentences: [],
+			metadata: {type: ContentType.SONG, interpreter: 'Test performer'},
 			title: 'Test Song',
 			content: 'Song lyrics here',
 			sentencesIds: [],

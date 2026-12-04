@@ -1,9 +1,13 @@
 # Core product intent
 
+**Implementation follow-up — 2026-12-02:** TypeScript/Zod contracts are now canonical in `lib/contracts`; the [non-AI orchestrator](../../lib/pipelines/song/README.md) uses them for preparation, planning and validation. Prisma/database and AI/provider integration remain unimplemented. Earlier isolated-draft statements below describe the preceding checkpoint.
+
 Confirmed 2026-12-02 from the owner's [review answers](product-review.md) and follow-up clarifications. Future product requirements, not implemented behavior. This page records the current learner experience; detailed storage and analysis decisions remain in their linked notes.
 
 ## Confirmed
 
+- **D45 — Defer playback synchronization (2026-12-03).** Start with an embeddable YouTube video alongside prepared lyric excerpts. Timing alignment, synchronized highlighting and lyric-driven seeking are later work, not prerequisites for song processing or initial lessons. Prioritize the non-AI preparation of LRCLIB source text, then linguistic analysis. This does not change translation requirements or authorize lyric/excerpt persistence.
+- **D46 — Preserve foreign-language passages and nonverbal vocals (2026-12-03).** Keep clearly identified English passages and nonverbal vocal sounds visible in the excerpt, but skip Spanish dictionary enrichment for those occurrences. Meaningful Spanish inside parentheses remains eligible for analysis. Unknown spelling alone is not evidence of English or a vocal sound; preserve uncertainty until classification is supported. This does not add English dictionary support or change grammar-density counting policy.
 - Learners choose a song from the supplied catalogue and use a YouTube-based lesson with coherent lyric excerpts, natural English translations and literal translations. Full-song display is not current scope. Excerpt length remains open; a paid service is a possible later direction, not a selected integration.
 - **D38 — Excerpts may vary across lessons.** Different lessons may use any relevant passage, even if repeated lessons could eventually cover the whole song. Each individual lesson still displays only an excerpt. This replaces the earlier cumulative-coverage prohibition. Owner-controlled excerpt policy and cache eligibility remain. D44 clarifies that the application examines lyrics and selects lesson excerpts after the learner chooses a song; selection limits and algorithm remain undecided. It does not expand persistence permissions. See [retention](decisions/lyric-retention.md).
 - A selected learner level and activity should influence the information offered. The same song may support different grammar focuses and excerpts. Imperfect for one level and subjunctive for another are illustrative ideas, not an agreed curriculum mapping. The level scale, mappings and exact filtering remain open.
@@ -20,7 +24,7 @@ Confirmed 2026-12-02 from the owner's [review answers](product-review.md) and fo
 - UI: tooltip versus modal, mode layout, translation reveal, highlighting, playback synchronization controls and switching behavior.
 - Teaching design: exact level scale, topic-to-level mapping, excerpt length/selection rules, recommendation ranking and thresholds. Organize the content first; do not invent these rules to finish the documentation.
 - Catalogue operations: job scheduling, updates and the treatment of unanalysed songs outside grammar-filtered results. D43 settles advance classification; an unanalysed topic cannot be advertised as a supported match.
-- Return-visit level preference and fallback when reliable synchronization is unavailable. No learner-progress feature is introduced.
+- Return-visit level preference. D45 establishes unsynchronized video plus excerpts as the initial experience; synchronized playback remains deferred. No learner-progress feature is introduced.
 
 ## Design follow-up
 

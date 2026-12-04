@@ -1,6 +1,9 @@
 // DESIGN DRAFT: not wired into the application and not a migration baseline.
 // Combined dictionary and song design. All JSON fields have strict Zod contracts.
 // Connection configuration and Prisma version selection belong to integration.
+// Runtime morphology-contracts.ts validates transient tool evidence; candidates.ts
+// projects source-free CANDIDATE values, not Prisma records. Application acceptance
+// and dictionaryWriteSchema validation must precede any future lexical write.
 datasource db {
   provider = "postgresql"
 }
@@ -364,6 +367,7 @@ model FormAnalysis {
   revisionId  String             @db.Uuid
   // SHA-256 of canonical grammar JSON + sorted variety IDs, never source text.
   analysisKey String
+  // Canonical grammarSchema only; never native tags, compound components or diagnostics.
   grammar     Json
   entry       DictionaryEntry    @relation(fields: [entryId], references: [id], onDelete: Restrict)
   form        WrittenForm        @relation(fields: [formId], references: [id], onDelete: Restrict)

@@ -1,14 +1,14 @@
 ---
 status: complete
 created: 2026-12-01
-last_checked: 2026-12-01
+last_checked: 2026-12-04
 ---
 
 # Spanish form generation and reverse analysis
 
 ## Scope and conclusion
 
-Initial assessment for the [grammar-tool investigation](../tasks/grammar-tool-investigation.md) and [database design workshop](../tasks/database-model-design.md), expanded from the earlier documentation-only comparison. Seven separate dependency notes now record sources, access, capabilities, licensing uncertainty and actual checks. No candidate is integrated or selected for production.
+Initial assessment for the [grammar-tool investigation](../tasks/grammar-tool-investigation.md) and [database design workshop](../tasks/database-model-design.md), expanded from the earlier documentation-only comparison. Seven separate dependency notes now record sources, access, capabilities, licensing uncertainty and actual checks. At the initial assessment no candidate was integrated. On 2026-12-04, Apertium APy and pinned UniMorph were integrated into the development inspector; neither is certified as a complete production source. See [runtime evidence](../../lib/linguistics/README.md) and [task](../tasks/non-ai-morphology-integration.md).
 
 The user's accepted direction is programmatic canonicalization before reusable dictionary AI: `hablemos` → `hablar`. Accepted storage direction: keep entries and normalized form/grammar mappings locally; use tools for missing coverage and versioned refresh rather than an external request on every read. The subsequent accepted D03/D06 decision requires local grammar and all supported forms when adding an entry; tool choice and detailed schema remain open. All morphology checks used zero generative-AI calls, no credentials and no private text. Downloaded data/package probes were isolated outside the checkout; no production dependency was installed.
 
@@ -74,3 +74,13 @@ Canonical entry identity, derived/pronominal forms, compound-form representation
 Next design discussion: settle D04 lexical identity and compound-form representation, then evaluate a broader explicit Spanish dialect/ambiguity set when selecting the tool before drafting Prisma and Zod contracts. Keep current prompts/provider calls unchanged during this workshop. Revisit findings when selecting versions, importing a snapshot or starting implementation; no scheduled refresh was created.
 
 Related planned implementation: [classification-first enrichment](../tasks/classification-first-enrichment.md) uses these findings; its recorded scope does not imply tool selection or implemented behavior.
+
+## Integration and coverage follow-up — 2026-12-04
+
+Actual selected-song coverage and reproducible setup are in the runtime guide linked above. The pinned UniMorph file has 21 empty-form rows despite passing the earlier three-column structural check; integrity and semantic row validity are distinct checks. Those rows are excluded and counted. Apertium can strip source marks, so altered-surface responses are rejected and marked forms routed separately.
+
+`ven` illustrates incomplete positive results: APy supplies both `ver` indicative present third plural and `venir` imperative second singular. The pinned UniMorph file supplies only the `ver` row and contains no lemma rows for `venir` or `venirse`. Our mapper retains every tag on these returned readings; missing voice/regularity are unknown rather than invented. This is a snapshot coverage observation, not a claim about all UniMorph versions. RAE/ASALE confirms `ven` as the tú imperative of `venir`; context selection is not performed by these standalone lookups.
+
+Sources rechecked: [APy](https://wiki.apertium.org/wiki/Apertium-apy), [Apertium symbols](https://wiki.apertium.org/wiki/List_of_symbols), [UniMorph Spanish](https://github.com/unimorph/spa), [RAE/ASALE venir](https://temporalweb.asale.org/dpd/venir), [imperative and tense](https://temporalweb.asale.org/gtg/modo-imperativo). Local checksum and exact-form/lemma scans are executed evidence; no accuracy benchmark or exhaustive-feature guarantee follows.
+
+Implementation follow-up (2026-12-04): [morphology contract boundaries](../tasks/morphology-contract-boundaries.md) validates tool/report data and projects only source-free lexical candidates. This is implementation evidence, not a new verification of upstream linguistic accuracy.

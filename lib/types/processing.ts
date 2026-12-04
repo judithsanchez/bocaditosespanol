@@ -62,26 +62,3 @@ export const contentAnalysisSchema = z.object({
 
 export interface ContentAnalysis
 	extends z.infer<typeof contentAnalysisSchema> {}
-// This changes ContentAnalysis to be an inferred type from the schema.
-// The previous interface definition can be removed or kept as a reference.
-// Let's remove the old one to avoid duplication.
-/*
-export interface ContentAnalysis {
-	complexity?: {
-		// Made optional for now
-		score: number;
-		factors: string[];
-	};
-	languageVariants?: {
-		// Made optional for now
-		detected: string[];
-		confidence: number;
-	};
-	contentQuality?: {
-		// Made optional for now
-		isComplete: boolean;
-		hasErrors: boolean;
-    suggestions?: string[];
-  };
-}
-*/

@@ -1,8 +1,8 @@
 import {BatchStepOptions, resolveBatchSizes, validateBatchSize} from '../ContentBatching';
-import {PipelineStep} from '../Pipeline';
+import type {PipelineStep} from '../../types/legacyProcessing';
 import {Logger} from '../../utils/index';
 import {GenericAIEnricher} from '../../utils/GenericAIEnricher';
-import {ContentProcessingContext} from '../ContentProcessingPipeline';
+import {ContentProcessingContext} from '../../types/legacyProcessing';
 import {ContentSchemaFactory} from '../../factories/ContentSchemaFactory';
 import {ContentInstructionFactory} from '../../factories/ContentInstructionsFactory';
 import {BatchProcessor} from '../../utils/BatchProcessor';

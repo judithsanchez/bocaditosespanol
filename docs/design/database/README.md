@@ -1,5 +1,7 @@
 # Database design atlas
 
+Implementation follow-up, 2026-12-02: the [non-AI song coordinator](../../../lib/pipelines/song/README.md) now uses canonical contracts in `lib/contracts`; old TypeScript design paths remain compatibility exports. These charts still describe the target persistence/provider flow. Prisma migrations, persistent writers and AI integration remain unimplemented.
+
 **Version 2 — D39–D44 aligned, 2026-12-02:** the current Prisma/Zod design and these charts now use independent topic statuses, minimum English-meaning/POS word availability and separate advance catalogue/on-demand lesson flows. [Alignment task](../../../.ai/tasks/backend-contract-alignment.md). No runtime integration or migration is implied.
 
 **Version 2 · 2026-12-02 · Canonical design documentation, not deployed behavior.**

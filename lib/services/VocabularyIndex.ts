@@ -1,4 +1,4 @@
-import {TokenType, type Token} from '../types/token';
+import {TokenType} from '../types/token';
 import type {TokenStorage} from '../types/database';
 
 /** An unavailable/malformed dictionary must not be interpreted as an empty one. */
@@ -23,17 +23,4 @@ export function requireTokenStorage(value: unknown): TokenStorage {
 		}
 	}
 	return storage;
-}
-
-export class VocabularyIndex {
-	private readonly ids: Set<string>;
-	constructor(ids: Iterable<string>) { this.ids = new Set(ids); }
-
-	async getTokenIds(): Promise<Set<string>> { return new Set(this.ids); }
-
-	async filterExistingTokens(tokens: Token[]): Promise<{existingTokens: Token[]; newTokens: Token[]}> {
-		const existingTokens: Token[] = [], newTokens: Token[] = [];
-		for (const token of tokens) (this.ids.has(token.tokenId) ? existingTokens : newTokens).push(token);
-		return {existingTokens, newTokens};
-	}
 }

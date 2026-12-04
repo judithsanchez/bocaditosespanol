@@ -25,27 +25,3 @@ export const errors = {
 		rateLimitExceeded: 'Rate limit exceeded, cooling down',
 	},
 };
-
-export const logs = {
-	dataSaved: '✅ Data saved with ID:',
-	errorSavingData: '❌ Error saving data:',
-	batchProcessing: {
-		starting: '🎯 Starting batch processing:',
-		totalBatches: 'total batches',
-		processingBatch: '📦 Processing batch',
-		batchSize: '📊 Batch size:',
-		items: 'items',
-		batchCompleted: '✅ Batch',
-		completedSuccessfully: 'completed successfully',
-		batchFailed: '❌ Batch',
-		failed: 'failed. Attempt',
-		of: '/',
-		waitingNextBatch: '⏳ Waiting',
-		msBeforeNextBatch: 'ms before next batch...',
-	},
-};
-
-export const testMessages = {
-	directoryCreationFailed: 'Directory creation failed',
-	writeOperationFailed: 'Write operation failed',
-};

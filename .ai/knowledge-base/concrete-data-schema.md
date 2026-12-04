@@ -1,10 +1,18 @@
 # Concrete dictionary and song schema
 
-**Aligned 2026-12-02:** [D39–D44](product-intent.md) are represented in the isolated schema/contracts and atlas. Topic availability, word minima and whole-lesson preparation are independent. See [alignment evidence](../tasks/backend-contract-alignment.md). No runtime integration, migration, provider execution or frontend design is included.
+**Runtime foundation — 2026-12-02:** canonical TypeScript/Zod contracts now live in [`lib/contracts`](../../lib/contracts) and are used by the [non-AI song coordinator](../../lib/pipelines/song/README.md). Original design paths re-export them. Prisma persistence remains future work; non-AI morphology provider integration is now implemented as described below.
 
-Design completed to draft-contract scope on 2026-12-02. This implements the workshop decisions **as reviewable design artifacts**, not application behavior. The relational target is PostgreSQL with Prisma; grammar values use strictly validated JSON. Nothing here changes prompts, provider calls, configuration, existing data or migrations.
+**Earlier draft alignment, 2026-12-02:** [D39–D44](product-intent.md) are represented in the isolated schema/contracts and atlas. Topic availability, word minima and whole-lesson preparation are independent. See [alignment evidence](../tasks/backend-contract-alignment.md). No runtime integration, migration, provider execution or frontend design is included.
+
+Initial design completed to draft-contract scope on 2026-12-02. This implements the workshop decisions **as reviewable design artifacts**, not application behavior. The relational target is PostgreSQL with Prisma; grammar values use strictly validated JSON. Nothing here changes prompts, provider calls, configuration, existing data or migrations.
 
 Current formal charts: [database design atlas](../../docs/design/database/README.md). It covers every named model and the read/write interaction flows. D37 keeps uncertain canonical identity/POS temporary; it does not add provisional entries.
+
+## Morphology runtime boundary — verified 2026-12-04
+
+[Strict tool/report schemas](../../lib/contracts/morphology-contracts.ts) supply inferred runtime types. [Candidate projection](../../lib/linguistics/candidates.ts) selects only lexical identity/spelling, canonical grammar and programmatic provenance; raw evidence, song occurrences and unsupported configurations cannot pass this import boundary. Candidate coverage remains partial and does not satisfy dictionary meaning readiness. These candidates are transient until automatic identity/acceptance reconciliation and a validated dictionary writer exist; no mandatory manual gate was added.
+
+The existing Prisma models already represent the retained lexical fields. Prisma CLI 7.10.1 validates the design; no models, migrations or client were generated into the runtime, and no database was connected. `FormAnalysis.grammar` continues to require `grammarSchema`; Prisma JSON alone cannot validate those nested linguistic fields. [Task and evidence](../tasks/morphology-contract-boundaries.md).
 
 ## Artifacts and ownership
 
@@ -18,7 +26,7 @@ Current formal charts: [database design atlas](../../docs/design/database/README
 | [Preparation contracts](../../docs/design/song-model/preparation-contracts.ts) | Separate source-free catalogue and selected-song requests, explicit grammar-filter matching and request/result correlation. |
 | [Topic catalogue](../../docs/design/song-model/topic-catalogue.ts) | The 69 accepted tracking predicates in twelve families. Schema support does not implement recognition. |
 
-These files remain under the original `song-model` design folder to preserve existing links; the Prisma schema now covers both domains. They are not imported by `lib/`. UUID identities, normalized keys, source records, completion timestamps and acceptance decisions belong to application adapters, not unconstrained AI output. Frontend types are inferred from response schemas, not generated Prisma records.
+The TypeScript files at the original `song-model` paths are compatibility re-exports of the canonical runtime contracts. Prisma remains in that design folder and covers both domains. UUID identities, normalized keys, source records, completion timestamps and acceptance decisions belong to application adapters, not unconstrained AI output. Frontend types are inferred from response schemas, not generated Prisma records.
 
 ## Persistent dictionary structure
 

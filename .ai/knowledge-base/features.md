@@ -1,10 +1,11 @@
 # Feature inventory
 
-Evidence: source inspected on 2026-11-30 during [frontend removal](../tasks/remove-frontend.md). Source presence does not establish successful execution.
+Verified 2026-12-03 during [legacy cleanup](../tasks/legacy-cleanup-unit-tests.md). Offline unit tests establish mechanical behavior, not linguistic quality or live provider integration.
 
 | Capability | Retained implementation | Limits |
 | --- | --- | --- |
-| Content enrichment | [Pipeline](../../lib/pipelines/ContentProcessingPipeline.ts) and steps for sentences, senses, cognates, slang, grammar | Existing type and test failures; live AI not exercised |
+| Song preparation | [Song coordinator](../../lib/pipelines/song/README.md), canonical contracts, dictionary reuse, selection/counting and memory reuse | 78 passing unit tests; linguistic recognition and provider/database adapters pending |
+| Legacy enrichment | Six retained AI steps; [old coordinator retired](../../lib/pipelines/ContentProcessingPipeline.md) | Existing type/test failures; not connected to replacement |
 | JSON reading and persistence | [Services](../../lib/services/) | Configured local/remote sources; writes not exercised |
 | Content models | [Types](../../lib/types/) for songs, book excerpts, video transcripts, tokens and sentences | Models do not establish finished user experiences |
 | Saved data | [JSON files](../../docs/data/) | Preserved unchanged; no migration |

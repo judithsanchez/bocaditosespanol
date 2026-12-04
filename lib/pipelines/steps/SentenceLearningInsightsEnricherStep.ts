@@ -1,9 +1,9 @@
 import {BatchStepOptions, resolveBatchSizes, validateBatchSize} from '../ContentBatching';
 import {validateInsightsResponse} from '../ContentStageValidation';
-import {PipelineStep} from '../Pipeline';
+import type {PipelineStep} from '../../types/legacyProcessing';
 import {Logger} from '../../utils/index';
 import {GenericAIEnricher} from '../../utils/GenericAIEnricher';
-import {ContentProcessingContext} from '../ContentProcessingPipeline';
+import {ContentProcessingContext} from '../../types/legacyProcessing';
 import {ISentence, ILearningInsight} from '@/lib/types/sentence';
 import {BatchProcessor} from '../../utils/BatchProcessor';
 import {AIProviderFactory} from '../../factories/index';
@@ -15,12 +15,16 @@ import {
 import {SentencesSchemaFactory} from '../../factories/SentencesSchemaFactory';
 import {SentencesInstructionsFactory} from '../../factories/SentencesInstructionsFactory';
 
+// Provider payloads omit local processing state; original sentences retain it.
+type InsightSentence = Pick<ISentence, 'sentenceId'> &
+	Partial<Pick<ISentence, 'content' | 'translations' | 'tokenIds' | 'learningInsights'>>;
+
 export class SentenceLearningInsightsEnricherStep
 	implements PipelineStep<ContentProcessingContext>
 {
 	private readonly logger = new Logger('SentenceLearningInsightsEnricherStep');
 	private readonly enricher: GenericAIEnricher;
-	private readonly batchProcessor: BatchProcessor<ISentence>;
+	private readonly batchProcessor: BatchProcessor<InsightSentence>;
 	private readonly batchConfig = PROVIDER_BATCH_CONFIGS[ACTIVE_PROVIDER.type];
 
 	constructor(private readonly batchOptions: BatchStepOptions = {}) {
@@ -43,7 +47,7 @@ export class SentenceLearningInsightsEnricherStep
 			);
 		}
 
-		const simplifiedSentences: ISentence[] = context.sentences.enriched.map(
+		const simplifiedSentences: InsightSentence[] = context.sentences.enriched.map(
 			sentence => ({
 				sentenceId: sentence.sentenceId,
 				content: sentence.content,
@@ -59,13 +63,13 @@ export class SentenceLearningInsightsEnricherStep
 
 		const enrichedSentences = await this.batchProcessor.process({
 			items: simplifiedSentences,
-			processingFn: async (sentences: ISentence[]): Promise<ISentence[]> => {
+			processingFn: async (sentences: InsightSentence[]): Promise<InsightSentence[]> => {
 				const result = await this.enricher.enrich({
 					input: sentences,
 					schema,
 					instruction,
 				});
-				return result as ISentence[];
+				return result as InsightSentence[];
 			},
 			batchSize: this.batchOptions.batchSize ?? resolveBatchSizes().insights,
 			options: this.batchConfig,

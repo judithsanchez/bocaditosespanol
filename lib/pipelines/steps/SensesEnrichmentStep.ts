@@ -1,12 +1,12 @@
+import {randomUUID} from 'node:crypto';
 import {BatchStepOptions, resolveBatchSizes, validateBatchSize} from '../ContentBatching';
-import {PipelineStep} from '../Pipeline';
+import type {PipelineStep} from '../../types/legacyProcessing';
 // Use generic context type
-import {ContentProcessingContext} from '../ContentProcessingPipeline';
+import {ContentProcessingContext} from '../../types/legacyProcessing';
 import {Logger} from '../../utils/index';
 import {BatchProcessor} from '../../utils/BatchProcessor';
 import {
 	WordToken,
-	InitialWordToken,
 	// ISense, // ISense is in lib/types/sense.ts
 	TokenType,
 } from '@/lib/types/token'; // Use new token types
@@ -189,9 +189,7 @@ export class SensesEnrichmentStep
 							// Ensure required ISense fields are present or defaulted
 							senseId:
 								sense.senseId ||
-								`sense-${sense.partOfSpeech || 'unknown'}-${
-									originalToken.normalizedToken
-								}-${Date.now()}`,
+								`sense-${randomUUID()}`,
 							tokenId: originalToken.tokenId,
 							// partOfSpeech should come from AI
 							// translations should come from AI

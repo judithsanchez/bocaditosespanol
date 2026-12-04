@@ -1,8 +1,8 @@
 import {SentenceAIEnricherSteps} from '../SentenceAIEnricherSteps';
-import {ContentProcessingContext} from '../../ContentProcessingPipeline';
+import {ContentProcessingContext} from '../../../types/legacyProcessing';
 import {ContentType} from '@/lib/types/content';
 import {ISentence} from '@/lib/types/sentence';
-import {contentEntryDTMFBadBunny} from './fixtures';
+import {syntheticContent, syntheticInput} from './fixtures';
 import {BatchProcessor} from '../../../utils/BatchProcessor';
 import {GenericAIEnricher} from '../../../utils/GenericAIEnricher';
 import {ContentSchemaFactory} from '../../../factories/ContentSchemaFactory';
@@ -55,9 +55,9 @@ describe('SentenceAIEnricherSteps', () => {
 		enricherSteps = new SentenceAIEnricherSteps();
 
 		const deduplicatedSentences =
-			contentEntryDTMFBadBunny.processedSentences!.slice(0, 2) as ISentence[];
+			syntheticContent.processedSentences!.slice(0, 2) as ISentence[];
 		mockContext = {
-			input: contentEntryDTMFBadBunny as any,
+			input: structuredClone(syntheticInput),
 			contentType: ContentType.SONG,
 			sentences: {
 				formatted: [],

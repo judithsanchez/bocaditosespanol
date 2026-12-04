@@ -79,9 +79,7 @@ export class WriteDatabaseService {
 			entries[contentType] = [];
 		}
 
-		// The entry object should already be of the correct specific type (SongContent, etc.)
-		// due to how it's constructed in ContentProcessingPipeline.
-		// The TextEntriesStorage is also typed with these specific types.
+		// Legacy callers must supply the matching content discriminator and metadata.
 		if (
 			contentType === ContentType.SONG &&
 			entry.contentType === ContentType.SONG

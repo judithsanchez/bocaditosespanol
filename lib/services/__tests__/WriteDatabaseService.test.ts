@@ -1,8 +1,9 @@
+import {ProcessingStage} from '../../types/processing';
 import {WriteDatabaseService} from '../WriteDatabaseService';
 import {ReadDatabaseService} from '../ReadDatabaseService';
-import {ContentType, ISong} from '@/lib/types/content';
+import {ContentType, SongContent} from '@/lib/types/content';
 import {ISentence} from '@/lib/types/sentence';
-import {IWord, TokenType} from '@/lib/types/token';
+import {WordToken, TokenType} from '@/lib/types/token';
 import * as fsPromises from 'fs/promises';
 import * as fs from 'fs';
 import {join} from 'path';
@@ -49,8 +50,10 @@ describe('WriteDatabaseService', () => {
 
 	it('should save a text entry', async () => {
 		const now = Date.now();
-		const mockEntry: ISong = {
+		const mockEntry: SongContent = {
 			contentId: 'song-1',
+			processedSentences: [],
+			metadata: {type: ContentType.SONG, interpreter: 'Test performer'},
 			title: 'Test Song',
 			content: 'la la la',
 			contentType: ContentType.SONG,
@@ -82,6 +85,7 @@ describe('WriteDatabaseService', () => {
 	it('should save sentences', async () => {
 		const mockSentences: ISentence[] = [
 			{
+				processingState: {stage: ProcessingStage.ENRICHED, startedAt: 1},
 				sentenceId: 's1',
 				content: 'Hello world.',
 				translations: {
@@ -111,7 +115,8 @@ describe('WriteDatabaseService', () => {
 
 	it('should filter existing tokens', async () => {
 		const now = Date.now();
-		const existingToken: IWord = {
+		const existingToken: WordToken = {
+			processingState: {stage: ProcessingStage.ENRICHED, startedAt: 1},
 			tokenId: 'word-hola',
 			tokenType: TokenType.Word,
 			content: 'hola',
@@ -122,7 +127,8 @@ describe('WriteDatabaseService', () => {
 			lastUpdated: now,
 			senses: [],
 		};
-		const newToken: IWord = {
+		const newToken: WordToken = {
+			processingState: {stage: ProcessingStage.ENRICHED, startedAt: 1},
 			tokenId: 'word-mundo',
 			tokenType: TokenType.Word,
 			content: 'mundo',
@@ -145,8 +151,9 @@ describe('WriteDatabaseService', () => {
 
 	it('should save tokens', async () => {
 		const now = Date.now();
-		const mockTokens: IWord[] = [
+		const mockTokens: WordToken[] = [
 			{
+				processingState: {stage: ProcessingStage.ENRICHED, startedAt: 1},
 				tokenId: 'word-test',
 				tokenType: TokenType.Word,
 				content: 'test',

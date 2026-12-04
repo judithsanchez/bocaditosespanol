@@ -1,6 +1,6 @@
 import {BatchStepOptions, resolveBatchSizes, validateBatchSize} from '../ContentBatching';
-import {PipelineStep} from '../Pipeline';
-import {ContentProcessingContext} from '../ContentProcessingPipeline';
+import type {PipelineStep} from '../../types/legacyProcessing';
+import {ContentProcessingContext} from '../../types/legacyProcessing';
 import {Logger} from '../../utils/index';
 import {BatchProcessor} from '../../utils/BatchProcessor';
 import {WordToken, TokenType} from '@/lib/types/token';
@@ -141,8 +141,8 @@ export class CognateAnalysisStep
 					...originalToken,
 					isCognate: enrichedData.isCognate,
 					isFalseCognate: enrichedData.isFalseCognate,
-					// Don't update lastUpdated for existing tokens
-					lastUpdated: originalToken.lastUpdated || Date.now(),
+					// Only changed cognate facts advance the timestamp.
+					lastUpdated: Date.now(),
 				};
 			}
 			return originalToken;

@@ -1,6 +1,6 @@
 # Apertium Spanish and APy
 
-Checked 2026-12-01. **Candidate, not integrated.** See the [comparison](../../research/spanish-morphology-tools.md) and [investigation task](../../tasks/grammar-tool-investigation.md).
+2026-12-04: **Integrated for development candidate analysis**, not selected as a complete production grammar source. See [runtime setup, actual coverage and limits](../../../lib/linguistics/README.md). The investigation below was checked 2026-12-01. See the [comparison](../../research/spanish-morphology-tools.md) and [investigation task](../../tasks/grammar-tool-investigation.md).
 
 ## Access and capabilities
 
@@ -34,6 +34,8 @@ On 2026-12-01, a fourth anonymous request to `/apy/analyze` with `lang=spa`, `mo
 This confirms that the tested analyzer supplies POS/grammar alternatives without AI, but leaves meaningful coverage gaps. The generic participle tags are not evidence of subject gender or contextual agreement; that interpretation requires the construction. No contextual tagger, compound-group recognition or alternative source was tested in this follow-up. Unknown is not a misspelling verdict. This evidence informs the [tool-first orchestration proposal](../decisions/classification-first-enrichment.md).
 
 ## Limits and storage
+
+2026-12-03 follow-up: short user-supplied lyric edge cases were probed once. English count-in words and a vocalization were unknown; a numeral and standard infinitive were recognized. A marked truncated form was analyzed as its unmarked ordinary-word spelling. This demonstrates why original orthography must gate acceptance; no contextual reading or expansion was verified. See [probe and preparation details](../../research/lyric-preparation.md). This historical probe preceded the development integration linked above.
 
 No published numerical quota or uptime commitment was verified. Anonymous access does not imply unlimited traffic. Prefer a local engine or imported mappings if selected; public beta should not be a mandatory dependency for every activity.
 

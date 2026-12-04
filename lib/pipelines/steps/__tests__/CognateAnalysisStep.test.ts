@@ -1,8 +1,8 @@
 import {CognateAnalysisStep} from '../CognateAnalysisStep';
-import {ContentProcessingContext} from '../../ContentProcessingPipeline';
+import {ContentProcessingContext} from '../../../types/legacyProcessing';
 import {ContentType} from '@/lib/types/content';
-import {IWord, TokenType, Token} from '@/lib/types/token';
-import {contentEntryDTMFBadBunny} from './fixtures';
+import {WordToken, TokenType, Token} from '@/lib/types/token';
+import {syntheticContent, syntheticInput} from './fixtures';
 import {BatchProcessor} from '../../../utils/BatchProcessor';
 import {GenericAIEnricher} from '../../../utils/GenericAIEnricher';
 import {TokenAIEnrichmentFactory} from '../../../factories/TokenAIEnrichmentFactory';
@@ -23,7 +23,7 @@ const mockGetProvider = jest.fn();
 });
 
 type CognateAIResponse = Pick<
-	IWord,
+	WordToken,
 	'tokenId' | 'isCognate' | 'isFalseCognate'
 >;
 
@@ -34,6 +34,8 @@ describe('CognateAnalysisStep', () => {
 	let mockEnricherEnrich: jest.Mock;
 	let mockCreateCognateSchema: jest.Mock;
 	let mockCreateCognateInstruction: jest.Mock;
+
+	afterEach(() => jest.restoreAllMocks());
 
 	beforeEach(() => {
 		jest.clearAllMocks();
@@ -63,7 +65,7 @@ describe('CognateAnalysisStep', () => {
 		cognateStep = new CognateAnalysisStep();
 
 		const deepClonedFixture = JSON.parse(
-			JSON.stringify(contentEntryDTMFBadBunny),
+			JSON.stringify(syntheticContent),
 		);
 		const allTokens = (deepClonedFixture.processedSentences ?? [])
 			.flatMap((s: any) => s?.processedTokens ?? [])
@@ -75,15 +77,15 @@ describe('CognateAnalysisStep', () => {
 				tokenId: token.tokenId || `fixture-token-${index}`,
 			};
 			if (baseToken.tokenType === TokenType.Word) {
-				(baseToken as IWord).isCognate = false;
-				(baseToken as IWord).isFalseCognate = false;
+				(baseToken as WordToken).isCognate = false;
+				(baseToken as WordToken).isFalseCognate = false;
 			}
 			return baseToken;
 		});
 
 		const wordTokensFromFixture = allTokensWithIds.filter(
 			t => t.tokenType === TokenType.Word,
-		) as IWord[];
+		) as WordToken[];
 		const otherTokensFromFixture = allTokensWithIds.filter(
 			t => t.tokenType !== TokenType.Word,
 		);
@@ -92,7 +94,7 @@ describe('CognateAnalysisStep', () => {
 		const testOtherTokens = otherTokensFromFixture.slice(0, 1);
 
 		mockContext = {
-			input: deepClonedFixture as any,
+			input: structuredClone(syntheticInput),
 			contentType: ContentType.SONG,
 			sentences: {
 				formatted: [],
@@ -110,8 +112,8 @@ describe('CognateAnalysisStep', () => {
 	});
 
 	it('should enrich word tokens with cognate analysis', async () => {
-		const wordToken1 = mockContext.tokens.enriched[0] as IWord;
-		const wordToken2 = mockContext.tokens.enriched[1] as IWord;
+		const wordToken1 = mockContext.tokens.enriched[0] as WordToken;
+		const wordToken2 = mockContext.tokens.enriched[1] as WordToken;
 		const originalOtherToken = mockContext.tokens.enriched[2];
 
 		const aiResponse: CognateAIResponse[] = [
@@ -143,10 +145,10 @@ describe('CognateAnalysisStep', () => {
 
 		const firstResultToken = resultContext.tokens.enriched.find(
 			t => t.tokenId === wordToken1.tokenId,
-		) as IWord;
+		) as WordToken;
 		const secondResultToken = resultContext.tokens.enriched.find(
 			t => t.tokenId === wordToken2.tokenId,
-		) as IWord;
+		) as WordToken;
 		const otherTokenResult = resultContext.tokens.enriched.find(
 			t => t.tokenId === originalOtherToken.tokenId,
 		);
@@ -166,12 +168,11 @@ describe('CognateAnalysisStep', () => {
 		expect(otherTokenResult).not.toHaveProperty('isFalseCognate');
 		expect(otherTokenResult).toEqual(originalOtherToken);
 
-		jest.restoreAllMocks();
 	});
 
 	it('should not update timestamp if cognate data is unchanged', async () => {
-		const wordToken1 = mockContext.tokens.enriched[0] as IWord;
-		const wordToken2 = mockContext.tokens.enriched[1] as IWord;
+		const wordToken1 = mockContext.tokens.enriched[0] as WordToken;
+		const wordToken2 = mockContext.tokens.enriched[1] as WordToken;
 
 		wordToken1.isCognate = true;
 		wordToken1.isFalseCognate = false;
@@ -196,10 +197,10 @@ describe('CognateAnalysisStep', () => {
 
 		const firstResultToken = resultContext.tokens.enriched.find(
 			t => t.tokenId === wordToken1.tokenId,
-		) as IWord;
+		) as WordToken;
 		const secondResultToken = resultContext.tokens.enriched.find(
 			t => t.tokenId === wordToken2.tokenId,
-		) as IWord;
+		) as WordToken;
 
 		expect(firstResultToken.lastUpdated).toBe(1000);
 		expect(firstResultToken.isCognate).toBe(true);
@@ -209,12 +210,11 @@ describe('CognateAnalysisStep', () => {
 		expect(secondResultToken.isCognate).toBe(true);
 		expect(secondResultToken.isFalseCognate).toBe(false);
 
-		jest.restoreAllMocks();
 	});
 
 	it('should handle AI response missing data for a token', async () => {
-		const wordToken1 = mockContext.tokens.enriched[0] as IWord;
-		const wordToken2 = mockContext.tokens.enriched[1] as IWord;
+		const wordToken1 = mockContext.tokens.enriched[0] as WordToken;
+		const wordToken2 = mockContext.tokens.enriched[1] as WordToken;
 
 		const originalTimestampWord1 = 1000;
 		const originalTimestampWord2 = 2000;
@@ -239,10 +239,10 @@ describe('CognateAnalysisStep', () => {
 
 		const firstResultToken = resultContext.tokens.enriched.find(
 			t => t.tokenId === wordToken1.tokenId,
-		) as IWord;
+		) as WordToken;
 		const secondResultToken = resultContext.tokens.enriched.find(
 			t => t.tokenId === wordToken2.tokenId,
-		) as IWord;
+		) as WordToken;
 
 		expect(firstResultToken.isCognate).toBe(true);
 		expect(firstResultToken.isFalseCognate).toBe(false);
@@ -252,12 +252,11 @@ describe('CognateAnalysisStep', () => {
 		expect(secondResultToken.isFalseCognate).toBe(false);
 		expect(secondResultToken.lastUpdated).toBe(originalTimestampWord2);
 
-		jest.restoreAllMocks();
 	});
 
 	it('should handle empty word tokens list', async () => {
 		const deepClonedFixture = JSON.parse(
-			JSON.stringify(contentEntryDTMFBadBunny),
+			JSON.stringify(syntheticContent),
 		);
 		const allTokens = (deepClonedFixture.processedSentences ?? [])
 			.flatMap((s: any) => s?.processedTokens ?? [])

@@ -1,8 +1,8 @@
 import {SentenceLearningInsightsEnricherStep} from '../SentenceLearningInsightsEnricherStep';
-import {ContentProcessingContext} from '../../ContentProcessingPipeline';
+import {ContentProcessingContext} from '../../../types/legacyProcessing';
 import {ContentType} from '@/lib/types/content';
 import {ISentence, Difficulty, ILearningInsight} from '@/lib/types/sentence';
-import {contentEntryDTMFBadBunny} from './fixtures';
+import {syntheticContent, syntheticInput} from './fixtures';
 import {BatchProcessor} from '../../../utils/BatchProcessor';
 import {GenericAIEnricher} from '../../../utils/GenericAIEnricher';
 import {SentencesSchemaFactory} from '../../../factories/SentencesSchemaFactory';
@@ -56,7 +56,7 @@ describe('SentenceLearningInsightsEnricherStep', () => {
 		enricherStep = new SentenceLearningInsightsEnricherStep();
 
 		const enrichedSentencesFixture =
-			contentEntryDTMFBadBunny.processedSentences!.map(s => ({
+			syntheticContent.processedSentences!.map(s => ({
 				...s,
 				translations: s.translations || {
 					english: {contextual: 'Context', literal: 'Literal'},
@@ -64,7 +64,7 @@ describe('SentenceLearningInsightsEnricherStep', () => {
 			})) as ISentence[];
 
 		mockContext = {
-			input: contentEntryDTMFBadBunny as any,
+			input: structuredClone(syntheticInput),
 			contentType: ContentType.SONG,
 			sentences: {
 				formatted: [],
@@ -151,6 +151,21 @@ describe('SentenceLearningInsightsEnricherStep', () => {
 		expect(secondResultSentence?.translations).toEqual(
 			mockContext.sentences.enriched[1].translations,
 		);
+	});
+
+	it('keeps local processing state out of the provider payload and preserves it after an empty insight selection', async () => {
+		const original = structuredClone(mockContext.sentences.enriched);
+		mockEnricherEnrich.mockResolvedValue([]);
+		mockBatchProcessorProcess.mockImplementation(({processingFn, items}) => processingFn(items));
+		const result = await enricherStep.process(mockContext);
+		const payload = mockEnricherEnrich.mock.calls[0][0].input;
+		expect(payload).toHaveLength(original.length);
+		for (const sentence of payload) {
+			expect(sentence).not.toHaveProperty('processingState');
+			expect(sentence).not.toHaveProperty('processedTokens');
+		}
+		expect(result.sentences.enriched.map(s => s.processingState)).toEqual(original.map(s => s.processingState));
+		expect(result.sentences.enriched.map(s => s.content)).toEqual(original.map(s => s.content));
 	});
 
 	it('should throw an error if contentType is missing in the context', async () => {

@@ -6,11 +6,8 @@ export interface BatchStepOptions {
 	onProgress?: (progress: BatchProgress) => void;
 }
 
-export const CONTENT_STAGES = [
-	'format', 'identify', 'translate', 'insights', 'senses', 'cognates', 'slang', 'grammar',
-] as const;
-export type ContentStage = (typeof CONTENT_STAGES)[number];
-export type EnrichmentStage = Exclude<ContentStage, 'format' | 'identify'>;
+// Only the unreplaced AI enrichers use these legacy batch settings.
+export type EnrichmentStage = 'translate' | 'insights' | 'senses' | 'cognates' | 'slang' | 'grammar';
 export type ContentBatchSizes = Record<EnrichmentStage, number>;
 
 /** Preserve the existing per-stage sizes unless the caller explicitly overrides them. */

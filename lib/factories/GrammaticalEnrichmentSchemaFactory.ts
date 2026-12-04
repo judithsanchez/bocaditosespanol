@@ -28,7 +28,7 @@ import {
 } from '@/lib/types/grammar';
 
 type SchemaProperties = {
-	[K in keyof (IAdjective & INoun)]?: boolean;
+	[K in keyof IAdjective | keyof INoun]?: boolean;
 };
 
 export class PartOfSpeechSchemaFactory {

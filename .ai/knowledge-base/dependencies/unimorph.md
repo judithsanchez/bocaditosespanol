@@ -1,6 +1,6 @@
 # UniMorph Spanish
 
-Checked 2026-12-01. **Candidate dataset, not integrated.** See the [comparison](../../research/spanish-morphology-tools.md) and [investigation task](../../tasks/grammar-tool-investigation.md).
+2026-12-04: **Integrated for development candidate analysis**, not selected as a complete production grammar source. See [runtime setup, actual coverage and limits](../../../lib/linguistics/README.md). The investigation below was checked 2026-12-01. See the [comparison](../../research/spanish-morphology-tools.md) and [investigation task](../../tasks/grammar-tool-investigation.md).
 
 ## Access and capabilities
 

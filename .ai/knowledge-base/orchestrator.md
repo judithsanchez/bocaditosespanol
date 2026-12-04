@@ -1,6 +1,20 @@
 # Content orchestrator: product flow
 
-## Current implementation — 2026-12-01
+## Non-AI replacement foundation — 2026-12-02
+
+The new [song coordinator](../../lib/pipelines/song/README.md) implements separate catalogue/lesson plans, source-preserving preparation, accepted dictionary reuse, missing-work planning, topic aggregation, explicit excerpt selection, validated batch accumulation and bounded memory reuse. Its Zod contracts now live in `lib/contracts`. It calls no provider and persists no source material. AI and contextual grammar-topic recognizers remain unimplemented; a pending plan is not a prepared lesson. The [implementation goal](../tasks/non-ai-orchestrator.md) records the scope and checks.
+
+2026-12-03: [Pedro Navajas preparation](../tasks/pedro-navajas-preparation.md) adds a pure LRCLIB text adapter, whole-source tokenization preserving marked forms and explicit foreign/vocal routing under D46. D45 defers video synchronization. Source annotations were reviewed for the trial; automatic language/variant recognition remains unimplemented, without introducing a mandatory human approval gate. No linguistic completeness is inferred from successful preparation.
+
+2026-12-03: the old coordinator, generic runner, formatter/tokenizer and session cache were removed after replacement unit coverage was added. `SongOrchestrator` is the current entry point; six unreplaced AI enrichers and JSON services remain internal legacy components. All 78 new unit tests and the focused type check pass. See the [retirement map](../../lib/pipelines/ContentProcessingPipeline.md) and [cleanup task](../tasks/legacy-cleanup-unit-tests.md).
+
+Everything under the legacy/historical headings below describes earlier implementation or decisions, not a current callable coordinator or current retention policy.
+
+2026-12-04: the inspector now runs [Apertium and local UniMorph](../../lib/linguistics/README.md) over prepared eligible forms. A later same-day [lemma expansion](../tasks/lemma-paradigm-expansion.md) stages Apertium discovery first, expands every discovered lemma/POS from UniMorph and uses reverse lookup only for unrecognized forms. Observed readings link to shared paradigms; expanded forms do not become song occurrences. Candidates retain ambiguity/provenance and do not enter the accepted dictionary or satisfy contextual topic/translation requirements. The core coordinator stays pure; full dictionary/provider integration remains pending.
+
+2026-12-04 follow-up: `SongOrchestrator.prepareLexicon` now owns source preparation plus an injected non-AI morphology step. Strict Zod-derived result types validate tool identity, coverage and source/report correspondence. The inspector uses this path and exposes the full report separately from an allowlisted lexical candidate projection. These candidates remain unaccepted; contextual topics, translations and dictionary publication remain pending. Provider I/O stays in injected adapters. See [boundary verification](../tasks/morphology-contract-boundaries.md).
+
+## Historical legacy implementation — 2026-12-01
 
 Verified on `codex/orchestrator-efficiency` by source inspection and network-blocked stored-data replay. This update supersedes the persistence/finalization claims in the historical inspection below; it does not establish live AI quality.
 
@@ -18,7 +32,7 @@ Recorded 2026-12-01, not implemented: [D15/D16](decisions/classification-first-e
 
 For example, `apretado` must retain supported verb-participle and adjective analyses, not one forced POS label. Persist canonical `haber`/`pensar` plus searchable `he`/`pensado` form analyses; the compound group and literal/natural sentence translations stay temporary. No durable translation cache is authorized. The existing explicitly selected source-excerpt browser cache exception remains unchanged.
 
-Preserve all other required enrichments. Reconcile source coverage, unsupported/conflicting output, enum/ID validation and readiness before removing `GrammaticalEnricherStep`; classification alone is not complete grammar. This refines older programmatic-before-AI ordering without abandoning canonical dictionary reuse. The [implementation task](../tasks/classification-first-enrichment.md) is backlog only. Current runtime remains the eight-stage pipeline described above; no prompt/provider edits or AI calls were made for this decision. The historical sections below are not the new target architecture.
+Preserve all other required enrichments. Reconcile source coverage, unsupported/conflicting output, enum/ID validation and readiness before removing `GrammaticalEnricherStep`; classification alone is not complete grammar. This refines older programmatic-before-AI ordering without abandoning canonical dictionary reuse. The [implementation task](../tasks/classification-first-enrichment.md) is backlog only. At the time of that decision, runtime remained the eight-stage pipeline; it has since been retired as recorded above. No prompt/provider edits or AI calls were made for that decision. The historical sections below are not the new target architecture.
 
 ## Historical inspection — 2026-11-30
 
@@ -28,15 +42,15 @@ Verified by source inspection on 2026-11-30. No end-to-end AI job was run for th
 
 The orchestrator turns supplied Spanish text into structured learning material: translated sentences, learning insights, and reusable vocabulary with meanings and grammar. It accepts songs, book excerpts, and video transcripts with their metadata. It starts with text already supplied; it does not fetch YouTube captions, transcribe audio, or generate a personalized course. A YouTube reference in song metadata does not establish video ingestion.
 
-The [ContentProcessingPipeline](../../lib/pipelines/ContentProcessingPipeline.ts) validates input, runs eight ordered steps, then assembles and saves content. The [Pipeline runner](../../lib/pipelines/Pipeline.ts) executes steps sequentially with stop-on-error enabled. Errors caught within an individual step do not necessarily stop the runner.
+The [ContentProcessingPipeline](../../lib/pipelines/ContentProcessingPipeline.md) validates input, runs eight ordered steps, then assembles and saves content. The [Pipeline runner](../../lib/pipelines/ContentProcessingPipeline.md) executes steps sequentially with stop-on-error enabled. Errors caught within an individual step do not necessarily stop the runner.
 
 ## Steps and AI use
 
 | Stage | Product behavior | AI call? Why? |
 | --- | --- | --- |
 | Input validation | Check the supplied text and content metadata against the request schema. | No; schema validation. |
-| 1. [Prepare sentences](../../lib/pipelines/steps/SentenceFormatterStep.ts) | Normalize whitespace and case, split on sentence endings, assign IDs, and deduplicate repeated sentences while retaining the ordered references. | No; deterministic text processing. |
-| 2. [Identify vocabulary](../../lib/pipelines/steps/TokenIdentificationStep.ts) | Separate words, punctuation, and emojis, link tokens to sentences, and check stored vocabulary so new words can be enriched. | No; tokenization and storage lookup. |
+| 1. [Prepare sentences](../../lib/pipelines/ContentProcessingPipeline.md) | Normalize whitespace and case, split on sentence endings, assign IDs, and deduplicate repeated sentences while retaining the ordered references. | No; deterministic text processing. |
+| 2. [Identify vocabulary](../../lib/pipelines/ContentProcessingPipeline.md) | Separate words, punctuation, and emojis, link tokens to sentences, and check stored vocabulary so new words can be enriched. | No; tokenization and storage lookup. |
 | 3. [Translate sentences](../../lib/pipelines/steps/SentenceAIEnricherSteps.ts) | Produce literal and contextual English translations using instructions for the content type. | Yes; interpret meaning and generate translations. |
 | 4. [Learning insights](../../lib/pipelines/steps/SentenceLearningInsightsEnricherStep.ts) | Add selected useful explanations and difficulty information. Instructions encourage meaningful grammar, idiom, and cultural insights rather than an explanation for every sentence. | Yes; select and explain learning opportunities. |
 | 5. [Word meanings](../../lib/pipelines/steps/SensesEnrichmentStep.ts) | Enrich new words with distinct senses, English translations, and parts of speech. | Yes; generate lexical meaning information. |

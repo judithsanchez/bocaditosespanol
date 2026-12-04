@@ -2,14 +2,18 @@
 
 Source inspected on 2026-12-01; no processing job executed. Product choices below were confirmed by the user on that date and are distinct from implemented behavior.
 
-## Current model
+## Current replacement — 2026-12-03
+
+Canonical contracts are in [`lib/contracts`](../../lib/contracts); the [song coordinator](../../lib/pipelines/song/README.md) preserves transient occurrences and uses accepted dictionary entries rather than the old flattened token model. Prisma/storage integration remains pending. The old formatter, token factory and coordinator were [retired](../../lib/pipelines/ContentProcessingPipeline.md). Legacy services/types and saved data remain unchanged.
+
+## Historical legacy model
 
 - [Content](../../lib/types/content.ts): a song, book excerpt, or video transcript containing original text, metadata, processed sentences, and ordered sentence IDs.
-- [Sentences](../../lib/types/sentence.ts): text, literal and contextual English translations, token references, optional learning insights, and processing state. The [formatter](../../lib/pipelines/steps/SentenceFormatterStep.ts) reuses IDs for repeated normalized sentences within a content item while preserving the repeated references in content order.
-- [Tokens](../../lib/types/token.ts): shared words, punctuation, and emojis. The [factory](../../lib/factories/TokenFactory.ts) identifies words by lowercased written form, such as `token-banco`. Accents remain significant; inflections such as `casa` and `casas` are separate entries. Identity does not include language or region.
+- [Sentences](../../lib/types/sentence.ts): text, literal and contextual English translations, token references, optional learning insights, and processing state. The retired formatter reused IDs for repeated normalized sentences within a content item while preserving the repeated references in content order.
+- [Tokens](../../lib/types/token.ts): shared words, punctuation, and emojis. The retired factory identified words by lowercased written form, such as `token-banco`. Accents remain significant; inflections such as `casa` and `casas` are separate entries. Identity does not include language or region.
 - [Senses](../../lib/types/sense.ts): multiple meanings attached to a word, with English translations, part of speech, and optional grammatical information. Sentences reference tokens, without an explicit per-occurrence selection of a sense.
 
-Content IDs derive from content type, title, and main contributor; sentence IDs derive from a within-content sentence number, title, and contributor. These are generated identifiers, not a guarantee against collisions. See the [orchestrator](../../lib/pipelines/ContentProcessingPipeline.ts) and formatter.
+Content IDs derive from content type, title, and main contributor; sentence IDs derive from a within-content sentence number, title, and contributor. These are generated identifiers, not a guarantee against collisions. These are historical identifiers from the retired coordinator and formatter.
 
 ## Meaning generation
 

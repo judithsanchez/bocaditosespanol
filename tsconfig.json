@@ -23,7 +23,8 @@
     ]
   },
   "include": [
-    "lib/**/*.ts"
+    "lib/**/*.ts",
+    "tools/song-inspector/**/*.ts"
   ],
   "exclude": [
     "node_modules"
