@@ -6,6 +6,7 @@ Save reusable investigations here: external APIs, platform behavior, technical o
 
 | Investigation | Status | Last checked |
 | --- | --- | --- |
+| [Kaikki Spanish dictionary](kaikki-spanish-dictionary.md): keyless access, sample probes, meaning-contract fit, raw import and licensing | scoped research complete; candidate only, raw-dump evaluation pending | 2026-12-04 |
 | [Challenging grammar shortlist](spanish-grammar-topic-shortlist.md): curriculum-informed candidates without commands | scoped review complete; owner selection and analyzer coverage pending | 2026-12-02 |
 | [Pronominal forms and accents](pronominal-forms-and-accents.md): lexical identity, reflexivity and `se`/`sé` lookup | linguistic/model assessment complete; resolver unverified | 2026-12-01 |
 | [Participles and compound tenses](participles-compound-tenses.md): adjective/participle alternatives and temporary multi-token grammatical groups | linguistic/model assessment complete; grouping contract proposed | 2026-12-01 |

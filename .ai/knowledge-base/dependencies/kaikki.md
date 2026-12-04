@@ -2,6 +2,8 @@
 
 Checked 2026-12-01. **Candidate dataset, not integrated.** See the [comparison](../../research/spanish-morphology-tools.md) and [investigation task](../../tasks/grammar-tool-investigation.md).
 
+Dictionary-source follow-up checked 2026-12-04: see the [focused research and executed samples](../../research/kaikki-spanish-dictionary.md). Twelve of thirteen sampled JSONL paths returned usable JSON; this is not a coverage benchmark. English-edition Spanish entries supply English glosses, but explanatory glosses must not be copied into the translation-only sense contract. The convenient postprocessed download is deprecated; raw-dump mapping, attribution and semantic acceptance remain unimplemented. The older morphology probe below remains historical evidence.
+
 ## Access and capabilities
 
 [Kaikki Spanish](https://kaikki.org/dictionary/Spanish/index.html) exposes machine-readable Wiktionary extractions across parts of speech. JSON records can include grammatical forms and tags. Local import/indexing needs no API key or generative-AI tokens. It is a downloadable lexicon, not a guaranteed low-latency conjugation API.
