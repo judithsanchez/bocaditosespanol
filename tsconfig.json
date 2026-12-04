@@ -12,11 +12,6 @@
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "paths": {
-      "@/*": [
-        "./*"
-      ]
-    },
     "types": [
       "node",
       "jest"

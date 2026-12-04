@@ -20,7 +20,7 @@ Retire the old coordinator and replaced deterministic formatting/tokenization/ca
 
 ## Completion evidence — 2026-12-03
 
-Removed the old coordinator, generic runner, content assembly, formatter, tokenizer, token factory, session cache, their diagrams/tests and unused vocabulary-index/stage-validation code. Removed the unused direct `emoji-regex` dependency. Six unreplaced AI enrichers keep their shared context under `lib/types/legacyProcessing.ts`; their providers/helpers and JSON services remain. Public exports now expose replacement processing/contracts; the removed API has no compatibility wrapper. See the [retirement map](../../lib/pipelines/ContentProcessingPipeline.md).
+Removed the old coordinator, generic runner, content assembly, formatter, tokenizer, token factory, session cache, their diagrams/tests and unused vocabulary-index/stage-validation code. Removed the unused direct `emoji-regex` dependency. Six unreplaced AI enrichers keep their shared context under `lib/types/legacyProcessing.ts`; their providers/helpers and JSON services remain. Public exports now expose replacement processing/contracts; the removed API has no compatibility wrapper. See the [retirement map](https://github.com/judithsanchez/bocaditosespanol/blob/da47b2984f88d6cf6c52c2a9e1395b974be9ede7/lib/pipelines/ContentProcessingPipeline.md).
 
 Added seven Jest suites (78 tests), synthetic fixtures, `test:song` and `typecheck:song`. Coverage verifies source/UTF-16 boundaries, LRCLIB plain/fallback handling, annotations/marked forms, dictionary alternatives, missing-work routing, topic counting and partial coverage, excerpt constraints, batch validation/retries, word readiness, immutable plan handles, memory bounds and cancellation.
 

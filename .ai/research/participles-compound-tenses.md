@@ -1,4 +1,6 @@
 ---
+
+Implementation observations below are historical. The old code was removed on 2026-12-04; source links use the corresponding Git revision. Current contracts and design are in `lib/contracts` and `docs/design`.
 status: complete
 created: 2026-12-01
 last_checked: 2026-12-01
@@ -24,7 +26,7 @@ Retain word tokens and reusable form analyses. Add a separate temporary construc
 
 For `apretado`, the proposed dictionary represents a verbal participle analysis linked to `apretar` and an adjective analysis linked to lexical `apretado` with its senses. Context selects the occurrence interpretation while the dictionary retains alternatives. Exact identity/derivational linkage remains part of the schema discussion, not implemented behavior.
 
-Current [token identification](../../lib/pipelines/steps/TokenIdentificationStep.ts) delegates splitting to TokenFactory; inspected [token types](../../lib/types/token.ts) do not define this proposed occurrence-group contract. This was source inspection, not a tokenizer execution or end-to-end recognition test. No candidate morphology tool was tested for contextual compound-tense recognition in this investigation.
+Current [token identification](https://github.com/judithsanchez/bocaditosespanol/blob/be0cb88aa8a2b783435d9a9f9a179731d55bf49c/lib/pipelines/steps/TokenIdentificationStep.ts) delegates splitting to TokenFactory; inspected [token types](https://github.com/judithsanchez/bocaditosespanol/blob/1992cb98b74d8eb0324f3882d8b597ac39397272/lib/types/token.ts) do not define this proposed occurrence-group contract. This was source inspection, not a tokenizer execution or end-to-end recognition test. No candidate morphology tool was tested for contextual compound-tense recognition in this investigation.
 
 ## Boundaries and next step
 

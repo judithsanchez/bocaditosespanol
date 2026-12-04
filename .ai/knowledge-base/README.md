@@ -17,9 +17,9 @@ Use this folder for durable project facts, decisions, constraints, and focused t
 - [Hosting](hosting.md): production paused and automatic Git deployments disconnected on 2026-11-30, with recovery guidance.
 
 - [Architecture](architecture.md): code responsibilities and read/write flows.
-- [Content orchestrator](orchestrator.md): current non-AI catalogue/lesson flow, retired coordinator and remaining legacy enrichers.
+- [Content orchestrator](orchestrator.md): current non-AI catalogue/lesson flow, adopted lexical enrichment and pending contextual AI integration.
 - [Data relationships](data-model.md): content, sentences, words, senses, and confirmed vocabulary and language scope.
-- [Storage and data lifecycle](storage.md): temporary JSON storage, testing-only data and the current retention boundaries.
+- [Storage and data lifecycle](storage.md): memory-only processing, future persistence and retention boundaries.
 - [LRCLIB](dependencies/lrclib.md): lyric API endpoints, access, rate limits, and prototype limitations.
 - [Claude SDK and local accounting](../../lib/ai/README.md): installed direct client, content-free local ledger and estimate limits; verified offline on 2026-12-02, song integration pending.
 - [YouTube](dependencies/youtube.md): embedded player API, playback controls, and synchronization limitations.
@@ -35,17 +35,14 @@ Use this folder for durable project facts, decisions, constraints, and focused t
 - [Task board](../tasks/README.md): current work and resumption checkpoints; these are not statements of shipped behavior.
 - [Research library](../research/README.md): sourced investigations and options; consult these before repeating research, and verify changeable claims before reuse.
 
-Index reviewed on 2026-11-30. Frontend removal and retained-core checks are recorded in the [cleanup task](../tasks/remove-frontend.md).
+Index reviewed on 2026-12-04. The [obsolete-project cleanup](../tasks/remove-obsolete-project.md) removed the old memory bank, disconnected Gemini/JSON stack and saved test snapshots. Current product decisions and the refactor's Prisma/design atlas remain authoritative; Git history preserves retired implementation evidence.
 
 | Source | Use | Evidence status |
 | --- | --- | --- |
-| [Project README](../../README.md) | Scope, setup, known failures | Core-only checkout; historical baseline and current validation links |
+| [Project README](../../README.md) | Scope, setup and validation | Current backend and inspector |
 | [Package configuration](../../package.json) and [Node version](../../.nvmrc) | Dependencies and commands | Current checkout is authoritative |
-| [Database configuration](../../lib/config/DatabaseConfig.ts) | Local versus remote reads | Inspect before accessing data; README documents a machine-specific local path |
-| [Earlier memory bank](../../memory-bank/) | Original intent, patterns, and diagrams | Historical; verify claims against code before reuse |
-| [Shared AI setup](../README.md) | Canonical layout, discovery, and maintenance | Filesystem setup documented on 2026-11-30; client loading needs a fresh-session check |
-
-The earlier memory bank remains in place to preserve existing references. Add new shared knowledge here; link to old material when useful instead of copying it wholesale.
+| [Environment example](../../.env.example) | Private Claude key configuration | Inspector performs no AI calls |
+| [Shared AI setup](../README.md) | Canonical layout, discovery and maintenance | Symlinked instructions and skills; client loading is a separate check |
 
 ## Writing a note
 

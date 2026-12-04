@@ -4,6 +4,7 @@ Task files are the source of truth for work status. This board is a small naviga
 
 | Task | Status | Purpose |
 | --- | --- | --- |
+| [Remove obsolete project remnants](remove-obsolete-project.md) | done | Retire disconnected old code, snapshots and documentation; publish cleanup |
 | [Kaikki flow integration](kaikki-flow-integration.md) | done | Adopt dictionary enrichment in shared orchestration and automatic inspector loading |
 | [Unified word inspector](unified-word-inspector.md) | done | One searchable list with inline meanings, grammar, occurrences and forms |
 | [Kaikki dictionary trial](kaikki-dictionary-trial.md) | done | Inspect dictionary meanings and source evidence before adopting the integration |

@@ -1,13 +1,11 @@
 # Development and verification
 
-Verified commands on 2026-12-03. See the [README](../../README.md) for setup and [cleanup task](../tasks/remove-frontend.md) for executed checks.
+Reviewed 2026-12-04 during [obsolete-project cleanup](../tasks/remove-obsolete-project.md).
 
-Use [.nvmrc](../../.nvmrc), npm and the lockfile. Commands are `npm ci`, `npm run test:song`, `npm run typecheck:song`, `npm test`, and `npm run typecheck`. The focused commands cover the replacement song pipeline; full commands still include all retained legacy code. Jest/ts-jest is retained in [jest.config.js](../../jest.config.js); TypeScript checks `lib/**/*.ts`, including existing tests, using Node and Jest types. No web build, lint framework, dev server or replacement test framework remains.
+Use Node 20.19.0 from `.nvmrc`, npm and the lockfile. `npm test -- --runInBand` and `npm run typecheck` cover the retained backend and inspector tests. `npm run test:song` and `npm run typecheck:song` focus on song processing. Tests use synthetic inputs and can run with network denied. No web build or lint framework is installed.
 
-Review [.env.example](../../.env.example) and [database configuration](../../lib/config/DatabaseConfig.ts) before data-dependent flows. Local paths need review; remote reads and AI enrichment access external services. Mocked tests do not verify live AI or persistence.
+`npm run setup:morphology` verifies/downloads the public pinned UniMorph snapshot. `npm run inspect:song` starts the loopback-only inspector, which fetches LRCLIB and queries Apertium/Kaikki for standalone lexical evidence. These live source lookups are separate from offline validation; neither calls AI nor writes a database.
 
-Historical test failures are documented in the README. Removed web build/lint failures no longer apply; retained core failures must be assessed separately. Do not interpret removal of the web adapter as repair of core schema drift. Keep actual outcomes in task checkpoints and distinguish historical evidence from new runs.
+The Claude client uses the private environment key described in [.env.example](../../.env.example); it is not yet part of song processing. There is no legacy local-file mode, Gemini configuration or machine-specific database directory. Old JSON snapshots are recoverable in Git history and are not used as fixtures.
 
-2026-12-03: 78 replacement tests pass offline and focused type checking passes. Full Jest: 99 passed / seven existing failures. Full TypeScript: 23 existing legacy diagnostics (29 before deleting replaced modules). See the [cleanup evidence](../tasks/legacy-cleanup-unit-tests.md). New unit fixtures use synthetic text; no saved lyrics, live requests or paid calls.
-
-2026-12-04 current baseline: all 114 tests / 15 suites pass with network denied; full TypeScript passes. Legacy failures above are resolved by the [core fixes](../tasks/remaining-core-checks.md). The [temporary inspector](../../tools/song-inspector/README.md) runs via `npm run inspect:song`; its TypeScript and synthetic tests are included in full checks. It is independent of product frontend work.
+Use the [README](../../README.md) for commands and the [task board](../tasks/README.md) for dated results. Removed legacy tests are not current test coverage; successful checks do not establish linguistic completeness or future AI quality.

@@ -1,6 +1,6 @@
 # Non-AI song orchestration
 
-Implemented and verified offline on 2026-12-02; lyric preparation extended on 2026-12-03. This is a library entry point under `lib/pipelines/song` (also exported as `songProcessing` from `lib/index.ts`). The superseded coordinator and deterministic steps were removed on 2026-12-03. Unreplaced AI enrichers and JSON services remain internal legacy components; see the [retirement map](../ContentProcessingPipeline.md).
+The current library entry point lives under `lib/pipelines/song`, exported as `songProcessing` from `lib/index.ts`. Source preparation, non-AI morphology/Kaikki and validated catalogue/lesson plans are implemented. The disconnected old Gemini steps, JSON services and token models were removed during the [2026-12-04 cleanup](../../../.ai/tasks/remove-obsolete-project.md). Contextual AI and persistent writers remain future work.
 
 ## Goal and boundaries
 
@@ -110,7 +110,7 @@ npm run typecheck:song
 
 On 2026-12-03, all 78 tests in seven suites passed with network access denied, and the focused TypeScript check passed. Tests use synthetic text and dictionary entries; no saved song lyrics, live services or paid AI. Coverage includes source offsets/marked forms, LRCLIB adaptation, foreign/vocal routing, dictionary alternatives, missing-work deduplication, counting/topic coverage, excerpt selection, validated batch retries, word readiness, immutable plans, cache bounds and cancellation.
 
-For coverage, run `npm run test:song -- --coverage --collectCoverageFrom='lib/pipelines/song/*.ts' --coverageDirectory=logs/song-test-coverage`; output stays in the ignored logs directory. `npm test -- --runInBand` still runs every retained suite: 99 passed / seven existing legacy failures. Full `npm run typecheck` reports 23 existing legacy diagnostics, down from 29 after removing superseded code. See the [cleanup task](../../../.ai/tasks/legacy-cleanup-unit-tests.md) for boundaries.
+For coverage, run `npm run test:song -- --coverage --collectCoverageFrom='lib/pipelines/song/*.ts' --coverageDirectory=logs/song-test-coverage`; output stays in the ignored logs directory. Full retained checks after the 2026-12-04 cleanup: 145 tests / 12 suites pass offline and strict typecheck passes. The seven obsolete suites (33 tests) were removed with their disconnected implementation; current song/morphology/inspector coverage remains.
 
 Earlier evidence: 103 inline orchestration checks and 70 additional preparation checks passed. The selected Pedro Navajas record also passed source/work planning in memory, without a saved lyric fixture. See the [preparation task](../../../.ai/tasks/pedro-navajas-preparation.md).
 

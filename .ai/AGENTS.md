@@ -5,7 +5,7 @@ This is the canonical, tool-independent instruction file. Edit `.ai/AGENTS.md` d
 ## Start here
 
 - Read `README.md` for project scope, development commands, and the last recorded validation results.
-- Read `.ai/knowledge-base/README.md` for relevant context; open only the notes needed for the task. Older `memory-bank/` notes are historical and may conflict with current code.
+- Read `.ai/knowledge-base/README.md` for relevant context; open only the notes needed for the task. The retired application and memory bank are recoverable in Git history; do not treat them as current design.
 - Shared workflows live in `.ai/skills/<name>/SKILL.md`. Use the relevant skill when its description matches the task.
 - For ongoing work, consult `.ai/tasks/README.md` and the task associated with the current branch or the user's request. Do not assume the first active task belongs to this session.
 - Before a task-related investigation, consult `.ai/research/README.md` for reusable findings. Save useful research in `.ai/research/` with sources, evidence dates, uncertainty, and links to related tasks. Research conclusions do not establish implemented features.
@@ -14,12 +14,12 @@ This is the canonical, tool-independent instruction file. Edit `.ai/AGENTS.md` d
 ## Project conventions
 
 - Preserve TypeScript, npm, and `package-lock.json` unless a change is requested. Use the Node version in `.nvmrc`.
-- Shared services, types, providers, and processing pipelines live in `lib/`; data lives in `docs/data/`. The frontend and API routes have been removed; do not assume a web server exists.
+- Shared contracts, providers and processing pipelines live in `lib/`; current Prisma design lives in `docs/design/`. Source-bearing processing data stays in memory. The frontend and API routes have been removed; do not assume a web server exists.
 - Establish the intended outcome and important tradeoffs before a large implementation. Keep changes within the requested scope and explain consequential decisions plainly.
 - When replacing implementation, remove superseded legacy code, callers, exports and obsolete tests in the same change. Keep still-needed behavior until its replacement exists; document any remaining legacy dependencies explicitly. Add runnable unit tests for replacement behavior using the existing test setup, as requested by the owner on 2026-12-03. Use synthetic fixtures rather than retained lyrics and keep unit tests offline.
 - Do not create test frameworks, mocks, or test files unless explicitly requested. Use appropriate existing checks and focused command-level validation.
 - Existing checks are `npm test` and `npm run typecheck`. Consult the README's dated baseline before interpreting failures. Report what was actually run and separate pre-existing failures from regressions; do not fix unrelated failures automatically.
-- Review `.env.example` and `lib/config/DatabaseConfig.ts` before running workflows that access data or AI services. Do not assume local-file mode points into this checkout.
+- Review `.env.example` and the relevant provider configuration before workflows that access external sources or AI. There is no legacy JSON local-file mode or runtime database writer.
 
 ## Authorization and safety
 

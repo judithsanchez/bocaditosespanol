@@ -1,4 +1,6 @@
 ---
+
+Implementation observations below are historical. The old code was removed on 2026-12-04; source links use the corresponding Git revision. Current contracts and design are in `lib/contracts` and `docs/design`.
 status: complete
 created: 2026-12-01
 last_checked: 2026-12-01
@@ -19,8 +21,8 @@ Reviewed latest `master` at `5c5ed6c`, including merged MR #17. At the time of t
 - [Storage](../knowledge-base/storage.md): temporary JSON and testing-only records, no legacy migration requirement. Its earlier non-relational direction is being reconsidered, not silently superseded.
 - [Retention decision](../knowledge-base/decisions/lyric-retention.md): the accepted excerpt/localStorage exception supersedes older memory-only excerpt statements in storage/dictionary notes. No server lyric/excerpt storage, reconstructable ordered song-word mappings, learner progress or learner saved-word collection. Independent vocabulary and catalogue/source IDs can persist. Excerpt selection metadata and cache policy details remain open.
 - [Learning insights](../knowledge-base/learning-insights.md): coherent context-aware learning units, literal/natural translations and optional insights are transient. Repeated text is not necessarily the same semantic occurrence.
-- [Token types](../../lib/types/token.ts) duplicate Zod and interfaces: word timestamps are required in Zod but optional through the interfaces; initial/final words share the same discriminator. Sense-level labels and expressions are not represented. [Sense types](../../lib/types/sense.ts) and [parts of speech](../../lib/types/partsOfSpeech.ts) export different structures with the same `senseSchema`/`ISense` names.
-- [Grammar response factory](../../lib/factories/GrammaticalEnrichmentSchemaFactory.ts) returns top-level grammaticalInfo while the [consumer](../../lib/pipelines/steps/GrammaticalEnricherStep.ts) searches nested senses. This existing contract mismatch cannot be fixed by choosing a database.
+- [Token types](https://github.com/judithsanchez/bocaditosespanol/blob/1992cb98b74d8eb0324f3882d8b597ac39397272/lib/types/token.ts) duplicate Zod and interfaces: word timestamps are required in Zod but optional through the interfaces; initial/final words share the same discriminator. Sense-level labels and expressions are not represented. [Sense types](https://github.com/judithsanchez/bocaditosespanol/blob/c265ca91e7f67a6914794267fec9e9a4aee00bdc/lib/types/sense.ts) and [parts of speech](https://github.com/judithsanchez/bocaditosespanol/blob/f26171796658b4ef877d524f86375d6ff8ecbfa0/lib/types/partsOfSpeech.ts) export different structures with the same `senseSchema`/`ISense` names.
+- [Grammar response factory](https://github.com/judithsanchez/bocaditosespanol/blob/da47b2984f88d6cf6c52c2a9e1395b974be9ede7/lib/factories/GrammaticalEnrichmentSchemaFactory.ts) returns top-level grammaticalInfo while the [consumer](https://github.com/judithsanchez/bocaditosespanol/blob/da47b2984f88d6cf6c52c2a9e1395b974be9ede7/lib/pipelines/steps/GrammaticalEnricherStep.ts) searches nested senses. This existing contract mismatch cannot be fixed by choosing a database.
 - Read-only aggregate inspection of local test JSON: 630 word entries, 805 senses, 148 words with multiple senses; no sense has a grammaticalInfo field. These fixtures do not establish a complete future grammar contract. No dataset content is copied here.
 - Prisma is not installed. The lockfile has Zod 3.24.2 and TypeScript 5.8.2; Node is pinned to 20.19.0. No dependency change is authorized by this note.
 
