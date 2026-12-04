@@ -28,3 +28,53 @@ describe('temporary inspector preparation', () => {
 		await expect(inspectSong(record, {maxWords: 0})).rejects.toThrow();
 	});
 });
+
+import {MorphologyService} from '../../../lib/linguistics/MorphologyService';
+import {KaikkiDictionaryService} from '../../../lib/linguistics/KaikkiDictionaryService';
+import {parseApertium,emptyParadigm,lemmaKey} from '../../../lib/linguistics/adapters';
+import {SongOrchestrator} from '../../../lib/pipelines/song/SongOrchestrator';
+import {DictionaryIndex} from '../../../lib/pipelines/song/DictionaryIndex';
+
+const morphology = () => new MorphologyService({
+	apertium: async () => parseApertium(['ven'], [['ven/ver<vblex><pri><p3><pl>/venir<vblex><imp><p2><sg>', 'ven']]),
+	unimorph: async refs => ({scans: 1, fallback: new Map(), paradigms: new Map(refs.map(ref => [lemmaKey(ref), emptyParadigm(ref)]))}),
+});
+const simpleRecord = {...record, plainLyrics: 'One ven.'};
+const reviewedOptions = {annotations: [{start: 0, end: 3, reason: 'FOREIGN_LANGUAGE'}]};
+const sourceInput = {text: 'ven.', passages: [{start: 0, end: 4}], segmentationVersion: 'test-v1'};
+
+describe('automatic dictionary enrichment', () => {
+	it('includes observed words and all discovered lemmas in one preparation, skipping display-only words and reusing results', async () => {
+		const requested: string[] = [];
+		const provider = new KaikkiDictionaryService(async input => {
+			const word = decodeURIComponent(new URL(String(input)).pathname.split('/').pop()!.slice(0,-6)); requested.push(word);
+			return new Response(JSON.stringify({word,lang_code:'es',pos:'verb',senses:[{glosses:['synthetic meaning']}]}));
+		});
+		const analyzer = morphology();
+		const first = await inspectSong(simpleRecord, reviewedOptions, analyzer, provider);
+		expect(new Set(requested)).toEqual(new Set(['ven','ver','venir']));
+		expect(first.dictionaryEvidence?.mode).toBe('SOURCE_EVIDENCE');
+		expect(first.dictionaryEvidence?.lookups).toHaveLength(3);
+		expect(first.morphology?.forms.find(f => f.form==='ven')?.lemmas).toEqual(['ver','venir']);
+		expect(first.dictionaryEntries).toEqual([]); expect(first.aiCalls).toBe(0); expect(first.persisted).toBe(false);
+		const repeated = await inspectSong(simpleRecord, reviewedOptions, analyzer, provider);
+		expect(repeated.dictionaryEvidence?.stats).toMatchObject({requested:0,reused:3}); expect(requested).toHaveLength(3);
+	});
+	it('preserves successful dictionary lookups and morphology when one word lookup fails', async () => {
+		const provider = new KaikkiDictionaryService(async input => {
+			const word = decodeURIComponent(new URL(String(input)).pathname.split('/').pop()!.slice(0,-6));
+			return word==='ver'?new Response('',{status:503}):new Response(JSON.stringify({word,lang_code:'es',pos:'verb',senses:[{glosses:['synthetic meaning']}]}));
+		});
+		const result = await inspectSong(simpleRecord, reviewedOptions, morphology(), provider);
+		expect(result.dictionaryEvidence?.stats).toMatchObject({found:2,failed:1});
+		expect(result.morphology?.forms.find(f => f.form==='ven')?.candidateCount).toBe(2);
+	});
+	it('rejects mismatched dictionary coverage and results completed after coordinator clear', async () => {
+		const coordinator = new SongOrchestrator(new DictionaryIndex([], 'test-v1'), 'test-v1');
+		const provider = new KaikkiDictionaryService(async () => new Response('',{status:404}));
+		const valid = (await coordinator.prepareLexicon(sourceInput,morphology(),{dictionary:provider})).dictionaryEvidence!;
+		await expect(coordinator.prepareLexicon(sourceInput,morphology(),{dictionary:{analyze:async()=>({...valid,seedWords:['foreign']})}})).rejects.toThrow('INVALID_ANALYSIS');
+		await expect(coordinator.prepareLexicon(sourceInput,morphology(),{dictionary:{analyze:async()=>({...valid,lookups:[]})}})).rejects.toThrow('INVALID_ANALYSIS');
+		await expect(coordinator.prepareLexicon(sourceInput,morphology(),{dictionary:{analyze:async()=>{coordinator.clear();return valid;}}})).rejects.toThrow('CANCELLED');
+	});
+});

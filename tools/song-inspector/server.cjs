@@ -11,8 +11,9 @@ try {
     '--module', 'commonjs', '--moduleResolution', 'node', '--esModuleInterop', '--skipLibCheck',
     '--rootDir', root, '--outDir', build, resolve(__dirname, 'prepare.ts')], {cwd: root, stdio: 'pipe'});
 } catch { console.error('Inspector compilation failed. Run npm run typecheck for diagnostics.'); process.exit(1); }
-const {inspectSong, createMorphologyService} = require(resolve(build, 'tools/song-inspector/prepare.js'));
+const {inspectSong, createMorphologyService, KaikkiDictionaryService} = require(resolve(build, 'tools/song-inspector/prepare.js'));
 const morphology = createMorphologyService(resolve(root, 'logs/morphology/unimorph-spa.tsv'));
+const dictionaryProvider = new KaikkiDictionaryService();
 const port = Number(process.env.SONG_INSPECTOR_PORT || 4318);
 if (!Number.isSafeInteger(port) || port < 1024 || port > 65535) throw new Error('Invalid inspector port');
 const authority = `127.0.0.1:${port}`, origin = `http://${authority}`;
@@ -29,7 +30,7 @@ async function getRecord() {
   })().catch(() => {recordPromise = undefined; throw new Error('SOURCE_UNAVAILABLE');});
   return recordPromise;
 }
-const assets = {'/': ['index.html', 'text/html'], '/app.js': ['app.js', 'text/javascript'], '/grammar-view.js': ['grammar-view.js', 'text/javascript'], '/style.css': ['style.css', 'text/css']};
+const assets = {'/': ['index.html', 'text/html'], '/app.js': ['app.js', 'text/javascript'], '/word-view.js': ['word-view.js', 'text/javascript'], '/grammar-view.js': ['grammar-view.js', 'text/javascript'], '/style.css': ['style.css', 'text/css']};
 const server = createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store, max-age=0');
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -43,15 +44,16 @@ const server = createServer(async (req, res) => {
     return res.end(readFileSync(resolve(__dirname, file)));
   }
   if (req.method !== 'POST' || req.headers.origin !== origin || req.headers['x-song-inspector'] !== '1') return send(403, {error: 'LOCAL_ACCESS_ONLY'});
-  if (!['/api/process', '/api/clear'].includes(req.url)) return send(404, {error: 'NOT_FOUND'});
+  if (!['/api/process', '/api/clear', '/api/dictionary/status'].includes(req.url)) return send(404, {error: 'NOT_FOUND'});
   try {
-    if (req.url === '/api/clear') {recordPromise = undefined; morphology.clear(); return send(200, {cleared: true});}
+    if (req.url === '/api/dictionary/status') return send(200, dictionaryProvider.status());
+    if (req.url === '/api/clear') {recordPromise = undefined; morphology.clear(); dictionaryProvider.clear(); return send(200, {cleared: true});}
     let body = '';
     for await (const chunk of req) {
       body += chunk.toString();
       if (Buffer.byteLength(body) > 100_000) return send(413, {error: 'INPUT_TOO_LARGE'});
     }
-    const result = await inspectSong(await getRecord(), JSON.parse(body || '{}'), morphology);
+    const result = await inspectSong(await getRecord(), JSON.parse(body || '{}'), morphology, dictionaryProvider);
     send(200, result);
   } catch (error) {
     // No upstream text, input, stack, source, or validation payload in errors/logs.

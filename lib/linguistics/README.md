@@ -16,7 +16,7 @@ Apertium uses the anonymous public beta APy analyzer, whose model version is not
 
 ## Lexical scope
 
-Owner clarification, 2026-12-04: this pre-AI stage collects all supported lexical possibilities independently of the sentence. Do not discard alternatives because only one fits the current lyric. The later dictionary enrichment should cover supported meanings for those entries; a contextual selection belongs to a separate later operation. “ANALYZED” means evidence exists, not that all possible readings or meanings were found.
+Owner clarification, 2026-12-04: this pre-AI stage collects all supported lexical possibilities independently of the sentence. Do not discard alternatives because only one fits the current lyric. The adopted Kaikki enrichment collects source meanings for those entries; a contextual selection belongs to a separate later operation. “ANALYZED” means evidence exists, not that all possible readings or meanings were found.
 
 ## Staged lookup
 
@@ -78,3 +78,7 @@ See [inspector](../../tools/song-inspector/README.md), [expansion task](../../.a
 The inspector now calls `SongOrchestrator.prepareLexicon`, which prepares the source, invokes an injected analyzer, validates source/report correspondence and returns both the transient report and source-free lexical candidates. The coordinator imports no provider/network/filesystem implementation. The service owns lexical cache lifetime; coordinator clear invalidates in-flight results, while inspector Clear memory clears service caches too.
 
 Live reprocessing retained the existing 273-form/306-paradigm coverage, with zero failed forms/paradigms. Conservative projection produced 3,743 unaccepted candidates; exclusions: 7,453 unmapped readings, 3,286 readings with unmapped features, five multi-component readings and three internal/nonlexical labels. These counts are not an accuracy score. Repeat processing reused 255 forms and 306 paradigms with no new requests/scans. No AI calls or dictionary writes. See the [boundary task](../../.ai/tasks/morphology-contract-boundaries.md) for final checks.
+
+## Kaikki lexical evidence
+
+`KaikkiDictionaryService` is an adopted shared provider, invoked by the song coordinator after morphology when injected; the inspector always injects it. It receives standalone eligible forms and discovered lemmas, follows bounded form/alias references and retains every source sense separately. Selected fields are validated against `dictionary-evidence-contracts.ts`; English glosses are not automatically accepted translation equivalents. Results and request progress remain in memory, with per-word failure states and cache reuse. See the [provider note](../../.ai/knowledge-base/dependencies/kaikki.md) for transport limits and the separate raw-import backlog.

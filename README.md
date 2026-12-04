@@ -10,7 +10,7 @@ The frontend, Next.js API routes, React UI, styling framework, and web build con
 - `lib/services`, `lib/config`: JSON persistence, reads, and configuration.
 - `lib/types`: legacy schemas and types.
 - `lib/contracts`: canonical replacement Zod schemas and inferred types.
-- [Non-AI song orchestration](lib/pipelines/song/README.md): catalogue/lesson preparation, injected non-AI morphology and typed AI handoffs; AI and database integration remain pending.
+- [Non-AI song orchestration](lib/pipelines/song/README.md): catalogue/lesson preparation, injected non-AI morphology, adopted Kaikki dictionary enrichment and typed AI handoffs; AI and database integration remain pending.
 - [Claude SDK and local accounting](lib/ai/README.md): direct request wrapper, ignored usage logs and `npm run ai:stats`; not yet connected to the song steps.
 - `docs/data`: existing JSON data, retained unchanged.
 - `lib/**/__tests__`: Jest tests, including offline unit tests for the replacement song pipeline.
@@ -37,9 +37,13 @@ Before invoking processing or data services, review `.env.example` and `lib/conf
 
 ## Temporary inspection
 
-Run `npm run setup:morphology` once, then `npm run inspect:song` and open [Song lab](http://127.0.0.1:4318/) to explore the selected LRCLIB song's preparation. All source-bearing results stay in memory; no AI or database writes. See [run/removal instructions and database viewers](tools/song-inspector/README.md).
+Run `npm run setup:morphology` once, then `npm run inspect:song` and open [Song lab](http://127.0.0.1:4318/) to explore the selected LRCLIB song's preparation. Source, morphology and Kaikki dictionary enrichment run automatically together. All source-bearing results stay in memory; no AI or database writes. See [run/removal instructions](tools/song-inspector/README.md).
 
 ## Validation
+
+2026-12-04: adopted Kaikki into shared non-AI orchestration and automatic inspector loading. **178 tests / 19 suites pass offline**; full strict typecheck passes.
+
+2026-12-04: the [unified word inspector](tools/song-inspector/README.md) combines meanings, grammar, occurrences and forms in one searchable list. **175 tests / 19 suites pass offline**, and full strict typecheck passes.
 
 On 2026-12-04, [morphology contract boundaries](.ai/tasks/morphology-contract-boundaries.md) route morphology through the orchestrator, validate tool/report data with Zod-derived types and expose an explicit source-free candidate projection. **161 tests / 17 suites pass with network denied**, full strict typecheck passes, and Prisma CLI 7.10.1 validates the existing design. Live selected-song processing and repeat-cache checks pass; no AI, accepted dictionary writes, migration or runtime Prisma client.
 

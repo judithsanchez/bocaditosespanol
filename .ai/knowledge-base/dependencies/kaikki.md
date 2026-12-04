@@ -1,8 +1,8 @@
 # Kaikki / Wiktionary morphology data
 
-Checked 2026-12-01. **Candidate dataset, not integrated.** See the [comparison](../../research/spanish-morphology-tools.md) and [investigation task](../../tasks/grammar-tool-investigation.md).
+Originally investigated 2026-12-01. **Adopted for automatic non-AI lexical enrichment on 2026-12-04.** See the [comparison](../../research/spanish-morphology-tools.md) and [investigation task](../../tasks/grammar-tool-investigation.md).
 
-Dictionary-source follow-up checked 2026-12-04: see the [focused research and executed samples](../../research/kaikki-spanish-dictionary.md). Twelve of thirteen sampled JSONL paths returned usable JSON; this is not a coverage benchmark. English-edition Spanish entries supply English glosses, but explanatory glosses must not be copied into the translation-only sense contract. The convenient postprocessed download is deprecated; raw-dump mapping, attribution and semantic acceptance remain unimplemented. The older morphology probe below remains historical evidence.
+Dictionary-source follow-up checked 2026-12-04: see the [focused research and executed samples](../../research/kaikki-spanish-dictionary.md). Twelve of thirteen sampled JSONL paths returned usable JSON; this is not a coverage benchmark. English-edition Spanish entries supply English glosses, but explanatory glosses must not be copied into the translation-only sense contract. The convenient postprocessed download is deprecated; raw-dump mapping and semantic acceptance remain unimplemented; selected source attribution is retained in the evidence report. The older morphology probe below remains historical evidence.
 
 ## Access and capabilities
 
@@ -21,3 +21,13 @@ Import only morphology fields needed by the project; definitions/examples are ex
 [Wiktionary licensing](https://en.wiktionary.org/wiki/Wiktionary:CC-BY-SA) and provenance of the selected extraction/merged sources need review before redistribution. Do not assume a tool's code license governs all extracted data or that anonymous download means unrestricted reuse.
 
 **Verdict:** useful broader candidate or cross-check, with more extraction complexity than UniMorph. One successful entry is insufficient evidence of Spanish-wide quality or regional completeness.
+
+## Adopted flow — 2026-12-04
+
+After inspecting the trial, the owner adopted Kaikki as part of normal processing. [KaikkiDictionaryService](../../../lib/linguistics/KaikkiDictionaryService.ts) now lives in shared backend code. `SongOrchestrator.prepareLexicon` calls the injected provider after morphology; the inspector always injects it and loads meanings automatically. The former trial adapter, manual button and separate enrichment endpoint were removed.
+
+[Source-evidence contracts](../../../lib/contracts/dictionary-evidence-contracts.ts) provide strict Zod schemas and inferred types, separate from dictionary writes. Only selected senses/forms/tags/references/provenance survive raw parsing; the orchestrator validates returned seed coverage. Only unique independent eligible words and candidate lemmas leave the process. Bounded requests, reference traversal, memory caching and per-word failures remain. All source meanings stay independent of sentence context. No accepted dictionary writer, Prisma migration or AI invocation is implied.
+
+Selected-song evidence: 453 lookups across initial words and reference targets; 416 found, 31 absent, six skipped and no failed/invalid results. Those returned 654 source entries and 1,468 lexical gloss senses. Source senses/POS stay distinct; source forms are visible without merging them into Apertium/UniMorph grammar. Repeat processing used zero external requests. Browser tables and links verified. [Trial task](../../tasks/kaikki-dictionary-trial.md) records validation and limits.
+
+The source is adopted; the hosted postprocessed sample transport still has the documented limitations. Maintained raw-dump parity, English-equivalent acceptance, full coverage and refresh reconciliation remain separate work. Provenance and attribution travel with transient results. See the [integration task](../../tasks/kaikki-flow-integration.md) for validation.

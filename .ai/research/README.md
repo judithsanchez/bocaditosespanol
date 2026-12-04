@@ -6,7 +6,7 @@ Save reusable investigations here: external APIs, platform behavior, technical o
 
 | Investigation | Status | Last checked |
 | --- | --- | --- |
-| [Kaikki Spanish dictionary](kaikki-spanish-dictionary.md): keyless access, sample probes, meaning-contract fit, raw import and licensing | scoped research complete; candidate only, raw-dump evaluation pending | 2026-12-04 |
+| [Kaikki Spanish dictionary](kaikki-spanish-dictionary.md): keyless access, sample probes, meaning-contract fit, raw import and licensing | scoped research complete; source adopted in automatic flow; raw-dump evaluation pending | 2026-12-04 |
 | [Database viewers](database-viewers.md): transient inspection versus row/SQL/schema exploration | local inspector implemented; database viewers recommended, not installed | 2026-12-04 |
 | [Lyric preparation](lyric-preparation.md): Pedro Navajas source comparison, unusual forms and pre-AI routing | conservative preparation implemented; automatic linguistic interpretation pending | 2026-12-03 |
 | [Claude API accounting](claude-api-accounting.md): direct requests, local estimates and credit uncertainty | scoped setup complete; live billing and output quality unverified | 2026-12-02 |

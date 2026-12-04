@@ -12,7 +12,7 @@ last_checked: 2026-12-04
 
 This investigation checks access, actual sample records, contract fit and reuse conditions. No importer, dependencies, application data, AI calls or full-dump download were added. Endpoint probes used isolated public words, not lyrics. Completion means research completed to this scope, not production readiness.
 
-Related: [dependency summary](../knowledge-base/dependencies/kaikki.md), [morphology comparison](spanish-morphology-tools.md), [dictionary design](../knowledge-base/concrete-data-schema.md), [accepted classification direction](../knowledge-base/decisions/classification-first-enrichment.md). Standalone research; parent implementation tasks were not changed.
+Related: [dependency summary](../knowledge-base/dependencies/kaikki.md), [morphology comparison](spanish-morphology-tools.md), [dictionary design](../knowledge-base/concrete-data-schema.md), [accepted classification direction](../knowledge-base/decisions/classification-first-enrichment.md). Original scoped research was standalone; the later [inspector trial](../tasks/kaikki-dictionary-trial.md) evaluates postprocessed word files without adopting the source.
 
 ## Source and download choice
 
@@ -92,3 +92,11 @@ The optional [WiktAPI](https://wiktapi.dev/quickstart) documents keyless structu
 - Decide attribution storage and distribution handling before publishing derived data.
 
 Revisit when implementing the importer, selecting a new snapshot, changing the meaning contract or publishing dictionary data. No scheduled refresh or integration is implied.
+
+## Inspector trial follow-up — 2026-12-04
+
+Owner requested a reviewable enrichment experiment before adoption. Rechecked the Spanish index and raw-download pages: the same deprecation notice and snapshot dates remain displayed. The isolated [trial](../tasks/kaikki-dictionary-trial.md) uses bounded word-record requests to inspect source meanings without the large raw-dump import. This changes the evaluation sequence for a disposable trial, not the recommended production route. English glosses remain source evidence; no accepted translation yield, raw-dump parity or automatic acceptance is established.
+
+## Adoption decision — 2026-12-04
+
+The owner accepted the inspected source and requested automatic integration. The [integration task](../tasks/kaikki-flow-integration.md) promotes the provider into shared orchestration; this supersedes the inspector-only experiment. Existing transport, raw-dump and semantic-acceptance findings remain unchanged; no new external research was performed for the integration.

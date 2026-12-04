@@ -1,5 +1,6 @@
 import {z} from 'zod';
 import {analyzeMorphology, type MorphologyAnalyzer} from './morphology';
+import {enrichDictionary, type DictionaryEnricher} from './dictionary-evidence';
 import {version} from '../../contracts/domain';
 import {cataloguePreparationRequestSchema, lessonPreparationRequestSchema, validateCataloguePreparation,
 	validatePreparedLesson} from '../../contracts/preparation-contracts';
@@ -47,12 +48,14 @@ export class SongOrchestrator {
 			checkCancellation(signal); return prepareSource(source);
 		}, options);
 	}
-	async prepareLexicon(input: unknown, analyzer: MorphologyAnalyzer, options: {fresh?: boolean; signal?: AbortSignal} = {}) {
+	async prepareLexicon(input: unknown, analyzer: MorphologyAnalyzer, options: {fresh?: boolean; signal?: AbortSignal; dictionary?: DictionaryEnricher} = {}) {
 		const generation = this.generation;
 		const source = await this.prepareSource(input, options);
 		const morphology = await analyzeMorphology(source, analyzer, options.signal);
 		if (generation !== this.generation) throw new SongProcessingError('CANCELLED');
-		return {source, ...morphology};
+		const dictionaryEvidence = options.dictionary ? await enrichDictionary(source, morphology.report, options.dictionary, options.signal) : null;
+		if (generation !== this.generation) throw new SongProcessingError('CANCELLED');
+		return {source, ...morphology, dictionaryEvidence};
 	}
 
 	planCatalogue(requestInput: unknown, source: PreparedSource, signal?: AbortSignal): CataloguePlan {

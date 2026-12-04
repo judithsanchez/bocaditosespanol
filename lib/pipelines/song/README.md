@@ -117,3 +117,11 @@ Earlier evidence: 103 inline orchestration checks and 70 additional preparation 
 Still required: network source retrieval, evaluated segmentation/language/linguistic recognizers, lexical evidence reconciliation, Prisma writers, provider-compatible schemas/prompts and actual AI adapters. The prepared source is not a ready linguistic analysis or lesson. Measure requests, tokens, retry rate, quality and latency before claiming savings.
 
 2026-12-04 follow-up: full repository checks now pass (114 tests including inspector cases; zero TypeScript errors). See [core fixes](../../../.ai/tasks/remaining-core-checks.md) and the disposable [song inspector](../../../tools/song-inspector/README.md). Earlier failed counts above remain historical evidence.
+
+## Automatic dictionary evidence — 2026-12-04
+
+`prepareLexicon(input, morphologyAnalyzer, {dictionary: dictionaryEnricher, signal, fresh})` runs source preparation, validated morphology and dictionary evidence in order. The injected `DictionaryEnricher` receives sorted unique eligible spellings and discovered lemmas, never sentence text, song IDs or occurrence order. The built-in `KaikkiDictionaryService` is adopted and wired by the inspector on every load/replan. Omit the dictionary dependency only for morphology-only callers; their `dictionaryEvidence` is null.
+
+`dictionary-evidence.ts` validates provider results with the shared evidence schema and checks requested seed coverage. Bad reports fail with a content-free error; cleared/cancelled runs cannot return completed evidence. Individual lookup failures/misses remain in the report alongside successes. Reuse is owned by the injected provider and survives a coordinator's per-run cleanup; explicitly clear provider caches when disposing the session.
+
+The report retains all source senses, POS alternatives and supplementary forms. It does not publish accepted dictionary entries or infer sentence meaning. No new Prisma model is needed for this transient evidence. See the [Kaikki provider notes](../../../.ai/knowledge-base/dependencies/kaikki.md).

@@ -1,45 +1,24 @@
 'use strict';
-let data = null, tab = 'Overview', page = 0, busy = false;
-const $ = id => document.getElementById(id);
-const el = (tag, text, cls) => {const n = document.createElement(tag); if(text !== undefined)n.textContent = text; if(cls)n.className=cls; return n;};
-const add = (p,...children) => {p.append(...children);return p;};
-const button = (text, fn) => {const b=el('button',text);b.type='button';b.onclick=fn;return b;};
-const tabs=['Overview','Words','Morphology','Lemmas','Sentences','Passages','Work plan','Grammar topics','Raw data','Database tools'];
-for(const t of tabs){const b=button(t,()=>{tab=t;page=0;$('search').value='';$('detail').hidden=true;render();});b.dataset.tab=t;$('tabs').append(b);}
-const query = () => $('search').value.toLocaleLowerCase();
-const contains = x => JSON.stringify(x).toLocaleLowerCase().includes(query());
-const panel = (title,...nodes) => add(el('section',undefined,'panel'),el('h2',title),...nodes);
-const json = value => el('pre',JSON.stringify(value,null,2));
+let data=null, words=[], busy=false;
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
+const add=(parent,...children)=>{parent.append(...children);return parent;};
+const button=(text,fn)=>{const b=el('button',text);b.type='button';b.onclick=fn;return b;};
+const json=value=>el('pre',JSON.stringify(value,null,2));
+function link(label,url){const a=el('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;}
+// Build large evidence tables only when opened. They stay in the same word card.
+function disclosure(title,content){const d=el('details');d.append(el('summary',title));let built=false;d.addEventListener('toggle',()=>{if(d.open&&!built){d.append(content());built=true;}});return d;}
+function setBusy(value){busy=value;for(const id of ['load','clear'])$(id).disabled=value;}
+function rebuild(){words=data?wordView.build(data):[];render();renderDiagnostics();}
 async function process(options={}){
- if(busy)return;busy=true;$('load').disabled=true;$('clear').disabled=true;$('status').textContent='Preparing source and work plans…';
- try{const response=await fetch('/api/process',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Song-Inspector':'1'},body:JSON.stringify(options)});const result=await response.json();if(!response.ok)throw new Error(result.error);data=result;page=0;$('detail').hidden=true;$('identity').textContent=`${data.record.trackName} · ${data.record.artistName} · ${Math.floor(data.record.duration/60)}:${String(Math.round(data.record.duration%60)).padStart(2,'0')}`;$('status').textContent=data.morphology?'Preparation complete. Available grammar alternatives collected; coverage may be incomplete.':'Preparation complete. Morphology has not run.';render();}
- catch(error){$('status').textContent=error.message==='SOURCE_UNAVAILABLE'?'LRCLIB could not be reached. Try Load song again.':'Preparation failed: check the annotation boundaries or limits.';}
- finally{busy=false;$('load').disabled=false;$('clear').disabled=false;}
+ if(busy)return;setBusy(true);$('status').textContent='Processing song: source → morphology → dictionary…';
+ const timer=setInterval(async()=>{try{const r=await fetch('/api/dictionary/status',{method:'POST',headers:{'X-Song-Inspector':'1'},cache:'no-store'});if(!r.ok)return;const p=await r.json();if(p.running&&busy)$('status').textContent=`Loading dictionary meanings: ${p.completed} / ${p.total} lookups · ${p.requested} requests · ${p.reused} reused`; }catch{}},2500);
+ try{const r=await fetch('/api/process',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Song-Inspector':'1'},body:JSON.stringify(options)});const result=await r.json();if(!r.ok)throw new Error(result.error);data=result;
+ $('identity').textContent=`${data.record.trackName} · ${data.record.artistName}`;
+ const stats=data.dictionaryEvidence?.stats;
+ $('status').textContent=`Processing complete: grammar and ${stats?.entries??0} dictionary entries loaded.${stats?.failed?` ${stats.failed} dictionary lookups failed; other results remain available.`:''}`;rebuild();
+ }catch{$('status').textContent='Processing failed. Existing results remain available; try loading the song again.';}finally{clearInterval(timer);setBusy(false);}
 }
-$('load').onclick=()=>process();
-$('clear').onclick=async()=>{if(busy)return;const r=await fetch('/api/clear',{method:'POST',headers:{'X-Song-Inspector':'1'}});if(!r.ok){$('status').textContent='Could not clear server memory.';return;}data=null;$('detail').replaceChildren();$('detail').hidden=true;$('status').textContent='Memory cleared. Load song to start again.';render();};
-$('search').oninput=()=>{page=0;render();};$('filter').onchange=()=>{page=0;render();};$('morph-filter').onchange=()=>{page=0;render();};
-window.addEventListener('pagehide',()=>{data=null;$('view').replaceChildren();$('detail').replaceChildren();});
-function table(headers, rows, cells, select){
- const wrap=el('div',undefined,'scroll'),table=el('table'),head=el('thead'),tr=el('tr');headers.forEach(h=>tr.append(el('th',h)));head.append(tr);table.append(head);const body=el('tbody');
- const max=Math.max(0,Math.ceil(rows.length/60)-1);page=Math.min(page,max);rows.slice(page*60,page*60+60).forEach((r,i)=>{const row=el('tr');if(select)row.dataset.click='true';cells(r,i+page*60).forEach((value,j)=>{const td=el('td');if(j===0&&select)td.append(button(String(value),()=>select(r)));else if(value instanceof Node)td.append(value);else td.textContent=value??'—';row.append(td);});body.append(row);});table.append(body);wrap.append(table);
- const prev=button('Previous',()=>{page--;render();}),next=button('Next',()=>{page++;render();});prev.disabled=page===0;next.disabled=page>=max;return add(el('div'),el('p',`${rows.length} rows`,'muted'),wrap,add(el('div',undefined,'pager'),prev,el('span',`${page+1} / ${max+1}`),next));
-}
-function bars(rows){const p=el('div'),max=Math.max(1,...rows.map(r=>r[1]));for(const [label,count]of rows){const meter=el('meter');meter.min=0;meter.max=max;meter.value=count;meter.setAttribute('aria-label',`${label}: ${count} occurrences`);add(p,add(el('div',undefined,'barrow'),button(label,()=>{tab='Words';$('search').value=label;$('filter').value='all';page=0;render();}),meter,el('span',count)));}return p;}
-function overview(){
- const flow=el('div',undefined,'flow');['Source ✓','Boundaries ✓','Tokenization ✓',data.morphology?'Morphology ✓':'Morphology: pending','Dictionary: empty','Grammar: pending','Translation: pending'].forEach((s,i)=>flow.append(el('span',s,i>2?'pending':'')));
- const freq=new Map();for(const o of data.source.occurrences){const k=o.surface.toLocaleLowerCase();freq.set(k,(freq.get(k)||0)+1);}const top=[...freq].sort((a,b)=>b[1]-a[1]).slice(0,12);
- const flags=['APOSTROPHE','TRAILING_HYPHEN','NUMERIC','PARENTHETICAL'].map(f=>[f,data.source.occurrences.filter(o=>o.orthography.includes(f)).length]);
- const chart=panel('Written features',el('p','Categories overlap; these are written marks, not grammatical conclusions.','muted'));for(const [f,n]of flags){chart.append(button(`${f}: ${n}`,()=>{tab='Words';$('filter').value=f;$('search').value='';page=0;render();}));chart.append(document.createTextNode(' '));}
- const counts=panel('Counting and readiness',el('p',`${data.source.fullSongWordCount-data.source.countedWordCount} repeated-block occurrences excluded from the counting denominator.`),el('p',`${data.source.passages.filter(p=>!p.retained).length} duplicate passage blocks. Original occurrences remain inspectable.`),el('p',data.dictionaryNote),el('p','Contextual grammar-topic counts are unknown. Morphology candidates are available separately; English meanings and sentence translations have not been produced.'));
- const morphSummary=data.morphology?el('p',Object.entries(data.morphology.summary).map(([k,v])=>`${k}: ${v}`).join(' · ')):el('p','Morphology has not run.');
- const candidates=data.morphologyCandidates?el('p',`${data.morphologyCandidates.candidates.length} lexical candidates passed the conservative mapping filter; still unaccepted. Excluded readings: ${Object.entries(data.morphologyCandidates.excluded).map(([k,v])=>`${k}: ${v}`).join(' · ')}. See Raw data → morphologyCandidates.`):el('p','Lexical candidate projection has not run.');
- return add(el('div'),panel('Processing path',flow,morphSummary,candidates),add(el('div',undefined,'grid'),panel('Most frequent written forms',el('p','Click a form to inspect its occurrences.','muted'),bars(top)),counts),chart);
-}
-function wordDetail(o){const d=$('detail');d.classList.remove('grammar-wide');d.hidden=false;d.replaceChildren(button('Close',()=>{d.hidden=true;}),el('h2',o.surface));const s=data.source.sentences.find(s=>s.sentenceId===o.sentenceId);const context=el('pre',undefined,'source');add(context,document.createTextNode(s.content.slice(0,o.start)),el('mark',s.content.slice(o.start,o.end)),document.createTextNode(s.content.slice(o.end)));d.append(context,el('p',`Source offsets ${o.sourceStart}–${o.sourceEnd}; sentence offsets ${o.start}–${o.end}.`,'muted'),el('p','Accepted dictionary meanings: missing. See non-AI grammar candidates below.'));
- const select=el('select');select.setAttribute('aria-label','Spanish enrichment routing');for(const [v,label]of [['','Analyze as eligible'],['FOREIGN_LANGUAGE','Foreign language: skip Spanish'],['VOCALIZATION','Vocal sound: skip Spanish']]){const option=el('option',label);option.value=v;select.append(option);}select.value=o.displayOnlyReason||'';
- const morph=data.morphology?.forms.find(r=>r.occurrenceIds.includes(o.occurrenceId));if(morph)d.append(morphDetails(morph));
- d.append(el('h3','Try a reviewed annotation'),select,button('Apply in memory',()=>{const spans=data.annotations.filter(a=>a.end<=o.sourceStart||a.start>=o.sourceEnd);if(select.value)spans.push({start:o.sourceStart,end:o.sourceEnd,reason:select.value});spans.sort((a,b)=>a.start-b.start);process({...data.settings,annotations:spans});}),el('p','This changes routing only. It does not recognize language or invent a meaning.','muted'),json({...o,lookup:data.lookups.find(x=>x.occurrenceId===o.occurrenceId)}));}
 // Source tag labels are a display glossary, not a new grammar conversion.
 // UniMorph schema: https://unimorph.github.io/doc/unimorph-schema.pdf
 // Spanish LGSPEC labels: https://github.com/unimorph/spa
@@ -61,7 +40,7 @@ function convertedAnalysis(analysis){
  if(!analysis){cell.append(el('p','Conversion not implemented'),el('p','All source tags are shown alongside. This reading has no converted grammar fields yet.','muted'));return cell;}
  for(const c of analysis.components){
   cell.append(el('strong',`${c.lemma} · ${c.grammar.partOfSpeech}`));
-  cell.append(plainTable(['Field','Value','State'],Object.entries(c.grammar).map(([field,v])=>[field,typeof v==='object'?(v.value===undefined?'—':JSON.stringify(v.value)):v,typeof v==='object'?v.state:'KNOWN'])));
+  cell.append(plainTable(['Field','Value','State'],Object.entries(c.grammar).map(([field,v])=>[field==='usesMente'?'Ends in -mente (calculated from spelling)':field==='adverbType'?'Adverb type':field,typeof v==='object'?(v.value===undefined?'—':JSON.stringify(v.value)):v,typeof v==='object'?v.state:'KNOWN'])));
   if(c.unmappedTags.length)cell.append(el('p',`Tags outside our conversion: ${c.unmappedTags.join(' · ')}`));
  }return cell;
 }
@@ -73,12 +52,11 @@ function morphDetails(row){
   if(source.ignoredDatasetRows)result.append(el('p',`${source.ignoredDatasetRows} malformed rows excluded from this source dataset.`,'muted'));
   if(source.reason)result.append(el('p',source.reason));
  }
- if(row.lemmaKeys?.length){result.append(el('h3','Available forms for every lemma'),el('p','Independent dictionary forms, not additional occurrences in this song.','muted'));
-  for(const key of row.lemmaKeys){const p=data.morphology.paradigms.find(p=>p.key===key);if(p)result.append(button(`${p.lemma} · ${p.partOfSpeech} · ${p.forms.length} forms · ${p.state}`,()=>lemmaDetail(p)));}
- }return result;
+ return result;
 }
-function lemmaDetail(p){
- const d=$('detail');d.classList.add('grammar-wide');d.hidden=false;d.replaceChildren(button('Close',()=>{d.hidden=true;}),el('h2',`${p.lemma} · ${p.partOfSpeech}`),el('p',`${p.state} · ${p.forms.length} available written forms · UniMorph ${p.version}`));
+
+function lemmaContent(p){
+ const d=el('section');d.append(el('h3',`${p.lemma} · ${p.partOfSpeech}`),el('p',`${p.state} · ${p.forms.length} available written forms · UniMorph ${p.version}`));
  d.append(el('p','These are all rows for this lemma and part of speech in the pinned dataset. Coverage may be incomplete; these forms are not added to song occurrences.','muted'));
  if(p.state==='MISSING')d.append(el('p','No matching lemma/POS rows in this UniMorph snapshot. Apertium’s observed reading is retained.'));
  if(p.state==='UNSUPPORTED_POS')d.append(el('p','This dataset supports nouns, verbs and adjectives. This part of speech is not covered.'));
@@ -122,34 +100,94 @@ function lemmaDetail(p){
  };
  extra('Otros datos de la fuente',model.other);
  d.append(evidence,el('p',`${records.length} análisis conservados. Las formas repetidas se muestran una vez por celda; sus análisis originales siguen disponibles. No se marca la irregularidad: la fuente no aporta ese detalle.`, 'muted'));
+ return d;
 }
-
-function lemmas(){
- const list=data.morphology?.paradigms||[];
- return add(el('div'),panel('Lemma forms',el('p','Apertium discovers every supported lemma/POS. UniMorph supplies its available forms and configurations; reverse lookup is used when Apertium has no reading.'),el('p',`${list.length} lemma/POS entries · ${list.filter(p=>p.state==='AVAILABLE').length} with forms · ${list.filter(p=>p.state==='MISSING').length} missing · ${list.filter(p=>p.state==='UNSUPPORTED_POS').length} outside dataset POS coverage · ${list.filter(p=>p.state==='FAILED').length} failed.`),el('p','Choose an entry to inspect all configurations. English meanings are still pending.','muted')),
- table(['Lemma','Part of speech','Coverage','Written forms','Configurations'],list.filter(p=>p.lemma.toLocaleLowerCase().includes(query())),p=>[p.lemma,p.partOfSpeech,p.state,p.forms.length,p.forms.reduce((n,f)=>n+f.analyses.length+f.unmappedAnalyses.length,0)],lemmaDetail));
+function dictionaryTable(headers,rows){const t=plainTable(headers,rows);t.classList.add('dictionary-table');return add(el('div',undefined,'dictionary-scroll'),t);}
+function dictionaryContent(row, seen=new Set()){
+ const d=el('section');seen=new Set([...seen,row.word]);d.append(el('h3',`${row.word} · Kaikki dictionary`),el('p',`${row.state}${row.reason?` · ${row.reason}`:''} · ${row.invalidRecords} excluded source records`));
+ if(row.provenance)d.append(link('Kaikki source record',row.provenance.url),document.createTextNode(' · '),link('English Wiktionary attribution',row.provenance.wiktionaryUrl),el('p',`Retrieved ${row.provenance.retrievedAt} · SHA-256 ${row.provenance.sha256}`,'muted'));
+ d.append(el('p','These are source glosses, not approved translation equivalents or the meaning selected for this sentence. Source targets open independent entries; matching the target word does not certify the relation’s POS or sense.','notice'));
+ for(const entry of row.entries){
+  const section=el('section',undefined,'conjugation-section');section.append(el('h3',`${entry.word} · ${entry.partOfSpeech||'UNMAPPED POS'} (${entry.nativePos})${entry.etymologyNumber?` · source group ${entry.etymologyNumber}`:''}`));
+  section.append(dictionaryTable(['Sense','English glosses','Kind','Source labels','Topics','Form / alias targets'],entry.senses.map((sense,i)=>{
+   const glosses=el('div');sense.englishGlosses.forEach(g=>glosses.append(el('p',g)));
+   const targets=el('div');for(const ref of sense.references){const match=data.dictionaryEvidence.lookups.find(r=>r.word===ref.word.normalize('NFC'));
+    targets.append(el('p',ref.kind));if(ref.lookupAllowed&&match)targets.append(seen.has(match.word)?el('span',`${ref.word} · already shown in this reference chain`):disclosure(`${ref.word} · ${match.state}`,()=>dictionaryContent(match,seen)));else targets.append(el('span',`${ref.word} · not followed`));if(ref.extra)targets.append(el('p',ref.extra,'muted'));
+   }
+   return [i+1,glosses,({LEXICAL_GLOSS:'Lexical meaning',FORM_REFERENCE:'Form / alias description',NO_GLOSS:'No gloss'})[sense.kind],[...sense.tags,...sense.rawTags].join(' · ')||'Unknown / no label',sense.topics.join(' · ')||'—',targets];
+  })));
+  if(entry.forms.length){const forms=el('details');forms.append(el('summary',`${entry.forms.length} supplementary source form records`),el('p','Source labels only. Includes multiword and decorated forms; not imported into the canonical morphology index.','muted'),dictionaryTable(['Written form','Source tags','Other labels'],entry.forms.map(f=>[f.form,f.tags.join(' · '),f.rawTags.join(' · ')])));section.append(forms);}
+  const raw=el('details');raw.append(el('summary','Projected source fields'),json(entry));section.append(raw);d.append(section);
+ }
+ return d;
 }
-function morphology(){
- if(!data.morphology)return panel('Morphology not run',el('p','Start the updated inspector server and load the song.'));
- const m=data.morphology,filter=$('morph-filter').value,rows=m.forms.filter(r=>contains(r)&&(filter==='all'||r.state===filter));
- return add(el('div'),panel('Non-AI morphology',el('p','Apertium analyzes standalone forms first; UniMorph expands discovered lemmas and supplies reverse lookup for unrecognized forms. No tool chooses a sentence meaning. Unknown is not a spelling verdict.'),el('p',`${m.requests.apertiumBatches} Apertium requests · ${m.requests.unimorphScans} local scans · ${m.requests.reusedForms} observed forms reused · ${m.requests.reusedLemmas} lemmas reused · ${m.requests.fallbackForms} reverse lookups this run.`,'muted'),el('p','Marked forms are kept intact for review. Tool candidates do not create dictionary meanings or certify grammar-topic counts.','muted')),
- table(['Form','Candidate lemmas','Parts of speech','Status','Candidates','Sources'],rows,r=>[r.form,r.lemmas.join(', ')||'—',[...new Set(r.sources.flatMap(s=>s.analyses.flatMap(a=>a.components.map(c=>c.grammar.partOfSpeech))))].join(', ')||'—',r.state,r.candidateCount,r.sources.map(s=>`${s.tool}: ${s.state}`).join('; ')],r=>{$('detail').classList.add('grammar-wide');$('detail').hidden=false;$('detail').replaceChildren(button('Close',()=>{$('detail').hidden=true;}),morphDetails(r));}));
+function occurrenceContent(group){
+ const section=el('div');
+ for(const o of group.occurrences){
+  const s=data.source.sentences.find(s=>s.sentenceId===o.sentenceId),item=el('section',undefined,'occurrence');
+  if(s)item.append(add(el('p',undefined,'source'),document.createTextNode(s.content.slice(0,o.start)),el('mark',s.content.slice(o.start,o.end)),document.createTextNode(s.content.slice(o.end))));
+  item.append(el('p',`Source span ${o.sourceStart}–${o.sourceEnd} · ${o.displayOnlyReason||'Eligible for Spanish enrichment'} · ${o.orthography.join(', ')||'No written marks'}`,'muted'));
+  const select=el('select');select.setAttribute('aria-label',`Routing for occurrence ${o.occurrenceId}`);
+  for(const [value,label]of [['','Analyze as eligible'],['FOREIGN_LANGUAGE','Foreign language: skip Spanish'],['VOCALIZATION','Vocal sound: skip Spanish']]){const option=el('option',label);option.value=value;select.append(option);}select.value=o.displayOnlyReason||'';
+  item.append(select,button('Apply routing in memory',()=>{const spans=data.annotations.filter(a=>a.end<=o.sourceStart||a.start>=o.sourceEnd);if(select.value)spans.push({start:o.sourceStart,end:o.sourceEnd,reason:select.value});spans.sort((a,b)=>a.start-b.start);process({...data.settings,annotations:spans});}),disclosure('Occurrence and dictionary lookup fields',()=>json({occurrence:o,lookup:group.lookups.find(r=>r.occurrenceId===o.occurrenceId)})));section.append(item);
+ }return section;
 }
-function words(){const f=$('filter').value;const rows=data.source.occurrences.filter(o=>contains(o)&&(f==='all'||f==='marked'&&o.orthography.length||f==='skipped'&&o.displayOnlyReason||f==='eligible'&&!o.displayOnlyReason||o.orthography.includes(f)));
- return table(['Written form','Sentence','Source span','Written features','Routing'],rows,o=>[o.surface,data.source.sentences.findIndex(s=>s.sentenceId===o.sentenceId)+1,`${o.sourceStart}–${o.sourceEnd}`,o.orthography.join(', ')||'—',o.displayOnlyReason||(data.morphology?.forms.find(r=>r.occurrenceIds.includes(o.occurrenceId))?.state||'Not analyzed')],wordDetail);}
-function work(){const w=data.catalogue.work;const options=el('div',undefined,'controls');const words=el('input');words.type='number';words.min=1;words.max=1000;words.value=data.settings.maxWords;const sentences=el('input');sentences.type='number';sentences.min=1;sentences.max=20;sentences.value=data.settings.maxSentences;add(options,add(el('label','Max words'),words),add(el('label','Max sentences'),sentences),button('Replan in memory',()=>process({...data.settings,annotations:data.annotations,maxWords:Number(words.value),maxSentences:Number(sentences.value)})));
- const section=add(el('div'),panel('Lesson planning experiment',el('p',`State: ${data.lesson.state}. Selection is mechanical; these limits are experimental.`),options,el('p',data.settings.focus?`Topic focus: ${data.settings.focus.topicCodes.join(', ')}`:'No topic focus. Translation and insights still pending.'),button('Clear topic focus',()=>process({...data.settings,annotations:data.annotations,focus:null}))));
- const selected=data.lesson.work?.input.sentences||[];const preview=el('details');preview.append(el('summary',data.lesson.state==='NEEDS_TOPIC_ANALYSIS'?'Full-source recognition handoff (not an excerpt)':'Selected lesson input'));preview.append(json(selected));section.append(panel('Current handoff',preview));section.append(panel('Forms missing accepted dictionary entries',el('p',`${w.contextualOccurrenceIds.length} contextual occurrences; ${w.unresolvedForms.length} forms without accepted entries. Grammar candidates are in Morphology; these still need dictionary meanings.`),table(['Form','Occurrences'],w.unresolvedForms.filter(contains),r=>[r.surface,r.occurrenceIds.length],r=>{tab='Words';$('search').value=r.surface;$('filter').value='all';page=0;render();})));return section;}
-function database(){return panel('Database tools',el('p','This run produced no database rows. Its source, occurrences and plans exist only in memory. The older JSON files are not the replacement dictionary.'),el('h3','DBeaver Community — database exploration'),el('p','Recommended when PostgreSQL exists: browse/edit records, run SQL and inspect relationship diagrams. Those diagrams show table relationships; this inspector shows preparation counts.'),link('DBeaver Community','https://dbeaver.io/'),el('h3','Prisma Studio — simpler row editing'),el('p','A browser-based data editor. It needs an actual database connection; a draft Prisma schema alone has no rows to browse.'),link('Prisma Studio documentation','https://www.prisma.io/docs/studio'),el('p','No database application or database server has been installed by this inspector.'));}
-function link(label,url){const a=el('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;}
+function wordCard(group){
+ const card=el('article',undefined,'word-card');card.dataset.word=group.key;
+ card.append(add(el('div',undefined,'word-heading'),el('h2',group.key),el('span',`${group.occurrences.length} occurrence${group.occurrences.length===1?'':'s'}`,'tag')));
+ card.append(el('p',`Written as: ${group.surfaces.join(' / ')} · ${[...new Set(group.morphology.map(m=>m.state))].join(' / ')||'Not analyzed'}`,'muted'));
+ const skipped=group.occurrences.filter(o=>o.displayOnlyReason).length;if(skipped)card.append(el('p',`${skipped} occurrence(s) skip Spanish enrichment: ${[...new Set(group.occurrences.map(o=>o.displayOnlyReason).filter(Boolean))].join(', ')}.`));
+ const summary=el('div',undefined,'word-columns'),grammar=el('section'),meanings=el('section');
+ grammar.append(el('h3','Grammar alternatives'));
+ const readings=group.morphology.flatMap(m=>m.sources.flatMap(s=>s.analyses.map(a=>({tool:s.tool,analysis:a}))));
+ if(readings.length){
+  const unique=new Map();for(const r of readings){const k=JSON.stringify(r.analysis.components);if(!unique.has(k))unique.set(k,{...r,tools:[]});unique.get(k).tools.push(r.tool);}
+  for(const r of unique.values())grammar.append(add(el('div',undefined,'analysis-card'),el('p',[...new Set(r.tools)].join(' + '),'muted'),convertedAnalysis(r.analysis)));
+ }else grammar.append(el('p','No mapped grammatical reading available. Unknown does not mean incorrect.','muted'));
+ meanings.append(el('h3','English meanings · Kaikki dictionary'));
+ if(!data.dictionaryEvidence)meanings.append(el('p','Dictionary evidence is unavailable for this run.','muted'));
+ else if(!group.dictionary.length)meanings.append(el('p','No dictionary lookup available for this form.','muted'));
+ for(const {row,relation}of group.dictionary){
+  const section=el('section',undefined,'meaning-group');section.append(el('h4',`${row.word} · ${relation}`));
+  if(!row.entries.length)section.append(el('p',`${row.state}${row.reason?` · ${row.reason}`:''}`,'muted'));
+  for(const entry of row.entries){
+   section.append(el('p',`${entry.partOfSpeech||entry.nativePos+' (unmapped POS)'}${entry.etymologyNumber?` · source group ${entry.etymologyNumber}`:''}`,'sense-pos'));
+   const list=el('ol');for(const sense of entry.senses){const li=el('li');for(const gloss of sense.englishGlosses)li.append(el('p',gloss));if(!sense.englishGlosses.length)li.append(el('p','No English gloss supplied.'));
+    const labels=[...sense.tags,...sense.rawTags,...sense.topics];if(labels.length)li.append(el('p',labels.join(' · '),'muted'));
+    if(sense.kind!=='LEXICAL_GLOSS')li.append(el('p',`${sense.kind} · ${sense.references.map(r=>`${r.kind}: ${r.word}`).join('; ')}`,'muted'));list.append(li);
+   }section.append(list);
+  }section.append(disclosure('Dictionary source, all fields and supplementary forms',()=>dictionaryContent(row)));meanings.append(section);
+ }
+ add(summary,grammar,meanings);card.append(summary);
+ card.append(disclosure(`Occurrences in the song (${group.occurrences.length})`,()=>occurrenceContent(group)));
+ card.append(disclosure('Original grammar analyses and source tags',()=>{const host=el('div');for(const m of group.morphology)host.append(morphDetails(m));host.append(json(group.morphology));return host;}));
+ for(const p of group.paradigms)card.append(disclosure(`${p.lemma} · ${p.partOfSpeech} · conjugations and forms (${p.forms.length})`,()=>lemmaContent(p)));
+ card.append(disclosure(`Mapped lexical candidates (${group.candidates.length}) and word fields`,()=>json({surfaces:group.surfaces,occurrences:group.occurrences,lookups:group.lookups,candidates:group.candidates})));
+ return card;
+}
 function render(){
- for(const b of $('tabs').children)b.setAttribute('aria-current',String(b.dataset.tab===tab));$('controls').hidden=!data||['Overview','Raw data','Database tools'].includes(tab);$('filter').parentElement.hidden=tab!=='Words';$('morph-filter-label').hidden=tab!=='Morphology';$('metrics').replaceChildren();$('view').replaceChildren();
- if(!data){$('view').append(tab==='Database tools'?database():panel('Ready to inspect',el('p','Load Pedro Navajas from LRCLIB. The server fetches it into memory and runs the current non-AI preparation.')));return;}
- const metrics=[['Occurrences',data.source.fullSongWordCount],['Counted words',data.source.countedWordCount],['Sentence units',data.source.sentences.length],['Passage blocks',data.source.passages.length],['Display only',data.catalogue.work.displayOnlyOccurrenceIds.length],['AI calls',0]];for(const [name,n]of metrics)$('metrics').append(add(el('div',undefined,'metric'),el('strong',n),el('span',name)));
- let view;if(tab==='Overview')view=overview();else if(tab==='Words')view=words();else if(tab==='Morphology')view=morphology();else if(tab==='Lemmas')view=lemmas();else if(tab==='Sentences')view=table(['Unit','Original text','Words','Source span'],data.source.sentences.filter(contains),(s)=>[data.source.sentences.indexOf(s)+1,el('pre',s.content),data.source.occurrences.filter(o=>o.sentenceId===s.sentenceId).length,`${s.start}–${s.end}`],s=>{$('detail').hidden=false;$('detail').replaceChildren(el('h2','Sentence unit'),json(s));});
- else if(tab==='Passages')view=table(['Block','Original text','Words','Counted?'],data.source.passages.filter(p=>contains({...p,text:data.source.text.slice(p.start,p.end)})),p=>[data.source.passages.indexOf(p)+1,el('pre',data.source.text.slice(p.start,p.end)),p.wordCount,p.retained?'Yes':'Duplicate excluded'],p=>{$('detail').hidden=false;$('detail').replaceChildren(el('h2','Passage'),json(p));});
- else if(tab==='Work plan')view=work();else if(tab==='Grammar topics'){const rows=data.completion.result.grammar.topics.map(t=>({...t,...data.topicDefinitions[t.topicCode]})).filter(contains);view=table(['Topic','Family','Status','Count','Needs meaning?'],rows,t=>[t.label,t.family,t.state,'Unknown',t.requiresSemanticInterpretation?'Yes':'No'],t=>{$('detail').hidden=false;$('detail').replaceChildren(el('h2',t.label),el('p',t.predicate),button('Try this topic focus',()=>{tab='Work plan';$('search').value='';page=0;process({...data.settings,annotations:data.annotations,focus:{topicCodes:[t.topicCode],match:'ANY'}});}),json(t));});}
- else if(tab==='Raw data'){const options=['morphology','morphologyCandidates','record','source','annotations','lookups','catalogue','completion','lesson','dictionaryEntries','topicDefinitions'];const select=el('select',undefined,'raw-select');select.setAttribute('aria-label','Raw output section');options.forEach(v=>{const o=el('option',v);o.value=v;select.append(o);});const output=json(data.morphology);select.onchange=()=>output.textContent=JSON.stringify(data[select.value],null,2);view=panel('Complete current output',el('p','Read-only JSON; all original source fields and preparation objects are available here. Nothing is exported or saved.','muted'),select,output);}
- else view=database();$('view').append(view);
+ $('view').replaceChildren();$('metrics').replaceChildren();$('controls').hidden=!data;
+ if(!data){$('view').append(el('p','Load the song to see all its words in one list.'));$('result-count').textContent='';return;}
+ for(const [label,count]of [['Written forms',words.length],['Occurrences',data.source.fullSongWordCount],['Counted words',data.source.countedWordCount],['Sentence units',data.source.sentences.length],['Dictionary lookups',data.dictionaryEvidence?.lookups.length||0],['AI calls',0]])$('metrics').append(add(el('div',undefined,'metric'),el('strong',count),el('span',label)));
+ const found=words.filter(g=>wordView.matches(g,$('search').value));$('result-count').textContent=`${found.length} of ${words.length} written forms · grouped in order of first appearance`;
+ const fragment=document.createDocumentFragment();for(const group of found)fragment.append(wordCard(group));$('view').append(fragment);if(!found.length)$('view').append(el('p','No matching words. Try a spelling, base word, English meaning or grammar feature.'));
 }
+function renderDiagnostics(){
+ const host=$('diagnostics');host.replaceChildren();if(!data)return;
+ host.append(disclosure('Whole-song processing details',()=>{
+  const section=el('section');section.append(el('p','Mechanical sentence boundaries, passage blocks, pending work and topic plans. Source text stays in memory.'));
+  const limits=el('div',undefined,'controls'),maxWords=el('input'),maxSentences=el('input');
+  maxWords.type=maxSentences.type='number';maxWords.min=maxSentences.min=1;maxWords.max=1000;maxSentences.max=20;maxWords.value=data.settings.maxWords;maxSentences.value=data.settings.maxSentences;
+  limits.append(add(el('label','Excerpt word limit'),maxWords),add(el('label','Sentence limit'),maxSentences),button('Replan in memory',()=>process({...data.settings,annotations:data.annotations,maxWords:Number(maxWords.value),maxSentences:Number(maxSentences.value)})));section.append(limits);
+  const topics=el('select');topics.setAttribute('aria-label','Experimental topic focus');topics.append(el('option','No topic focus'));topics.firstChild.value='';for(const [code,definition]of Object.entries(data.topicDefinitions)){const option=el('option',definition.label);option.value=code;topics.append(option);}topics.value=data.settings.focus?.topicCodes[0]||'';
+  section.append(topics,button('Apply topic focus',()=>process({...data.settings,annotations:data.annotations,focus:topics.value?{topicCodes:[topics.value],match:'ANY'}:null})));
+  for(const [key,value]of Object.entries(data))section.append(disclosure(key,()=>json(value)));
+  return section;
+ }));
+ if(data.dictionaryEvidence)host.append(add(el('p',undefined,'muted'),link('Kaikki / English Wiktionary','https://kaikki.org/dictionary/Spanish/index.html'),document.createTextNode(' · '),link('CC BY-SA 4.0',data.dictionaryEvidence.attribution.licenseUrl),document.createTextNode(' · Selected-field projection; examples, media and etymology prose omitted.')));
+}
+$('load').onclick=()=>process();
+$('search').oninput=render;
+$('clear').onclick=async()=>{if(busy)return;setBusy(true);try{const r=await fetch('/api/clear',{method:'POST',headers:{'X-Song-Inspector':'1'}});if(!r.ok)throw new Error();data=null;words=[];rebuild();$('status').textContent='Memory cleared.';}catch{$('status').textContent='Could not clear server memory.';}finally{setBusy(false);}};
+window.addEventListener('pagehide',()=>{data=null;words=[];$('view').replaceChildren();$('diagnostics').replaceChildren();});
 render();process();

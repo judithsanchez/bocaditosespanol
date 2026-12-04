@@ -2,8 +2,11 @@ import {randomUUID} from 'node:crypto';
 import {z} from 'zod';
 import {DictionaryIndex, SongOrchestrator, lrclibSourceInput, prepareSource, sourceInputSchema} from '../../lib/pipelines/song';
 import {GRAMMAR_TOPIC_CATALOGUE} from '../../lib/contracts/topic-catalogue';
-import {createMorphologyService, type MorphologyService} from '../../lib/linguistics/MorphologyService';
+import {createMorphologyService} from '../../lib/linguistics/MorphologyService';
 export {createMorphologyService};
+import type {MorphologyAnalyzer} from '../../lib/pipelines/song/morphology';
+import type {DictionaryEnricher} from '../../lib/pipelines/song/dictionary-evidence';
+export {KaikkiDictionaryService} from '../../lib/linguistics/KaikkiDictionaryService';
 import {catalogueFilterSchema} from '../../lib/contracts/preparation-contracts';
 
 const optionsSchema = z.object({
@@ -13,7 +16,7 @@ const optionsSchema = z.object({
 	focus: catalogueFilterSchema.nullable().default(null),
 }).strict();
 
-export async function inspectSong(record: unknown, options: unknown = {}, morphology?: MorphologyService) {
+export async function inspectSong(record: unknown, options: unknown = {}, morphology?: MorphologyAnalyzer, dictionaryProvider?: DictionaryEnricher) {
 	const settings = optionsSchema.parse(options);
 	const adapted = lrclibSourceInput(record);
 	const initial = prepareSource(adapted.source);
@@ -35,7 +38,7 @@ export async function inspectSong(record: unknown, options: unknown = {}, morpho
 	const orchestrator = new SongOrchestrator(dictionary, 'inspector-pre-ai-v1');
 	try {
 		const input = {...adapted.source, displayOnlySpans: annotations};
-		const lexical = morphology ? await orchestrator.prepareLexicon(input, morphology) : null;
+		const lexical = morphology ? await orchestrator.prepareLexicon(input, morphology, {dictionary: dictionaryProvider}) : null;
 		const source = lexical?.source ?? await orchestrator.prepareSource(input);
 		const morphologyReport = lexical?.report ?? null;
 		const songId = '00000000-0000-4000-8000-000000000001';
@@ -43,7 +46,7 @@ export async function inspectSong(record: unknown, options: unknown = {}, morpho
 		const completion = orchestrator.completeCatalogue(catalogue, [], {analyzedAt: new Date().toISOString()});
 		const lesson = orchestrator.planLesson({requestId: randomUUID(), songId, focus: settings.focus}, source,
 			{version: 'inspector-policy-v1', maxWords: settings.maxWords, maxSentences: settings.maxSentences});
-		return {morphology: morphologyReport, morphologyCandidates: lexical?.lexicalCandidates ?? null, record, recordId: adapted.recordId, format: adapted.format,
+		return {dictionaryEvidence: lexical?.dictionaryEvidence ?? null, morphology: morphologyReport, morphologyCandidates: lexical?.lexicalCandidates ?? null, record, recordId: adapted.recordId, format: adapted.format,
 			annotations, settings, source, catalogue, completion, lesson,
 			dictionaryEntries: [], dictionaryNote: 'Empty replacement-schema snapshot. Historical JSON has not been migrated or used.',
 			topicDefinitions: GRAMMAR_TOPIC_CATALOGUE,

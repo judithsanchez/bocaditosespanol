@@ -4,6 +4,9 @@ Task files are the source of truth for work status. This board is a small naviga
 
 | Task | Status | Purpose |
 | --- | --- | --- |
+| [Kaikki flow integration](kaikki-flow-integration.md) | done | Adopt dictionary enrichment in shared orchestration and automatic inspector loading |
+| [Unified word inspector](unified-word-inspector.md) | done | One searchable list with inline meanings, grammar, occurrences and forms |
+| [Kaikki dictionary trial](kaikki-dictionary-trial.md) | done | Inspect dictionary meanings and source evidence before adopting the integration |
 | [Morphology contract boundaries](morphology-contract-boundaries.md) | done | Validate tool data, orchestrate morphology and project only lexical candidates |
 | [Lemma paradigm expansion](lemma-paradigm-expansion.md) | done | Analyze observed forms first and inspect every discovered lemma’s available forms |
 | [Non-AI morphology integration](non-ai-morphology-integration.md) | done | Analyze actual forms with Apertium/UniMorph and inspect candidates |

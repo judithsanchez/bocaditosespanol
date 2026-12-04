@@ -14,6 +14,12 @@ Everything under the legacy/historical headings below describes earlier implemen
 
 2026-12-04 follow-up: `SongOrchestrator.prepareLexicon` now owns source preparation plus an injected non-AI morphology step. Strict Zod-derived result types validate tool identity, coverage and source/report correspondence. The inspector uses this path and exposes the full report separately from an allowlisted lexical candidate projection. These candidates remain unaccepted; contextual topics, translations and dictionary publication remain pending. Provider I/O stays in injected adapters. See [boundary verification](../tasks/morphology-contract-boundaries.md).
 
+## Automatic lexical dictionary enrichment — 2026-12-04
+
+The owner adopted Kaikki. `prepareLexicon(input, morphology, {dictionary})` now runs validated morphology followed by the injected dictionary provider and returns typed `dictionaryEvidence`. The temporary inspector always supplies `KaikkiDictionaryService`, so initial loads and replans include dictionary evidence automatically. Each provider retains memory caches across inspector runs. Failed/missing individual lookups remain explicit without losing successful data. Core calls without the dictionary dependency are explicitly morphology-only.
+
+Source evidence is distinct from accepted dictionary snapshots and contextual readiness. The [integration task](../tasks/kaikki-flow-integration.md) and [provider note](dependencies/kaikki.md) document contracts, tests and limits.
+
 ## Historical legacy implementation — 2026-12-01
 
 Verified on `codex/orchestrator-efficiency` by source inspection and network-blocked stored-data replay. This update supersedes the persistence/finalization claims in the historical inspection below; it does not establish live AI quality.
