@@ -25,6 +25,10 @@ The keyboard, hints and restart are functional local mock interactions with one 
 
 Current palette values in the mock: background `#272220`, text `#FAEFDC`, keys `#39302C`, rose controls `#DF9B96`, rose underlines `#D69791`, balloon rose `#D79591`. Correct and incorrect keys also carry check/cross marks. Colors are working references, not final tokens. SVG fills were adjusted in preview copies; original paths and logo lettering were preserved.
 
+## Latest header alignment
+
+[Right-aligned song credit](2026-12-05/song-right-aligned-bar.html) · [editable source](2026-12-05/song-right-aligned-bar.fragment.html). Owner-requested follow-up: title and artist align to the right edge of the top bar; the original logo symbol stays left. Retains the selected brand rose Pink edge treatment and reading interactions.
+
 ## Latest selected refinement
 
 [Brand rose edge and song bar](2026-12-05/song-rose-edge-bar.html) · [editable source](2026-12-05/song-rose-edge-bar.fragment.html). Owner selected Pink edge geometry with existing brand rose `#DF9B96` on 2026-12-05. Song title and artist now sit in the top bar alongside the original symbol; the excerpt arrows/counter stay below at right. This single-view mock retains Short accent separators and bottom switches. Contextual translation starts off and suppresses highlights when enabled. All eight visibility states fit at 320 × 700 and 390 × 700 for the sample; 390px rendering inspected. Artist remains a placeholder and level-driven word selection remains unimplemented.
