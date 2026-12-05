@@ -12,6 +12,8 @@ export const senseSchema = z
 		id,
 		entryId: id,
 		displayOrder: count,
+		state: z.enum(['CANDIDATE', 'ACCEPTED', 'REJECTED']).default('ACCEPTED'),
+		meaningKind: z.enum(['SOURCE_GLOSS', 'AI_PROPOSAL', 'TRANSLATION']).default('SOURCE_GLOSS'),
 		lexicalProperties: lexicalPropertiesSchema,
 		englishTranslations: z
 			.array(text)

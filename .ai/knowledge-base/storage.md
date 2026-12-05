@@ -25,3 +25,7 @@ The [PostgreSQL/Prisma design](../../docs/design/database/README.md) remains the
 ## Local token runner retention — verified 2026-12-05
 
 The new [admin token runner](../../tools/token-run/README.md) supersedes memory-only statements for this tool: ignored `.local/token-runs/` holds validated contextual AI checkpoints, successful dictionary evidence and the last reconciled report. Writes are atomic and owner-only. Successful dictionary lookups expire after seven days; AI checkpoints remain until locally removed or invalidated by prompt/input changes. The last report omits full lyric source, but contextual identity checkpoints contain sentence context. Never commit this directory. No accepted dictionary or production Prisma writes occur.
+
+## Local PostgreSQL dictionary — verified 2026-12-05
+
+The [database runtime](../../lib/database/README.md) persists canonical independent lexical records in ignored `.local/postgres/`. It uses a private Unix socket with peer authentication and no TCP listener. No lyrics, native source payloads, sentence offsets or occurrence IDs enter dictionary tables. AI-only senses and identity mappings remain candidates; accepted programmatic entries/analyses and meanings support dictionary-first reuse. Raw admin context remains confined to the existing ignored AI checkpoints. No production connection or automatic backup schedule is configured. Earlier no-runtime-writer statements are historical.

@@ -11,3 +11,7 @@ The local admin host uses authenticated Codex GPT 6.2 Astra low, enforces native
 Private application state lives in ignored `.local/token-runs/`, written atomically with owner-only permissions. It contains dictionary evidence, contextual AI outputs and result checkpoints; never commit it. The last reconciled report can be restored without retaining the original full lyric source. The old experiments remain separate and are not dependencies of the new coordinator. The shared Codex adapter is still used.
 
 This is local admin processing, not a public endpoint or production Prisma writer. Source/AI provenance remains visible; schema validity does not certify linguistic truth. AI proposals are not silently published to users or converted into context-free aliases. Production deployment/authentication and the previously designed database remain outside the local runner.
+
+## Database-first wrapper
+
+`processTokensWithDictionary` in `persistent.ts` reads accepted local PostgreSQL entries before the source/AI pipeline, then writes a strict lexical projection atomically. The runner uses this wrapper. AI proposals remain separate from accepted aliases. See [storage and setup](../../database/README.md). Earlier no-writer statements above describe the standalone core, not the current admin wrapper.

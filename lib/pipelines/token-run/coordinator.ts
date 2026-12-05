@@ -1,3 +1,4 @@
+import { projectDictionaryBatch } from '../../database/project';
 import { resolve } from 'node:path';
 import { createMorphologyService } from '../../linguistics/MorphologyService';
 import { KaikkiDictionaryService } from '../../linguistics/KaikkiDictionaryService';
@@ -24,6 +25,8 @@ export interface TokenRunPorts {
 	cachedIdentity?(input: IdentityRecoveryInput): Promise<IdentityRecoveryOutput['items']>;
 	lexical(input: LexicalReviewInput): Promise<unknown>;
 	progress(stage: string, detail: string): void;
+	skipForms?: ReadonlySet<string>;
+	lookupKnown?(forms: string[]): Promise<Map<string, TokenRunWord>>;
 	readCache?(): Promise<unknown>;
 	writeCache?(value: unknown): Promise<void>;
 }
@@ -45,14 +48,22 @@ export async function processTokens(root: string, sourceInput: SourceInput, port
 	const accepted = new DictionaryIndex([], 'token-run-v1');
 	const orchestrator = new SongOrchestrator(accepted, 'token-run-v1');
 	ports.progress('sources', 'Preparing source and ordinary evidence');
-	let original = await orchestrator.prepareLexicon(input, morphology, { dictionary, vocabulary });
+	let original = await orchestrator.prepareLexicon(input, morphology, {
+		dictionary,
+		vocabulary,
+		skipForms: ports.skipForms,
+	});
 	let evidence = original.dictionaryEvidence!;
 	await ports.writeCache?.(dictionary.snapshot());
 	// Bounded retry; retain good lookups. Respect Kaikki cache/Retry-After policy.
 	for (let attempt = 0; attempt < 2 && original.clarification.counts.retryForms; attempt++) {
 		ports.progress('sources', `Retrying unavailable sources (${attempt + 1}/2)`);
 		await new Promise((r) => setTimeout(r, 31_000));
-		const next = await orchestrator.prepareLexicon(input, morphology, { dictionary, vocabulary });
+		const next = await orchestrator.prepareLexicon(input, morphology, {
+			dictionary,
+			vocabulary,
+			skipForms: ports.skipForms,
+		});
 		evidence = mergeEvidence(evidence, next.dictionaryEvidence!);
 		await ports.writeCache?.(dictionary.snapshot());
 		original = {
@@ -111,8 +122,67 @@ export async function processTokens(root: string, sourceInput: SourceInput, port
 		),
 	];
 	let recovered: typeof original | null = null;
+	const knownRecovered = new Map<string, TokenRunWord>();
+	const hydrate = (rows: LexicalReviewItem[]) => {
+		for (const word of knownRecovered.values())
+			for (const entry of word.entries) {
+				if (!entry.meanings.length) continue;
+				let item = rows.find(
+					(i) =>
+						i.target.lemma === entry.target.lemma &&
+						i.target.partOfSpeech === entry.target.partOfSpeech &&
+						i.target.kind === 'LEXICAL',
+				);
+				if (!item) {
+					item = {
+						target: { ...entry.target, targetId: 'db-' + entry.target.targetId },
+						status: 'INCOMPLETE',
+						existingMeanings: [],
+						knownVariants: [],
+						frequencyEvidence: { spanishState: 'NOT_CHECKED', spanish: [], englishProxy: [] },
+						evidenceStatus: 'AVAILABLE',
+					};
+					rows.push(item);
+				}
+				if (!item.existingMeanings.length)
+					item.existingMeanings.push({
+						meaningId: 'db-' + entry.target.targetId,
+						englishMeanings: entry.meanings,
+						registers: [],
+						sourceLabels: [],
+						regions: [],
+						provenance: 'ACCEPTED_DICTIONARY',
+					});
+				item.evidenceStatus = 'AVAILABLE';
+			}
+		return rows;
+	};
 	const enrich = async (words: string[]) => {
 		const text = words.join('\n');
+		const known =
+			(await ports.lookupKnown?.(words.flatMap((w) => w.split(/\s+/u)))) ??
+			new Map<string, TokenRunWord>();
+
+		// A known alternative cannot satisfy a different identity selected by recovery.
+		for (const [form, word] of known) {
+			const requiredReadings = identity
+				.flatMap((b) => b.output.items.flatMap((r) => r.candidates))
+				.filter((c) => c.kind === 'LEXICAL' && (c.standardForm === form || c.lemma === form));
+			if (
+				requiredReadings.some(
+					(c) =>
+						!word.entries.some(
+							(e) =>
+								e.target.lemma === c.lemma &&
+								e.target.partOfSpeech === c.partOfSpeech &&
+								e.meanings.length,
+						),
+				)
+			)
+				known.delete(form);
+		}
+		for (const [form, word] of known) knownRecovered.set(form, word);
+		const skipForms = new Set(known.keys());
 		let result = await orchestrator.prepareLexicon(
 			{
 				text,
@@ -120,7 +190,7 @@ export async function processTokens(root: string, sourceInput: SourceInput, port
 				passages: [{ start: 0, end: text.length }],
 			},
 			morphology,
-			{ dictionary, vocabulary },
+			{ dictionary, vocabulary, skipForms },
 		);
 		for (let attempt = 0; attempt < 2 && result.clarification.counts.retryForms; attempt++) {
 			ports.progress('recovered', `Retrying recovered sources (${attempt + 1}/2)`);
@@ -133,22 +203,45 @@ export async function processTokens(root: string, sourceInput: SourceInput, port
 					passages: [{ start: 0, end: text.length }],
 				},
 				morphology,
-				{ dictionary, vocabulary },
+				{ dictionary, vocabulary, skipForms },
 			);
 		}
 		evidence = mergeEvidence(evidence, result.dictionaryEvidence!);
 		await ports.writeCache?.(dictionary.snapshot());
+
+		for (const word of known.values())
+			result.clarification.forms.push({
+				form: word.form,
+				occurrenceIds: [],
+				candidates: word.entries.map((e) => ({
+					lemma: e.target.lemma,
+					partOfSpeech: e.target.partOfSpeech,
+					englishMeanings: e.meanings,
+					sources: ['DICTIONARY'],
+				})),
+				decompositions: [],
+				minimumReady: true,
+				missing: [],
+				reasons: [],
+				failedSources: [],
+			});
 		return result;
 	};
 	if (extra.length) {
 		ports.progress('recovered', 'Enriching recovered forms and lemmas');
 		recovered = await enrich(extra);
 	}
+	const retainedMorphology = [
+		...original.lexicalCandidates.candidates,
+		...(recovered?.lexicalCandidates.candidates ?? []),
+	];
 	const mergedReport = {
 		...original.clarification,
 		forms: [...original.clarification.forms, ...(recovered?.clarification.forms ?? [])],
 	};
-	let items = canonicalReviewItems(projectReviewItems(mergedReport, evidence, identity), evidence);
+	let items = hydrate(
+		canonicalReviewItems(projectReviewItems(mergedReport, evidence, identity), evidence),
+	);
 	const recoveryByForm = new Map(
 		identity.flatMap((b) =>
 			b.output.items.map((r, i) => [b.input.items[i].writtenForm, r] as const),
@@ -202,8 +295,11 @@ export async function processTokens(root: string, sourceInput: SourceInput, port
 		ports.progress('final', 'Checking additional identities with ordinary providers');
 		const last = await enrich(finalWords);
 		mergedReport.forms.push(...last.clarification.forms);
+		retainedMorphology.push(...last.lexicalCandidates.candidates);
 	}
-	items = canonicalReviewItems(projectReviewItems(mergedReport, evidence, identity), evidence);
+	items = hydrate(
+		canonicalReviewItems(projectReviewItems(mergedReport, evidence, identity), evidence),
+	);
 	const aiMeanings = new Map<string, string[]>();
 	const aiFlags = new Set<string>();
 	for (const b of review)
@@ -388,6 +484,7 @@ export async function processTokens(root: string, sourceInput: SourceInput, port
 		`${counts.ready} ready, ${counts.review} review, ${counts.retry} retry`,
 	);
 	return {
+		persistence: projectDictionaryBatch(items, retainedMorphology, identity, review),
 		result,
 		identity,
 		review,

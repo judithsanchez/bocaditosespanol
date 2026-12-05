@@ -92,3 +92,6 @@ $RECYCLE.BIN/
 
 # Private admin token checkpoints and reusable validated AI responses
 /.local/token-runs/
+
+/.local/postgres/
+/lib/generated/prisma/

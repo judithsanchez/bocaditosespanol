@@ -10,6 +10,7 @@ export const entryIdentitySchema = z
 		lemma: canonicalSpellingSchema,
 		partOfSpeech: partOfSpeechSchema,
 		homographIndex: count,
+		state: z.enum(['CANDIDATE', 'ACCEPTED', 'REJECTED']).default('ACCEPTED'),
 	})
 	.strict();
 export type EntryIdentity = z.infer<typeof entryIdentitySchema>;

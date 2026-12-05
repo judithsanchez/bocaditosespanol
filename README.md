@@ -1,6 +1,6 @@
 # Bocaditos de Español
 
-Spanish-learning backend under refactor. The current flow prepares song lyrics, analyzes Spanish forms with Apertium/UniMorph and collects Kaikki dictionary evidence. A temporary local inspector displays the results. The product frontend, contextual AI integration and persistent database writer are not implemented.
+Spanish-learning backend under refactor. The current flow prepares song lyrics, analyzes Spanish forms with Apertium/UniMorph and collects Kaikki dictionary evidence. A temporary local inspector displays the results. The product frontend remains unimplemented. Local token AI and PostgreSQL dictionary persistence are now integrated.
 
 ## Project structure
 
@@ -47,7 +47,7 @@ Only the Claude client requires the private API key described in [.env.example](
 
 Run `npm run process:song` and open [Process a song](http://127.0.0.1:4325/). Enter an LRCLIB ID or paste lyrics. The independent coordinator runs ordinary enrichment, contextual identity recovery, ordinary enrichment again and essential missing-meaning review as needed. No broad AI enrichment, AI frequency or translation runs here.
 
-Validated AI checkpoints and successful dictionary lookups are reused privately under ignored `.local/token-runs/`. Results distinguish ready words, names, vocalizations, review and provider retries. See the [runner guide](tools/token-run/README.md) and [verification record](.ai/tasks/token-run-coordinator.md). This local runner does not publish accepted dictionary records to a production database.
+Validated AI checkpoints and successful dictionary lookups are reused privately under ignored `.local/token-runs/`. Results distinguish ready words, names, vocalizations, review and provider retries. See the [runner guide](tools/token-run/README.md) and [verification record](.ai/tasks/token-run-coordinator.md). The local runner now persists validated lexical records in private local PostgreSQL. Set it up with `npm run db:start`, `npm run db:generate`, and `npm run db:migrate`; see the [database guide](lib/database/README.md). Accepted dictionary records are checked before external processing. No production database is used.
 
 ## Local AI translation previews
 

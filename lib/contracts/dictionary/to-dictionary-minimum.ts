@@ -2,7 +2,8 @@ import { DictionaryMinimum, dictionaryMinimumSchema } from './minimum';
 import { dictionaryWriteSchema } from './write';
 export function toDictionaryMinimum(input: unknown): DictionaryMinimum | null {
 	const entry = dictionaryWriteSchema.parse(input);
-	if (!entry.senses.length) return null;
+	entry.senses = entry.senses.filter((s) => s.state === 'ACCEPTED');
+	if (entry.identity.state !== 'ACCEPTED' || !entry.senses.length) return null;
 	return dictionaryMinimumSchema.parse({
 		entryId: entry.identity.id,
 		lemma: entry.identity.lemma,

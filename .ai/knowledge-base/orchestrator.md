@@ -40,3 +40,7 @@ Non-AI enrichment and AI translation are separately triggered paths, not a requi
 ## Automatic local token workflow — verified 2026-12-05
 
 The [one-run coordinator](../../lib/pipelines/token-run/README.md) now provides an independent admin Run entry point. Ordinary sources, bounded retries, contextual identity recovery, recovered-form sources, essential lexical gap filling and final source lookup are automatic. Translation remains separate. Broad review and AI frequency/level estimates are removed from the active v3 lexical workflow. See [verification](../tasks/token-run-coordinator.md). Earlier missing-runner statements above concern historical tools or translation, not this token runner.
+
+## Dictionary-first execution — verified 2026-12-05
+
+The admin runner now calls `processTokensWithDictionary`. It looks up accepted words before any external processing and checks recovered standard forms again before enrichment. Unknown forms retain original contexts. A strict source-free batch is saved in one transaction afterward. The database adapter is explicit; failures do not silently fall back to paid processing. A fresh-input check with network/AI/cache access disabled reused salar, salado, salada, mujer and ven. [Implementation and limits](../../lib/database/README.md).

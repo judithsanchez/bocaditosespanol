@@ -23,7 +23,9 @@ export class DictionaryIndex {
 	>();
 	constructor(input: unknown, revision: string) {
 		this.revision = parse(version, revision);
-		const entries = parse(z.array(dictionaryWriteSchema), input, 'INVALID_DICTIONARY');
+		const entries = parse(z.array(dictionaryWriteSchema), input, 'INVALID_DICTIONARY')
+			.filter((e) => e.identity.state === 'ACCEPTED')
+			.map((e) => ({ ...e, senses: e.senses.filter((s) => s.state === 'ACCEPTED') }));
 		const identities = new Set<string>(),
 			analyses = new Set<string>(),
 			forms = new Map<string, string>();

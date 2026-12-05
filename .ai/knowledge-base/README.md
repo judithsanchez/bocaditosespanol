@@ -9,6 +9,7 @@ Use this folder for durable project facts, decisions, constraints, and focused t
 - [Core product review](product-review.md): original questions and owner answers, with reconciliation status.
 - [Database design workshop](database-design.md): proposed diagrams, open questions and agreed decisions for the future Prisma model; not implemented.
 - [Database design atlas](../../docs/design/database/README.md): canonical ER and interaction diagrams, storage boundaries and final proposal review.
+- [Local database runtime](../../lib/database/README.md): PostgreSQL setup, Prisma models, strict import contracts and accepted dictionary reuse.
 - [Concrete data schema](concrete-data-schema.md): dictionary/song Prisma design, runtime Zod contracts, validated morphology projection and persistence boundaries.
 - [Concrete song schema draft](song-schema.md): artist credits, grammar aggregates, selected vocabulary links and isolated Prisma/Zod/frontend drafts; not integrated.
 - [Song grammar tracking catalogue](song-grammar-topics.md): twelve accepted families, 69 accepted tracking topics and counting rules; recognition unimplemented.

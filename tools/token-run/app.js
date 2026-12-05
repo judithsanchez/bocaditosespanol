@@ -23,6 +23,13 @@ function render() {
 				`${result.counts.ready} ready · ${result.counts.names} names · ${result.counts.nonLexical} vocalizations · ${result.counts.review} review · ${result.counts.retry} retry`,
 			),
 		);
+		if (data.result.database)
+			$('summary').append(
+				el(
+					'p',
+					`${data.result.database.hitForms} words reused from database · ${data.result.database.processedForms} processed`,
+				),
+			);
 		const words = result.words.filter(
 			(w) =>
 				(!onlyAttention || ['REVIEW', 'RETRY'].includes(w.state)) &&

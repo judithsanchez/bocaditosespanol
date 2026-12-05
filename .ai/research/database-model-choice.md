@@ -72,3 +72,7 @@ Rechecked [Prisma v7 explicit many-to-many relations](https://www.prisma.io/docs
 ## Combined schema validation follow-up — 2026-12-02
 
 The [concrete data schema](../knowledge-base/concrete-data-schema.md) completes the current dictionary/song draft, retaining PostgreSQL relational identities and tightly validated grammar JSON. Expressions and revision-history optimization from the original research remain deferred under D10/D18. Prisma CLI 7.10.1, obtained through a temporary npm-exec cache, validated the combined schema on Node 20.19.0 without database access or project dependency changes. Implicit many-to-many evidence relations required single-field primary IDs; composite business uniqueness is retained separately. The CLI installation emitted a transitive engine warning; runtime dependency selection remains open. The linked schema note records primary documentation and the exact check limits. This does not constitute a deployed database or a production migration.
+
+## Runtime integration sources — checked 2026-12-05
+
+Prisma 7.10.1 is pinned. Official [PostgreSQL adapter documentation](https://www.prisma.io/docs/orm/v7/core-concepts/supported-databases/postgresql) and [configuration reference](https://www.prisma.io/docs/orm/v7/reference/prisma-config-reference) informed the generated client, adapter and CLI connection setup. The existing PostgreSQL target was retained; no cloud database was created. [Task](../tasks/local-dictionary-persistence.md) records executable evidence rather than treating documentation as proof of implementation.

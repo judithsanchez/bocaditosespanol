@@ -9,3 +9,6 @@ export { IDENTITY_RECOVERY_PROMPT } from '../../lib/ai/lexical/identity-prompt';
 export { LEXICAL_REVIEW_PROMPT } from '../../lib/ai/lexical/review-prompt';
 export { tokenRunRequestSchema } from '../../lib/contracts/token-run/request';
 export { tokenRunResultSchema } from '../../lib/contracts/token-run/result';
+export { processTokensWithDictionary } from '../../lib/pipelines/token-run/persistent';
+export { createDictionaryClient } from '../../lib/database/client';
+export { DictionaryRepository } from '../../lib/database/DictionaryRepository';

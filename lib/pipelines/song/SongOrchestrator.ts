@@ -92,10 +92,19 @@ export class SongOrchestrator {
 			signal?: AbortSignal;
 			dictionary?: DictionaryEnricher;
 			vocabulary?: VocabularyEnricher;
+			skipForms?: ReadonlySet<string>;
 		} = {},
 	) {
 		const generation = this.generation;
-		const source = await this.prepareSource(input, options);
+		const prepared = await this.prepareSource(input, options);
+		const source = options.skipForms?.size
+			? {
+					...prepared,
+					occurrences: prepared.occurrences.filter(
+						(o) => !options.skipForms!.has(o.surface.normalize('NFC').toLocaleLowerCase('es')),
+					),
+				}
+			: prepared;
 		const morphology = await analyzeMorphology(source, analyzer, options.signal);
 		if (generation !== this.generation) throw new SongProcessingError('CANCELLED');
 		const dictionaryEvidence = options.dictionary

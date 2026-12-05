@@ -1,3 +1,9 @@
+## Runtime persistence — verified 2026-12-05
+
+The canonical [Prisma schema](../../prisma/schema.prisma) now runs in isolated local PostgreSQL; the former design schema path is a symlink. Generated client/types live under ignored `lib/generated/prisma/`. [Database setup and acceptance boundaries](../../lib/database/README.md) and [strict import contracts](../../lib/contracts/persistence/README.md) supersede earlier no-writer/no-client statements below. Full product/song APIs remain unimplemented.
+
+Canonical entries, grouped source glosses, written forms and mapped analyses are stored separately. Entry/sense decision states prevent AI-only proposals from entering accepted dictionary lookup. Contextual recovery proposals retain a digest rather than sentence text. Repeated imports preserve identities and acceptance decisions. [Implementation task](../tasks/local-dictionary-persistence.md).
+
 # Concrete dictionary and song schema
 
 **Runtime foundation — 2026-12-02:** canonical TypeScript/Zod contracts now live in [`lib/contracts`](../../lib/contracts) and are used by the [non-AI song coordinator](../../lib/pipelines/song/README.md). Prisma persistence remains future work; non-AI morphology provider integration is now implemented as described below.

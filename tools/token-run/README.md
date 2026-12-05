@@ -1,6 +1,6 @@
 # Process another song
 
-Use the project's Node 20.19.0, `npm ci`, `npm run setup:morphology` and `npm run setup:vocabulary` if the public datasets are absent. Start `npm run process:song` and open http://127.0.0.1:4325/.
+Use the project's Node 20.19.0, `npm ci`, `npm run setup:morphology` and `npm run setup:vocabulary` if the public datasets are absent. Run `npm run db:start`, `npm run db:generate` and `npm run db:migrate` ([database setup](../../lib/database/README.md)). Start `npm run process:song` and open http://127.0.0.1:4325/.
 
 Enter an LRCLIB record ID (or paste lyrics), then **Run processing**. Startup and viewing saved results make no AI calls. Pressing Run authorizes the two required local AI stages when needed. The UI shows stage progress, exception words and all words with their own lemma meanings. Rerunning reuses successful saved responses and retries failures; no manual transfer between preview servers is needed.
 
@@ -10,4 +10,4 @@ English routing uses offline franc-min plus conservative lexical anchors and a c
 
 Private state: `.local/token-runs/`; code builds: ignored `logs/token-run/.build`. Refreshing reads state. Stopping loses transient source views but preserves completed response checkpoints and the last result. Do not delete caches to retry failures. Old comparisons on 4320–4324 are historical and unnecessary for this runner.
 
-See [coordinator contract and boundaries](../../lib/pipelines/token-run/README.md). No production DB writes or translations occur.
+See [coordinator contract and boundaries](../../lib/pipelines/token-run/README.md). Validated lexical records are saved to local PostgreSQL; accepted records bypass repeated processing. No production DB writes or translations occur.

@@ -4,6 +4,8 @@ import { dictionaryWriteSchema } from './write';
 import { z } from 'zod';
 export function toDictionaryResponse(input: unknown, regionInput: unknown): DictionaryResponse {
 	const value = dictionaryWriteSchema.parse(input);
+	if (value.identity.state !== 'ACCEPTED') throw new Error('Dictionary entry is not accepted');
+	value.senses = value.senses.filter((s) => s.state === 'ACCEPTED');
 	const regions = new Map(
 		z
 			.array(regionSchema)
