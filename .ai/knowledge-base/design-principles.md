@@ -36,7 +36,7 @@ The owner selected the **Short accent** song-activity mock with excerpt arrows o
 
 ## Song word emphasis
 
-Owner clarification, 2026-12-05: contextual translation starts off. While it is off, emphasize selected Spanish words according to the learner's level. Turning contextual translation on hides those highlights; turning it off restores them. Literal translation and context remain independent. The [word-highlight proposals](../../docs/design/references/README.md) demonstrate the interaction with fixed sample words; visual treatment and level-based selection rules remain unresolved.
+Owner clarification, 2026-12-05: contextual translation starts off. While it is off, emphasize selected Spanish words according to the learner's level. Turning contextual translation on hides those highlights; turning it off restores them. Literal translation and context remain independent. The [word-highlight proposals](../../docs/design/references/README.md) demonstrate the interaction with fixed sample words; owner subsequently selected Pink edge geometry in brand rose `#DF9B96`; level-based selection rules remain unresolved. Song title and artist belong in the top bar beside the original logo symbol. See the latest selected refinement in the design reference index.
 
 ## Evidence
 
