@@ -5,7 +5,11 @@ date: 2026-12-01
 
 # Sentence context is standard input for word processing
 
-## Decision
+## Scope update — 2026-12-05
+
+The [two-stage lexical enrichment decision](../lexical-ai-workflow.md) supersedes the blanket sentence requirement below for reusable dictionary enrichment. Identity recovery now receives original sentences (v2); lexical review runs without sentences. Context remains necessary when selecting the reading used in an occurrence. Historical retention claims below are also subject to the later user/admin translation-storage decision.
+
+## Original decision
 
 Explicit user direction on 2026-12-01, prompted by `saoko`, `apretao`, `apretadito` and `apretaito`: **processing a word/token from learning material carries its original containing sentence and identifies the target occurrence. Any AI request interpreting or enriching that word receives this context, not just an isolated spelling or inferred lemma.** This is the standard process, not an exceptional fallback for unusual words.
 

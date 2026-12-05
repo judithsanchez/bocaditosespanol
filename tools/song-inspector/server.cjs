@@ -38,12 +38,19 @@ try {
 	console.error('Inspector compilation failed. Run npm run typecheck for diagnostics.');
 	process.exit(1);
 }
-const { inspectSong, createMorphologyService, KaikkiDictionaryService, ElelexService } = require(
-	resolve(build, 'tools/song-inspector/prepare.js'),
-);
+const {
+	inspectSong,
+	createMorphologyService,
+	KaikkiDictionaryService,
+	ElelexService,
+	EnglishVocabularyService,
+} = require(resolve(build, 'tools/song-inspector/prepare.js'));
 const morphology = createMorphologyService(resolve(root, 'logs/morphology/unimorph-spa.tsv'));
 const dictionaryProvider = new KaikkiDictionaryService();
-const vocabularyProvider = new ElelexService(resolve(root, 'logs/vocabulary/ELELex.tsv'));
+const vocabularyProvider = new EnglishVocabularyService(
+	new ElelexService(resolve(root, 'logs/vocabulary/ELELex.tsv')),
+	resolve(root, 'logs/vocabulary/EFLLex.tsv'),
+);
 const port = Number(process.env.SONG_INSPECTOR_PORT || 4318);
 if (!Number.isSafeInteger(port) || port < 1024 || port > 65535)
 	throw new Error('Invalid inspector port');

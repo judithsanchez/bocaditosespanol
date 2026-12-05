@@ -1,6 +1,6 @@
 # Word-level evidence and AI estimates
 
-Recorded 2026-12-04 at the owner's request. **ELELex evidence implemented for local inspection; level calibration, English proxies and AI execution remain pending.** The categorical AI enums now have strict Zod contracts and inferred types; they do not assign levels or change the curriculum. No Prisma vocabulary model/migration is implemented.
+Recorded 2026-12-04 at the owner's request. **ELELex evidence implemented for local inspection; level calibration and AI execution remain pending; conservative English proxy candidates implemented 2026-12-05.** The categorical AI enums now have strict Zod contracts and inferred types; they do not assign levels or change the curriculum. No Prisma vocabulary model/migration is implemented.
 
 ## Intended behavior
 
@@ -42,4 +42,8 @@ The second enum is a separate optional learner-level guess, not a conversion fro
 
 Evaluate a small owner-reviewed sample containing common/rare words, regional usage and ambiguous meanings. Compare English proxies and AI estimates against available Spanish evidence. Define category boundaries, evidence thresholds and conflict handling before using estimates to filter learner content. Final level scale, CEFR mappings and UI behavior remain open under [product intent](product-intent.md).
 
-Sources, executed checks, licensing and limitations: [vocabulary-level resource investigation](../research/vocabulary-level-resources.md). [Integration task](../tasks/vocabulary-evidence-integration.md) and [contracts](../../lib/contracts/vocabulary/README.md) record the implemented ELELex step. No AI call, English proxy, automatic learner-level assignment or permanent data writer was added. The owner confirmed the project is noncommercial on 2026-12-04; retain source attribution and CC BY-NC-SA 4.0 metadata.
+Sources, executed checks, licensing and limitations: [vocabulary-level resource investigation](../research/vocabulary-level-resources.md). [Integration task](../tasks/vocabulary-evidence-integration.md) and [contracts](../../lib/contracts/vocabulary/README.md) record the implemented ELELex step. The original integration did not add AI or English proxies. The 2026-12-05 fallback below adds candidates only. The owner confirmed the project is noncommercial on 2026-12-04; retain source attribution and CC BY-NC-SA 4.0 metadata.
+
+## English fallback implemented — 2026-12-05
+
+[Fallback task](../tasks/english-vocabulary-fallback.md): EnglishVocabularyService wraps ELELex within enrichVocabulary. Only NOT_FOUND Spanish lemma/POS targets are eligible. Whole Kaikki lexical glosses match exact EFLLex lemma/POS; no substring or definition-word extraction, synonym splitting, or inferred translation. Distinct source senses remain distinct candidate evidence. No English frequency is copied into Spanish measurements or converted into a Spanish level. Source failure does not masquerade as a Spanish miss. Zod validates raw rows, mapped candidates and exact missing-target coverage. UI presents English tables separately; no database migration/writer or AI call.

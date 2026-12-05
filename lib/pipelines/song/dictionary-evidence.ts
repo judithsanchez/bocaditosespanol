@@ -18,6 +18,13 @@ export function dictionarySeeds(
 			...source.occurrences
 				.filter((o) => !o.displayOnlyReason)
 				.map((o) => o.surface.normalize('NFC').toLocaleLowerCase('es')),
+			...(morphology?.forms.flatMap((f) =>
+				f.sources.flatMap((s) =>
+					s.analyses.flatMap((a) =>
+						a.components.map((c) => c.lemma.normalize('NFC').toLocaleLowerCase('es')),
+					),
+				),
+			) ?? []),
 			...(morphology?.paradigms.map((p) => p.lemma.normalize('NFC')) ?? []),
 		]),
 	].sort((a, b) => a.localeCompare(b, 'es'));

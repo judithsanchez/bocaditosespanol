@@ -1,3 +1,4 @@
+import { englishProxyReportSchema } from './english-proxy-report';
 import { z } from 'zod';
 import { vocabularyEvidenceSchema } from './evidence';
 
@@ -26,9 +27,29 @@ export const vocabularyReportSchema = z
 			})
 			.strict(),
 		entries: z.array(vocabularyEvidenceSchema),
+		englishFallback: englishProxyReportSchema.optional(),
 	})
 	.strict()
 	.superRefine((v, ctx) => {
+		if (v.englishFallback) {
+			const missing = new Set(
+				v.entries
+					.filter((e) => e.state === 'NOT_FOUND')
+					.map((e) => JSON.stringify([e.lemma, e.partOfSpeech])),
+			);
+			const returned = v.englishFallback.entries.map((e) =>
+				JSON.stringify([e.lemma, e.partOfSpeech]),
+			);
+			if (
+				returned.length !== missing.size ||
+				new Set(returned).size !== missing.size ||
+				returned.some((k) => !missing.has(k))
+			)
+				ctx.addIssue({
+					code: 'custom',
+					message: 'English fallback must cover exactly the Spanish misses',
+				});
+		}
 		if ((v.state === 'AVAILABLE') !== (v.reason === null))
 			ctx.addIssue({ code: 'custom', message: 'Source availability mismatch' });
 		if (v.entries.some((e) => (e.state === 'SOURCE_UNAVAILABLE') !== (v.state === 'UNAVAILABLE')))

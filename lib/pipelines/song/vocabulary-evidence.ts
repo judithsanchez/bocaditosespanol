@@ -6,7 +6,7 @@ import { lexicalKey } from '../../contracts/shared/lexical-key';
 import { checkCancellation, SongProcessingError } from './errors';
 
 export interface VocabularyEnricher {
-	analyze(targets: VocabularyTarget[]): Promise<unknown>;
+	analyze(targets: VocabularyTarget[], dictionary?: DictionaryEvidence | null): Promise<unknown>;
 }
 const key = (t: VocabularyTarget) => JSON.stringify([t.lemma, t.partOfSpeech]);
 export function vocabularyTargets(
@@ -37,7 +37,12 @@ export async function enrichVocabulary(
 	checkCancellation(signal);
 	const targets = vocabularyTargets(morphology, dictionary);
 	try {
-		const report = vocabularyReportSchema.parse(await provider.analyze(structuredClone(targets)));
+		const report = vocabularyReportSchema.parse(
+			await provider.analyze(
+				structuredClone(targets),
+				dictionary ? structuredClone(dictionary) : null,
+			),
+		);
 		checkCancellation(signal);
 		const returned = new Set(report.entries.map(key));
 		if (returned.size !== targets.length || targets.some((t) => !returned.has(key(t))))

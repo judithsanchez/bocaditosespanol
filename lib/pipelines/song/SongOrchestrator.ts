@@ -1,3 +1,5 @@
+import type { ClarificationReport } from '../../contracts/clarification/report';
+import { reconcileClarification } from './clarification';
 import { z } from 'zod';
 import { type ActivityResponse } from '../../contracts/activity/response';
 import { toActivityResponse } from '../../contracts/activity/to-activity-response';
@@ -51,6 +53,7 @@ export class SongOrchestrator {
 		CataloguePlan,
 		{ snapshot: CataloguePlan; generation: number }
 	>();
+	private clarificationReports = new WeakMap<PreparedSource, ClarificationReport>();
 	private generation = 0;
 	private readonly analysisVersion: string;
 	constructor(
@@ -61,6 +64,7 @@ export class SongOrchestrator {
 	}
 	clear(): void {
 		this.generation++;
+		this.clarificationReports = new WeakMap();
 		this.sourceCache.clear();
 		this.lessonCache.clear();
 		this.plans = new WeakMap();
@@ -107,7 +111,14 @@ export class SongOrchestrator {
 				)
 			: null;
 		if (generation !== this.generation) throw new SongProcessingError('CANCELLED');
-		return { source, ...morphology, dictionaryEvidence, vocabularyEvidence };
+		const clarification = reconcileClarification(
+			source,
+			this.dictionary,
+			morphology.report,
+			dictionaryEvidence,
+		);
+		this.clarificationReports.set(source, clarification);
+		return { source, ...morphology, dictionaryEvidence, vocabularyEvidence, clarification };
 	}
 
 	planCatalogue(
@@ -127,6 +138,7 @@ export class SongOrchestrator {
 				request.requestId,
 				request.songId,
 				source.sentences.map((s) => s.sentenceId),
+				this.clarificationReports.get(source),
 			),
 		};
 		this.cataloguePlans.set(plan, { snapshot: structuredClone(plan), generation: this.generation });
@@ -182,6 +194,7 @@ export class SongOrchestrator {
 					request.requestId,
 					request.songId,
 					source.sentences.map((s) => s.sentenceId),
+					this.clarificationReports.get(source),
 				),
 			};
 		if (selection.state === 'NO_SUITABLE_EXCERPT')
@@ -197,6 +210,7 @@ export class SongOrchestrator {
 			request.requestId,
 			request.songId,
 			selection.sentenceIds,
+			this.clarificationReports.get(source),
 		);
 		const key = memoryKey({
 			songId: request.songId,

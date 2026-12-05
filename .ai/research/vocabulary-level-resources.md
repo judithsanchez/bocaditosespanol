@@ -37,3 +37,9 @@ Rechecked the official ELELex download page, TSV and [FreeLing tag manual](https
 The public file is pinned at SHA-256 `87a28dc6d3c5c2344883698f7bc77e259bd42212446ac2b52761a3fc8f5f26cf`. Full-file parsing found 14,290 rows, one invalid row and 21 distinct excluded tag labels. Native rows sharing lemma/POS remain separate; no aggregation into sense evidence. Actual lookups find verb entries for `ver`/`venir`, separate noun/interjection entries for `mujer`, and an adverb entry for `fuera`; `fuera` as verb and `gabán` as noun remain NOT_FOUND. These are lookup checks, not a Spanish-wide quality benchmark.
 
 The owner confirms this project is noncommercial. Source/attribution/license metadata is preserved. No English proxy ingestion, AI estimates, calibrated commonness/level categories or C2 values are generated. [Runtime contracts](../../lib/contracts/vocabulary/README.md).
+
+## EFLLex inspected — 2026-12-05
+
+Official [download](https://cental.uclouvain.be/cefrlex/efllex/download/) and linked TSV verified. Actual 15,281 data rows, SHA-256 d046ce406ce1dbe23292b2d7e0a18e36c6d2f490b7e09edf3173ca8b5f019645. The website advertises 15,280. Header includes aggregate columns plus individual source-book counts; keep only aggregates. Counts are decimal strings with integral values. Whole-file validation succeeds.
+
+Actual source example: ELELex lacks gabán/NOUN; Kaikki has separate glosses overcoat and maguari stork. EFLLex has overcoat/NN, C1 frequency 0.9086 in one document, overall frequency 0.0678. This establishes a candidate English measurement, not Spanish C1 difficulty or a contextual sense selection. [Implementation task](../tasks/english-vocabulary-fallback.md).

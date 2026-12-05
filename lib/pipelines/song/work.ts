@@ -1,3 +1,5 @@
+import type { ClarificationReport } from '../../contracts/clarification/report';
+import type { ClarificationForm } from '../../contracts/clarification/form';
 import {
 	activityAnalysisInputSchema,
 	type ActivityAnalysisInput,
@@ -12,6 +14,7 @@ import { parse, requireCondition, SongProcessingError } from './errors';
 import type { PreparedSource } from './source';
 
 export interface AnalysisWork {
+	reconciledForms: ClarificationForm[];
 	input: ActivityAnalysisInput;
 	// Full snapshots are for local validation. Do not send paradigms/evidence wholesale to AI.
 	dictionary: DictionaryWrite[];
@@ -37,6 +40,7 @@ export function planAnalysis(
 	requestId: string,
 	songId: string,
 	sentenceIds: string[],
+	clarification?: ClarificationReport,
 ): AnalysisWork {
 	const selected = new Set(sentenceIds);
 	requireCondition(
@@ -47,6 +51,16 @@ export function planAnalysis(
 	);
 	const occurrences = source.occurrences.filter((o) => selected.has(o.sentenceId));
 	const planned = dictionary.plan(occurrences);
+	const selectedOccurrences = new Set(occurrences.map((o) => o.occurrenceId));
+	const reconciledForms = (clarification?.forms ?? [])
+		.map((f) => ({
+			...f,
+			occurrenceIds: f.occurrenceIds.filter((id) => selectedOccurrences.has(id)),
+		}))
+		.filter((f) => f.occurrenceIds.length);
+	const evidenceByOccurrence = new Map(
+		reconciledForms.flatMap((f) => f.occurrenceIds.map((id) => [id, f] as const)),
+	);
 	const input = parse(activityAnalysisInputSchema, {
 		requestId,
 		songId,
@@ -69,6 +83,17 @@ export function planAnalysis(
 	const contextualOccurrenceIds = occurrences
 		.filter((o) => {
 			if (o.displayOnlyReason) return false;
+			const evidence = evidenceByOccurrence.get(o.occurrenceId);
+			if (evidence)
+				return evidence.reasons.some((r) =>
+					[
+						'MISSING_REQUIRED',
+						'CONTEXT_SELECTION',
+						'EVIDENCE_DISAGREEMENT',
+						'MARKED_FORM',
+						'UNMAPPED_ANALYSIS',
+					].includes(r),
+				);
 			const match = dictionary.lookupOccurrence(o);
 			return match.entryIds.length !== 1 || match.analysisIds.length > 1;
 		})
@@ -105,6 +130,7 @@ export function planAnalysis(
 			reciprocal: { state: 'UNKNOWN' },
 		}));
 	return {
+		reconciledForms,
 		input,
 		contextInput,
 		contextCandidates,
@@ -113,7 +139,11 @@ export function planAnalysis(
 		dictionary: planned.dictionary,
 		lexical: planned.lexical,
 		morphologyEntryIds: planned.morphology,
-		unresolvedForms: planned.unresolved,
+		unresolvedForms: clarification
+			? reconciledForms
+					.filter((f) => f.reasons.includes('MISSING_REQUIRED'))
+					.map((f) => ({ surface: f.form, occurrenceIds: f.occurrenceIds }))
+			: planned.unresolved,
 		contextualOccurrenceIds,
 	};
 }
@@ -167,6 +197,12 @@ export function batchLessonWork(work: AnalysisWork, limitsInput: unknown): Analy
 		const candidateIds = new Set(contextOccurrences.flatMap((o) => o.candidateAnalysisIds));
 		return {
 			...work,
+			reconciledForms: work.reconciledForms
+				.map((f) => ({
+					...f,
+					occurrenceIds: f.occurrenceIds.filter((id) => occurrenceIds.has(id)),
+				}))
+				.filter((f) => f.occurrenceIds.length),
 			input: { ...work.input, sentences, occurrences },
 			dictionary: index.snapshot(entryIds),
 			contextInput: { ...work.contextInput, sentences, occurrences: contextOccurrences },

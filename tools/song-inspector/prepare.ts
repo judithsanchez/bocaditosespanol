@@ -13,6 +13,7 @@ import {
 import type { DictionaryEnricher } from '../../lib/pipelines/song/dictionary-evidence';
 import type { MorphologyAnalyzer } from '../../lib/pipelines/song/morphology';
 import type { VocabularyEnricher } from '../../lib/pipelines/song/vocabulary-evidence';
+export { EnglishVocabularyService } from '../../lib/linguistics/EnglishVocabularyService';
 export { ElelexService } from '../../lib/linguistics/ElelexService';
 export { createMorphologyService };
 export { KaikkiDictionaryService } from '../../lib/linguistics/KaikkiDictionaryService';
@@ -45,8 +46,17 @@ export async function inspectSong(
 	if (adapted.recordId === 25101990) {
 		const countIn = initial.text.indexOf('One, two, three, four');
 		const vocal = initial.text.indexOf('(wuh)');
+		// Reviewed English passages for this record, applied to occurrences, not a global word list.
+		const englishPassages = [...initial.text.matchAll(/I like to live in América/gu)].map((m) => ({
+			start: m.index!,
+			end: m.index! + m[0].length,
+		}));
+
 		for (const word of initial.occurrences) {
-			if (countIn >= 0 && word.sourceStart >= countIn && word.sourceEnd <= countIn + 21) {
+			if (
+				(countIn >= 0 && word.sourceStart >= countIn && word.sourceEnd <= countIn + 21) ||
+				englishPassages.some((span) => word.sourceStart >= span.start && word.sourceEnd <= span.end)
+			) {
 				defaults.push({ start: word.sourceStart, end: word.sourceEnd, reason: 'FOREIGN_LANGUAGE' });
 			} else if (vocal >= 0 && word.sourceStart > vocal && word.sourceEnd < vocal + 5) {
 				defaults.push({ start: word.sourceStart, end: word.sourceEnd, reason: 'VOCALIZATION' });
@@ -81,6 +91,7 @@ export async function inspectSong(
 			},
 		);
 		return {
+			clarification: lexical?.clarification ?? null,
 			vocabularyEvidence: lexical?.vocabularyEvidence ?? null,
 			dictionaryEvidence: lexical?.dictionaryEvidence ?? null,
 			morphology: morphologyReport,

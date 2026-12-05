@@ -4,9 +4,14 @@ Task files are the source of truth for work status. This board is a small naviga
 
 | Task | Status | Purpose |
 | --- | --- | --- |
+| [Contextual identity comparison](contextual-identity-comparison.md) | in-progress | Contextual contracts and three-model round-1 comparison |
+| [Identity routing correction](identity-routing-fix.md) | done | Preserve compound analyses and exclude reviewed English occurrences |
+| [Lexical AI stages](lexical-ai-stages.md) | done | Two-stage contracts, prompts and three-token preview |
+| [Clarification counts](clarification-counts.md) | done | Reconcile source evidence before counting work |
 | [Translation storage contracts](translation-storage-contracts.md) | done | Separate user cache and admin-only source/run history |
 | [Claude Code translation comparison](claude-code-translation-comparison.md) | done | Compared authorized Codex alternative with preserved Sonnet API output |
 | [Translation model comparison](translation-model-comparison.md) | done | Compare API-structured translations, timing and costs |
+| [English vocabulary fallback](english-vocabulary-fallback.md) | done | Inspect English proxy candidates for Spanish vocabulary misses |
 | [Clean mapped word inspection](inspector-data-cleanup.md) | done | Compact readable UI, dictionary failure recovery and persistence-boundary verification |
 | [Vocabulary evidence integration](vocabulary-evidence-integration.md) | done | Add validated ELELex lemma/POS evidence to shared enrichment and inspector |
 | [Documented grammar tag mappings](grammar-tag-audit.md) | done | Audit provider tags, extend Zod grammar and validate deterministic mappings |

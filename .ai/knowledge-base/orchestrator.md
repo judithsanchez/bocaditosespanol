@@ -32,3 +32,7 @@ Verification: [morphology boundaries](../tasks/morphology-contract-boundaries.md
 ## Separate workflow decision — 2026-12-05
 
 Non-AI enrichment and AI translation are separately triggered paths, not a required serial pipeline. [User/admin translation workflows](decisions/translation-workflows.md) define API plus browser-cache user execution versus headless subscription plus isolated database admin history. Prior memory-only target statements are superseded for those paths; current runtime remains unchanged.
+
+## Clarification planning — verified 2026-12-05
+
+`prepareLexicon` reconciles accepted dictionary records and transient morphology/Kaikki evidence into [clarification contracts](../../lib/contracts/clarification/README.md). Plans on that prepared source use reconciled missing/context/review reasons; provider failures and unchecked sources are separate. The inspector exposes clickable category counts. Evidence does not become accepted dictionary data or guarantee contextual correctness.

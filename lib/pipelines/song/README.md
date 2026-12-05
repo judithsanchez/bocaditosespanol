@@ -125,3 +125,7 @@ Still required for production: source ingestion, evaluated segmentation/language
 `dictionary-evidence.ts` validates provider results with the shared evidence schema and checks requested seed coverage. Bad reports fail with a content-free error; cleared/cancelled runs cannot return completed evidence. Individual lookup failures/misses remain in the report alongside successes. Reuse is owned by the injected provider and survives a coordinator's per-run cleanup; explicitly clear provider caches when disposing the session.
 
 The report retains all source senses, POS alternatives and supplementary forms. It does not publish accepted dictionary entries or infer sentence meaning. No new Prisma model is needed for this transient evidence. See the [Kaikki provider notes](../../../.ai/knowledge-base/dependencies/kaikki.md).
+
+## Reconciled clarification planning
+
+`prepareLexicon` now returns [clarification evidence](../../contracts/clarification/README.md). Plans created from that prepared source use it to distinguish lexical gaps, contextual alternatives, reviews and retries. `reconciledForms` carries source candidates separately from accepted analysis IDs. Legacy accepted-dictionary-only callers still need to supply enrichment to use these counts.

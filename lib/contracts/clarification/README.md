@@ -1,0 +1,9 @@
+# Clarification evidence
+
+[form.ts](form.ts) and [report.ts](report.ts) define inferred TypeScript types and strict runtime schemas for transient reconciliation. [Reconciler](../../pipelines/song/clarification.ts) joins accepted records, observed morphology and exact lemma/POS lexical glosses. Source-only evidence never becomes an accepted dictionary entry.
+
+Minimum readiness requires POS and English meanings for each retained lemma/POS candidate. Missing optional grammar is allowed. Context selection counts occurrences with competing lemma/POS or incompatible known grammar alternatives, not the number of glosses. Disjoint known readings across tools are potential disagreements, not proven errors. Mapped compound/clitic readings retain ordered components and their grammar/meanings in decomposition.ts; components are not competing whole-word identities. Multiple compound readings can still need contextual selection. Marked spelling and genuinely unmapped evidence require review. Failed sources go to retry; absent/partial/skipped dictionary checks stay unchecked instead of being declared lexical gaps. Categories overlap.
+
+Counts use eligible occurrences and normalized case-insensitive, accent-preserving written forms. Exclusions follow explicit occurrence routing, not automatic language detection. This cannot detect a single confidently wrong analysis or all sentence agreement errors. Admin/AI-authored issue flags remain future work.
+
+`prepareLexicon` returns the report. Subsequent plans on that prepared source use reconciled work instead of empty-dictionary misses. Accepted IDs and source candidates remain distinct; source evidence is not yet publishable activity/dictionary data. Source-only callers without enrichment retain the accepted-dictionary-only planner behavior. No automatic AI calls or persistence.

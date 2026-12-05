@@ -74,6 +74,9 @@
 							if (ref.lookupAllowed)
 								queue.push({ word: ref.word, relation: `${ref.kind} reference from ${row.word}` });
 			}
+			g.englishProxies = (data.vocabularyEvidence?.englishFallback?.entries || []).filter((e) =>
+				vocabularyTargets.has(JSON.stringify([e.lemma, e.partOfSpeech])),
+			);
 			g.vocabulary = (data.vocabularyEvidence?.entries || []).filter((e) =>
 				vocabularyTargets.has(JSON.stringify([e.lemma, e.partOfSpeech])),
 			);

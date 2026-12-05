@@ -5,3 +5,6 @@ export * from './report';
 export * from './ai-commonness';
 export * from './ai-level';
 export * from './ai-estimate';
+export * from './english-proxy';
+export * from './english-proxy-entry';
+export * from './english-proxy-report';

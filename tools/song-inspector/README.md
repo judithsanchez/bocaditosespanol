@@ -45,3 +45,13 @@ The future [dictionary write contract](../../lib/contracts/dictionary/write.ts) 
 Run `npm run typecheck`, `npm run format:check` and `npm run check:structure`. Current evidence: [UI/data cleanup task](../../.ai/tasks/inspector-data-cleanup.md). Historical layouts remain in Git/task history, not parallel implementations.
 
 Remove this directory, the inspect:song script and its tsconfig include when no longer needed. The shared pipeline remains independent. This UI does not implement product playback, video synchronization or contextual AI.
+
+## English vocabulary fallback
+
+ELELex misses are checked against pinned EFLLex through whole Kaikki lexical glosses and matching POS. Inspect `gabán` for `overcoat`: the table shows English frequencies and document counts, while Spanish level stays unassigned. Candidates retain dictionary entry/sense references; no contextual sense is selected. Setup installs both datasets. No AI calls or persistent song data are introduced.
+
+## Clarification counts — 2026-12-05
+
+Clickable counters and word-card reasons use the shared [reconciled report](../../lib/contracts/clarification/README.md), not empty accepted-dictionary matches. Counts overlap; minimum lexical evidence is not dictionary acceptance. Exact lemma/POS joins avoid assigning another reading’s gloss. Unresolved reference chains can remain gaps. No automatic sentence agreement checker or admin/AI issue-writing system exists yet.
+
+The default AI clarification candidates view combines actionable reasons per written form without double-counting. It displays sentence context and links to full word details; it does not execute AI. Search is a single written-word substring search in the word/candidate lists. The source-processing diagram follows results instead of separating controls from results.

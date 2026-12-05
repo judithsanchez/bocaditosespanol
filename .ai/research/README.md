@@ -7,7 +7,7 @@ Save reusable investigations here: external APIs, platform behavior, technical o
 | Investigation | Status | Last checked |
 | --- | --- | --- |
 | [Grammar tag mappings](grammar-tag-mappings.md): official Spanish tag inventory, canonical fields and unresolved source combinations | implemented and verified against pinned dataset | 2026-12-04 |
-| [Vocabulary-level resources](vocabulary-level-resources.md): ELELex sample inspection, English proxy candidates and AI estimate proposal | ELELex evidence integrated; English proxies and calibration pending | 2026-12-04 |
+| [Vocabulary-level resources](vocabulary-level-resources.md): ELELex sample inspection, English proxy candidates and AI estimate proposal | ELELex and English proxy candidates integrated; calibration pending | 2026-12-04 |
 | [External provider contracts](provider-contract-sources.md): OpenAPI availability, source formats and runtime validation | researched; uniform provider contracts implemented locally | 2026-12-04 |
 | [Kaikki Spanish dictionary](kaikki-spanish-dictionary.md): keyless access, sample probes, meaning-contract fit, raw import and licensing | scoped research complete; source adopted in automatic flow; raw-dump evaluation pending | 2026-12-04 |
 | [Database viewers](database-viewers.md): transient inspection versus row/SQL/schema exploration | local inspector implemented; database viewers recommended, not installed | 2026-12-04 |

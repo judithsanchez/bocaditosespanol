@@ -157,6 +157,35 @@
 					),
 				);
 			card.append(heading);
+			const clarification = data.clarification?.forms.find((f) => f.form === group.key);
+			if (clarification) {
+				const labels = {
+					MISSING_REQUIRED: 'Missing required lexical information',
+					CONTEXT_SELECTION: 'Needs contextual selection',
+					EVIDENCE_DISAGREEMENT: 'Potential source disagreement',
+					MARKED_FORM: 'Marked spelling to review',
+					UNMAPPED_ANALYSIS: 'Unmapped analysis to review',
+					PROVIDER_RETRY: 'Provider retry needed',
+					NOT_CHECKED: 'Not fully checked',
+				};
+				card.append(
+					el(
+						'p',
+						clarification.minimumReady
+							? 'POS and English meanings available'
+							: 'Missing: ' + clarification.missing.map((x) => pretty(x)).join(', '),
+					),
+				);
+				for (const reason of clarification.reasons) card.append(pill(labels[reason]));
+				const seenParts = new Set();
+				for (const d of clarification.decompositions || []) {
+					const parts = d.components.map((c) => c.lemma).join(' + ');
+					if (seenParts.has(parts)) continue;
+					seenParts.add(parts);
+					card.append(el('p', 'Recognized components: ' + parts));
+				}
+			}
+
 			const columns = el('div', undefined, 'word-columns'),
 				grammar = section('Grammar'),
 				meanings = section('English meanings', 'Kaikki');
@@ -340,6 +369,63 @@
 					}
 				}
 				card.append(vocab);
+			}
+			for (const proxy of group.englishProxies || []) {
+				const box = section('English vocabulary proxy', 'EFLLex');
+				box.append(el('h4', `${proxy.lemma} · ${pretty(proxy.partOfSpeech)} · No ELELex match`));
+				if (!proxy.candidates.length)
+					box.append(
+						el(
+							'p',
+							proxy.state === 'SOURCE_UNAVAILABLE'
+								? 'English dataset unavailable. Run setup:vocabulary.'
+								: 'No whole dictionary gloss with matching English part of speech found.',
+							'muted',
+						),
+					);
+				for (const candidate of proxy.candidates) {
+					box.append(
+						el('h4', `${proxy.lemma} → ${candidate.englishLemma}`),
+						el('span', 'English evidence · candidate', 'pill'),
+					);
+					const explanation = el(
+						'p',
+						`Kaikki gloss: “${candidate.sourceGloss}” · matching part of speech`,
+						'muted',
+					);
+					explanation.title = `Entry ${candidate.dictionaryEntryKey} · sense ${candidate.dictionarySenseKey} · EFLLex row ${candidate.sourceRow} (${candidate.nativeTag})`;
+					box.append(explanation);
+					box.append(
+						add(
+							el('div', undefined, 'table-scroll'),
+							table(
+								['', 'A1', 'A2', 'B1', 'B2', 'C1', 'Total'],
+								[
+									[
+										'Frequency',
+										...['A1', 'A2', 'B1', 'B2', 'C1', 'total'].map(
+											(l) => candidate.distribution[l].normalizedFrequency,
+										),
+									],
+									[
+										'Documents',
+										...['A1', 'A2', 'B1', 'B2', 'C1', 'total'].map(
+											(l) => candidate.distribution[l].documentCount,
+										),
+									],
+								],
+							),
+						),
+					);
+				}
+				box.append(
+					el(
+						'p',
+						'English learning-material frequencies; Spanish level remains unassigned.',
+						'muted',
+					),
+				);
+				card.append(box);
 			}
 			return card;
 		}

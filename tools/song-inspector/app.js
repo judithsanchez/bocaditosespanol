@@ -2,7 +2,7 @@
 let data = null,
 	words = [],
 	busy = false,
-	viewMode = 'sentences';
+	viewMode = 'candidates';
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => {
 	const n = document.createElement(tag);
@@ -107,27 +107,29 @@ function render() {
 				document.createTextNode(` ${label}`),
 			),
 		);
+	const queue = clarificationQueue();
+	$('ai-candidates').textContent = `AI round 1 (${queue.length})`;
+	$('ai-candidates').setAttribute('aria-pressed', String(viewMode === 'candidates'));
+	$('waiting-checks').textContent = `Waiting for checks (${waitingQueue().length})`;
+	$('waiting-checks').setAttribute('aria-pressed', String(viewMode === 'waiting'));
 	$('sentences').setAttribute('aria-pressed', String(viewMode === 'sentences'));
 	$('word-list').setAttribute('aria-pressed', String(viewMode === 'words'));
 	$('view-help').textContent =
 		viewMode === 'sentences'
 			? 'Hover for meanings. Select a word for grammar and occurrences.'
 			: 'Meanings, grammar and occurrences for each written word.';
+	if (viewMode === 'candidates' || viewMode === 'waiting') {
+		renderCandidates(viewMode === 'waiting' ? waitingQueue() : queue);
+		return;
+	}
 	if (viewMode === 'sentences') {
-		const result = sentenceReader.render(
-			data.source,
-			words,
-			$('search').value,
-			$('search-scope').value,
-		);
+		const result = sentenceReader.render(data.source, words, $('search').value, 'word');
 		$('view').append(result.host);
 		$('result-count').textContent =
 			`${data.source.sentences.length} sentences${$('search').value.trim() ? ` · ${result.matches} matches` : ''}`;
 		return;
 	}
-	const found = words.filter((g) =>
-		wordView.matches(g, $('search').value, $('search-scope').value),
-	);
+	const found = words.filter((g) => matchesWord(g.key));
 	$('result-count').textContent = `${found.length} word${found.length === 1 ? '' : 's'}`;
 	for (const group of found.slice(0, visibleLimit)) $('view').append(cards.wordCard(group));
 	if (found.length > visibleLimit)
@@ -144,15 +146,20 @@ $('search').oninput = () => {
 	visibleLimit = 12;
 	render();
 };
-$('search-scope').onchange = () => {
-	visibleLimit = 12;
-	const exact = $('search-scope').value === 'word';
-	$('search-label').textContent = exact ? 'Search word' : 'Search meanings and grammar';
-	$('search').placeholder = exact ? 'e.g. por, ven, acá…' : 'Meaning, lemma or grammar…';
-	render();
-};
 $('sentences').onclick = () => {
 	viewMode = 'sentences';
+	render();
+};
+$('ai-candidates').onclick = () => {
+	viewMode = 'candidates';
+	$('search').value = '';
+	visibleLimit = 12;
+	render();
+};
+$('waiting-checks').onclick = () => {
+	viewMode = 'waiting';
+	visibleLimit = 12;
+	$('search').value = '';
 	render();
 };
 $('word-list').onclick = () => {
@@ -184,3 +191,120 @@ window.addEventListener('pagehide', () => {
 });
 render();
 process();
+
+function matchesWord(word) {
+	const normalize = (value) => value.normalize('NFC').toLocaleLowerCase('es').replaceAll('’', "'");
+	return normalize(word).includes(normalize($('search').value.trim()));
+}
+// Mirror planIdentityRecovery: provider gaps wait; known composed readings are recognized.
+function waitingQueue() {
+	return (data?.clarification?.forms || []).filter((row) =>
+		row.reasons.some((r) => ['PROVIDER_RETRY', 'NOT_CHECKED'].includes(r)),
+	);
+}
+function clarificationQueue() {
+	return (data?.clarification?.forms || []).filter(
+		(row) =>
+			!row.reasons.some((r) => ['PROVIDER_RETRY', 'NOT_CHECKED'].includes(r)) &&
+			((!row.candidates.length && !(row.decompositions || []).length) ||
+				row.reasons.includes('MARKED_FORM')),
+	);
+}
+function renderCandidates(queue) {
+	const waiting = viewMode === 'waiting';
+	const totalOccurrences = new Set(queue.flatMap((row) => row.occurrenceIds)).size;
+	$('view-help').textContent = waiting
+		? 'Provider failures or incomplete checks. These words are held out of AI round 1.'
+		: 'First AI round: identify unknown words, names and shortened spellings. No AI has run.';
+
+	const visible = queue.filter((row) => matchesWord(row.form));
+	$('result-count').textContent =
+		`${visible.length} of ${queue.length} words · ${totalOccurrences} occurrences`;
+
+	for (const row of visible) {
+		const card = el('article', undefined, 'clarification-card');
+		const heading = el('div', undefined, 'word-heading');
+		heading.append(
+			el('h2', row.form),
+			el(
+				'span',
+				`${row.occurrenceIds.length} occurrence${row.occurrenceIds.length === 1 ? '' : 's'}`,
+				'pill',
+			),
+		);
+		heading.append(button('All word information', () => openCandidate(row.form)));
+		card.append(heading);
+		const list = el('ul', undefined, 'clarification-reasons');
+		if (waiting) {
+			if (row.reasons.includes('PROVIDER_RETRY'))
+				list.append(
+					el(
+						'li',
+						'Provider retry needed' +
+							(row.failedSources.length ? ': ' + row.failedSources.join(', ') : ''),
+					),
+				);
+			if (row.reasons.includes('NOT_CHECKED')) list.append(el('li', 'Source checks incomplete'));
+		} else {
+			list.append(
+				el(
+					'li',
+					row.reasons.includes('MARKED_FORM')
+						? 'Identify the standard spelling'
+						: 'No lexical identity found — may be a name or unknown form',
+				),
+			);
+		}
+		card.append(list);
+
+		const ids = new Set(row.occurrenceIds),
+			sentences = new Map();
+		for (const occurrence of data.source.occurrences.filter((o) => ids.has(o.occurrenceId))) {
+			if (!sentences.has(occurrence.sentenceId)) sentences.set(occurrence.sentenceId, []);
+			sentences.get(occurrence.sentenceId).push(occurrence);
+		}
+		const occurrenceList = el('div');
+		occurrenceList.hidden = true;
+		const toggle = button(`▸ Occurrences (${row.occurrenceIds.length})`, () => {
+			occurrenceList.hidden = !occurrenceList.hidden;
+			toggle.textContent = `${occurrenceList.hidden ? '▸' : '▾'} Occurrences (${row.occurrenceIds.length})`;
+			toggle.setAttribute('aria-expanded', String(!occurrenceList.hidden));
+		});
+		toggle.className = 'occurrence-toggle';
+		toggle.setAttribute('aria-expanded', 'false');
+		card.append(toggle, occurrenceList);
+		for (const [id, occurrences] of sentences) {
+			const sentence = data.source.sentences.find((s) => s.sentenceId === id);
+			if (!sentence) continue;
+			const line = el('p', undefined, 'occurrence-line');
+			let cursor = 0;
+			for (const occurrence of occurrences.sort((a, b) => a.start - b.start)) {
+				line.append(
+					document.createTextNode(sentence.content.slice(cursor, occurrence.start)),
+					el('mark', sentence.content.slice(occurrence.start, occurrence.end)),
+				);
+				cursor = occurrence.end;
+			}
+			line.append(document.createTextNode(sentence.content.slice(cursor)));
+			occurrenceList.append(line);
+		}
+		$('view').append(card);
+	}
+	if (!visible.length) $('view').append(el('p', 'No words in this queue match your search.'));
+}
+function openCandidate(key) {
+	const word = words.find((w) => w.key === key);
+	if (!word) return;
+	const dialog = el('dialog', undefined, 'token-dialog');
+	const heading = el('div', undefined, 'token-dialog-heading');
+	heading.append(
+		el('h2', key),
+		button('Close', () => dialog.close()),
+	);
+	const body = el('div', undefined, 'token-dialog-body');
+	body.append(cards.wordCard(word));
+	dialog.append(heading, body);
+	dialog.addEventListener('close', () => dialog.remove());
+	document.body.append(dialog);
+	dialog.showModal();
+}

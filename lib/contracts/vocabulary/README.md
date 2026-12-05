@@ -12,6 +12,8 @@ Focused Zod contracts with colocated inferred TypeScript types:
 | [ai-level.ts](ai-level.ts) | Future beginner/intermediate/advanced estimate; not CEFR |
 | [ai-estimate.ts](ai-estimate.ts) | Future labeled AI judgment and model/prompt/date provenance |
 
-ELELex integration supplies measurements only. It does not assign a word level, commonness, sense-level precision or grammatical difficulty. No English proxy or AI invocation is implemented. The AI contract is a future output shape, not a calibrated classifier or acceptance policy. No automatic migration or permanent vocabulary writer exists.
+ELELex integration supplies measurements only. It does not assign a word level, commonness, sense-level precision or grammatical difficulty. English proxy candidates are implemented for Spanish misses; AI invocation remains pending. The AI contract is a future output shape, not a calibrated classifier or acceptance policy. No automatic migration or permanent vocabulary writer exists.
 
 [Source contract](../providers/elelex/README.md) · [Research and limits](../../../.ai/research/vocabulary-level-resources.md) · [All contracts](../README.md).
+
+English fallback contracts: [candidate](english-proxy.ts), [entry](english-proxy-entry.ts), [report](english-proxy-report.ts). [EFLLex source contract](../providers/efllex/README.md).

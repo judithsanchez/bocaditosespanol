@@ -10,6 +10,7 @@ All external integrations use a provider folder containing raw validation schema
 | UniMorph | Pinned local TSV dataset | [Raw row](unimorph/raw/row.ts), [field](unimorph/raw/field.ts) | [upstream.json](unimorph/upstream.json) |
 | LRCLIB | HTTP JSON lyric record | [Raw record](lrclib/raw/record.ts) | [upstream.json](lrclib/upstream.json) |
 | Kaikki | HTTP JSONL dictionary records | [Raw entry](kaikki/raw/entry.ts), [mapped evidence](kaikki/entry.ts), [all files](kaikki/README.md) | [upstream.json](kaikki/upstream.json) |
+| EFLLex | Pinned TSV dataset | [Raw row](efllex/raw/row.ts), [mapping rules](efllex/README.md) | [upstream.json](efllex/upstream.json) |
 | ELELex | Pinned quoted TSV dataset | [Raw row](elelex/raw/row.ts), [all files](elelex/README.md) | [upstream.json](elelex/upstream.json) |
 | Anthropic | Official SDK Messages response | [SDK types](anthropic/sdk-types.ts), [raw envelope](anthropic/raw/message.ts), [raw usage](anthropic/raw/usage.ts), [all files](anthropic/README.md) | [upstream.json](anthropic/upstream.json) |
 
