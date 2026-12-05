@@ -25,7 +25,15 @@ The keyboard, hints and restart are functional local mock interactions with one 
 
 Current palette values in the mock: background `#272220`, text `#FAEFDC`, keys `#39302C`, rose controls `#DF9B96`, rose underlines `#D69791`, balloon rose `#D79591`. Correct and incorrect keys also carry check/cross marks. Colors are working references, not final tokens. SVG fills were adjusted in preview copies; original paths and logo lettering were preserved.
 
-## Further explorations — not yet selected
+## Selected song activity direction
+
+On 2026-12-05, the owner selected **Short accent** in [Quiet layers with excerpt arrows](2026-12-05/song-quiet-navigation.html) ([editable source](2026-12-05/song-quiet-navigation.fragment.html)), then requested commit and push. This named variant is the current song-activity visual reference; Margin rail and Soft surface remain alternatives, not selected designs.
+
+Preserve the original symbol-only logo, compact inline title/artist, right-aligned previous / counter / next group, left-aligned reading layers with short accent separators, and bottom visibility switches. The English interface surrounds Spanish excerpts. Working content type sizes are 22px Spanish, 16px translations and 15px context. The reading group rebalances when layers are hidden. No video, text entry or scrolling is present in this selected mock. The preview starts with translation visible and optional literal/context hidden; default visibility remains a product choice, not separately confirmed by this selection.
+
+This approves a design direction, not production implementation or universal viewport/content support. Retain the recorded sample checks and revisit longer content, smaller heights and enlarged text during implementation.
+
+## Further explorations — historical and alternatives
 
 - [Quiet layers with excerpt arrows](2026-12-05/song-quiet-navigation.html) · [editable source](2026-12-05/song-quiet-navigation.fragment.html). Restores previous/next arrows on either side of the right-aligned 1 / 2 counter, as requested. Both arrows switch synthetic excerpt content and preserve visibility settings; unavailable directions are disabled. Applied to all three quiet-layer alternatives. All-visible first excerpt fits at 320 × 700 and 390 × 700; next/previous navigation checked in each alternative.
 
