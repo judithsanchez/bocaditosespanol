@@ -5,6 +5,7 @@ Use this folder for durable project facts, decisions, constraints, and focused t
 ## Sources and current context
 
 - [Core product intent](product-intent.md): current learner experience, accepted review answers and deliberately deferred UI/curriculum choices.
+- [Song catalogue and activity frontend](../../frontend/README.md): local TypeScript/CSS UI, canonical response contracts, synthetic data and endpoint handoff (2026-12-05).
 - [Website design principles](design-principles.md): phone-first, tap-based, Quiet editorial direction, original artwork and viewport-fitting game screens. [Official UI baseline and tokens](../../docs/design/ui/README.md), with preserved approved mockups (2026-12-05).
 - [Core product review](product-review.md): original questions and owner answers, with reconciliation status.
 - [Database design workshop](database-design.md): proposed diagrams, open questions and agreed decisions for the future Prisma model; not implemented.

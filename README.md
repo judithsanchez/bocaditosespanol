@@ -1,15 +1,16 @@
 # Bocaditos de Español
 
-Spanish-learning backend under refactor. The current flow prepares song lyrics, analyzes Spanish forms with Apertium/UniMorph and collects Kaikki dictionary evidence. A temporary local inspector displays the results. The product frontend remains unimplemented. Local token AI and PostgreSQL dictionary persistence are now integrated.
+Spanish-learning backend under refactor. The current flow prepares song lyrics, analyzes Spanish forms with Apertium/UniMorph and collects Kaikki dictionary evidence. A temporary local inspector displays the results. A local song catalogue and sentence activity now run with synthetic mock data; product endpoints are not connected. Local token AI and PostgreSQL dictionary persistence are now integrated.
 
 ## Project structure
 
+- [`frontend`](frontend/README.md): mock-backed song catalogue and approved Dark/Cream sentence activity.
 - [`lib/pipelines/song`](lib/pipelines/song/README.md): source preparation, injected morphology/dictionary steps, catalogue/lesson planning and validated completion.
 - [`lib/contracts`](lib/contracts/README.md): canonical Zod schemas and inferred TypeScript types.
 - [`lib/linguistics`](lib/linguistics/README.md): Apertium, UniMorph and Kaikki adapters, conservative mapping and memory caches.
 - [`lib/ai`](lib/ai/README.md): direct Claude client and local usage accounting; not yet connected to the song pipeline.
 - [`tools/song-inspector`](tools/song-inspector/README.md): disposable searchable developer UI; source-bearing output stays in memory.
-- [Official UI baseline](docs/design/ui/README.md): CSS tokens, original assets, approved mockups and future frontend specification.
+- [Official UI baseline](docs/design/ui/README.md): CSS tokens, original assets, approved mockups and frontend specification.
 - [`docs/design/database`](docs/design/database/README.md): current PostgreSQL/Prisma design and diagrams; not a deployed database.
 - [Product intent](.ai/knowledge-base/product-intent.md), [knowledge base](.ai/knowledge-base/README.md), [tasks](.ai/tasks/README.md) and [research](.ai/research/README.md): decisions, implementation evidence and remaining work.
 
@@ -29,7 +30,13 @@ npm run audit:morphology
 
 `npm run format` applies the pinned Prettier style to source, scripts and root configuration; `npm run format:check` verifies it without changing files. Formatting excludes generated artifacts and private logs. `npm run check:structure` checks local documentation targets and contract import structure offline.
 
-Focused typecheck: `npm run typecheck:song`. Tests and Jest tooling were removed at the owner’s request on 2026-12-05; do not run or recreate tests without a new request. There is no product web build or deployment command.
+Focused typecheck: `npm run typecheck:song`. Tests and Jest tooling were removed at the owner’s request on 2026-12-05; do not run or recreate tests without a new request. `npm run build` now builds the static frontend; there is no deployment command.
+
+## Song catalogue and activity
+
+Run `npm run dev` and open [Songs](http://127.0.0.1:4326/). Select a sample song, move through its sentences, and toggle Translation, Literal or Context. Change Light/Dark on the catalogue; click the original logo to return there. The activity does not scroll.
+
+`npm run build` writes the static bundle to ignored `dist/frontend/`; `npm run preview` serves that bundle on the same local port (stop the dev server first). No external source, AI or database request is made. The [frontend guide](frontend/README.md) describes the existing Zod contracts and the two loader functions to replace when endpoints are ready.
 
 ## Temporary inspection
 
@@ -58,6 +65,8 @@ The [temporary comparison guide](tools/translation-comparison/README.md) describ
 The [obsolete-project cleanup](.ai/tasks/remove-obsolete-project.md) records current checks and the recovery anchor. The old Gemini steps, JSON services/data, token models and memory-bank diagrams have been removed. They were disconnected from the new processing flow. Current contracts, Prisma design, Claude client, source adapters and inspector remain.
 
 Earlier validation results are dated evidence in the task records, not current failures. Tests were removed on **2026-12-05**. The earlier 266-test result is historical; typechecking, formatting and structural checks remain available. Historical results and retired-test counts belong to the linked task records.
+
+Frontend verification on **2026-12-05** with Node 20.19.0: typechecking, focused formatting, structure checks and the static build passed. Manual browser checks covered both themes and phone layouts. The final global formatting check found issues in concurrently added API files outside the UI change; see the [frontend task](.ai/tasks/song-activity-frontend.md) for the exact scope.
 
 ## Hosting
 

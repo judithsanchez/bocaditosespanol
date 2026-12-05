@@ -95,3 +95,6 @@ $RECYCLE.BIN/
 
 /.local/postgres/
 /lib/generated/prisma/
+
+# Local frontend build
+/dist/

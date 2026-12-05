@@ -1,0 +1,41 @@
+[
+  {
+    "id": "39c7a3b5-4690-52f6-a79f-76805c90ae3d",
+    "youtubeVideoId": "demo-unpublished-1",
+    "title": "Un paseo por la tarde",
+    "artists": [
+      {
+        "id": "6eccf1cf-3ef9-560e-8cb4-1a7ea10e7df9",
+        "name": "Bocaditos"
+      }
+    ],
+    "vocabulary": [],
+    "grammar": null
+  },
+  {
+    "id": "ffa12b6c-9a65-5150-a0f8-c94b60080949",
+    "youtubeVideoId": "demo-unpublished-2",
+    "title": "Café de la mañana",
+    "artists": [
+      {
+        "id": "6eccf1cf-3ef9-560e-8cb4-1a7ea10e7df9",
+        "name": "Bocaditos"
+      }
+    ],
+    "vocabulary": [],
+    "grammar": null
+  },
+  {
+    "id": "60c35d77-2775-5a56-89cb-7c96b129268a",
+    "youtubeVideoId": "demo-unpublished-3",
+    "title": "Luces junto al río",
+    "artists": [
+      {
+        "id": "6eccf1cf-3ef9-560e-8cb4-1a7ea10e7df9",
+        "name": "Bocaditos"
+      }
+    ],
+    "vocabulary": [],
+    "grammar": null
+  }
+]

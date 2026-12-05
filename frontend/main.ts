@@ -1,0 +1,70 @@
+import '../styles/tokens.css';
+import './style.css';
+import { songSource } from './data/song-source';
+import { catalogue } from './ui/catalogue';
+import { activity } from './ui/activity';
+import { button, element, focusHeading, logo } from './ui/dom';
+
+const app = document.querySelector<HTMLDivElement>('#app')!;
+let revision = 0;
+let dispose: (() => void) | undefined;
+let lastSongId: string | undefined;
+
+function message(title: string, detail: string, retry = false) {
+	document.title = `${title} · Bocaditos de Español`;
+	const page = element('main', 'status-page');
+	const heading = element('h1', '', title);
+	page.append(logo(), heading, element('p', '', detail));
+	if (retry) page.append(button('Try again', 'text-link', () => void route()));
+	const back = element('a', 'text-link', 'Return to songs');
+	back.href = '#/songs';
+	page.append(back);
+	app.replaceChildren(page);
+	focusHeading(heading);
+}
+
+async function route() {
+	const request = ++revision;
+	dispose?.();
+	dispose = undefined;
+	const loading = element('p', 'loading', 'Loading songs…');
+	loading.setAttribute('role', 'status');
+	app.replaceChildren(loading);
+	try {
+		const songs = await songSource.listSongs();
+		if (request !== revision) return;
+		const path = location.hash.slice(1) || '/songs';
+		if (path === '/songs' || path === '/') {
+			document.title = 'Songs · Bocaditos de Español';
+			const page = catalogue(songs);
+			app.replaceChildren(page);
+			const previous = Array.from(page.querySelectorAll('a')).find(
+				(link) => link.hash === `#/songs/${lastSongId}`,
+			);
+			if (previous) previous.focus({ preventScroll: true });
+			else focusHeading(page.querySelector('h1')!);
+			return;
+		}
+		const match = /^\/songs\/([^/]+)$/.exec(path);
+		const song = songs.find((candidate) => candidate.id === match?.[1]);
+		if (!song) {
+			message('Song not found', 'Choose another song from the collection.');
+			return;
+		}
+		loading.textContent = 'Opening song…';
+		const response = await songSource.getActivity(song.id);
+		if (request !== revision) return;
+		lastSongId = song.id;
+		document.title = `${song.title} · Bocaditos de Español`;
+		const screen = activity(song, response);
+		dispose = screen.dispose;
+		app.replaceChildren(screen.page);
+		focusHeading(screen.page.querySelector('h1')!);
+	} catch {
+		if (request !== revision) return;
+		message('We couldn’t open the songs', 'Please try again in a moment.', true);
+	}
+}
+
+window.addEventListener('hashchange', () => void route());
+void route();

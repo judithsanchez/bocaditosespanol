@@ -5,7 +5,7 @@ Task files are the source of truth for work status. This board is a small naviga
 | Task | Status | Purpose |
 | --- | --- | --- |
 | [Official UI foundation](ui-foundation.md) | done | Establish tokens and canonical specification without implementing frontend |
-| [Song activity frontend](song-activity-frontend.md) | backlog | Implement the approved two-theme reading activity when requested |
+| [Song activity frontend](song-activity-frontend.md) | done | Build mock-backed catalogue and approved two-theme reading activity |
 | [Design reference consolidation](design-reference-consolidation.md) | done | Save accepted themes, retire superseded mocks and compare song activity themes |
 | [Local dictionary persistence](local-dictionary-persistence.md) | done | PostgreSQL records and dictionary-first reuse |
 | [One-run token coordinator](token-run-coordinator.md) | done | Automatic recovery, required gaps and reusable checkpoints |

@@ -1,0 +1,21 @@
+import { defineConfig } from 'vite';
+import { fileURLToPath } from 'node:url';
+
+export default defineConfig({
+	root: 'frontend',
+	// This preview has no environment-backed integrations or public data directory.
+	envDir: false,
+	publicDir: false,
+	server: {
+		host: '127.0.0.1',
+		port: 4326,
+		strictPort: true,
+		fs: {
+			allow: ['frontend', 'lib/contracts', 'styles', 'docs/design/ui/assets', 'node_modules'].map(
+				(path) => fileURLToPath(new URL(path, import.meta.url)),
+			),
+		},
+	},
+	preview: { host: '127.0.0.1', port: 4326, strictPort: true },
+	build: { outDir: '../dist/frontend', emptyOutDir: true },
+});

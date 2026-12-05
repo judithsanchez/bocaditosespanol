@@ -17,7 +17,7 @@ function files(directory) {
 
 const markdown = [
 	join(root, 'README.md'),
-	...['.ai', 'docs', 'lib', 'tools'].flatMap((folder) =>
+	...['.ai', 'docs', 'lib', 'tools', 'frontend'].flatMap((folder) =>
 		files(join(root, folder)).filter((file) => file.endsWith('.md')),
 	),
 ];

@@ -1,12 +1,12 @@
 # Song activity — implementation specification
 
-Owner-approved Quiet editorial v1, 2026-12-05. Implement against the [frozen interactive reference](../references/2026-12-05/song-activity-themes.html), using [official tokens](../../../styles/tokens.css). This specifies future frontend behavior; the mock's synthetic data is not a production data contract.
+Owner-approved Quiet editorial v1, 2026-12-05. Implement against the [frozen interactive reference](../references/2026-12-05/song-activity-themes.html), using [official tokens](../../../styles/tokens.css). The [frontend](../../../frontend/README.md) implements this behavior against existing shared Zod contracts using synthetic content; endpoint integration remains pending.
 
 ## Composition
 
 One sentence per view. English controls, translation, literal gloss and context; Spanish lyric. No video, text input, on-screen keyboard, extra section headings or mascot. Reading is left-aligned, not centered text; the content group is vertically balanced in the available space.
 
-Top bar: original symbol only, 34px square, left. Song title and artist inline and right-aligned; secondary ink for artist. Keep metadata wrap readable for long titles. Thin separator below. Under this bar, right-align previous arrow, sentence counter and next arrow. Disable previous/next at bounds. Do not add “Songs” or a marketing subtitle.
+Top bar: original symbol only, 34px square, left. Song title is right-aligned. Owner follow-up, 2026-12-05: omit placeholder artist labels in the mock-backed UI; the canonical contract still retains artist metadata. Keep metadata wrap readable for long titles. Thin separator below. Under this bar, right-align previous arrow, sentence counter and next arrow. Disable previous/next at bounds. Do not add “Songs” or a marketing subtitle.
 
 Main: Spanish lyric is largest (22px, Georgia, line-height 1.5). Supporting translation/literal is 16px Arial; context 15px. Interface credit 14px; switches 13px (12px in the narrow reference). These are baseline sizes at a 16px root; never shrink reading text to force overflow to disappear. Preserve user text scaling.
 
@@ -29,7 +29,9 @@ Use the same content alignment in every state. Translation controls should not c
 
 Selected words use brand-rose Pink edge markers, offset 4px right and 3px below, 4px tall, rotated -1.5 degrees with the imperfect polygon from the reference. They sit behind/below the letters without obscuring them. Do not use solid pink text or a full opaque text highlight. Level-based word selection remains unresolved; consume prepared eligibility rather than inventing a level algorithm.
 
-Only one centered bubble can exist. Tapping an eligible word opens/replaces it. Show the surface word and part of speech, then English possibilities with their Spanish lemmas; preserve multiple plausible meanings rather than pretending the bubble resolves the contextual answer. Match the stacked, spaced rows in the reference. No close icon. Outside tap and Escape dismiss. Sentence navigation or enabling a translation dismisses stale hints. Keep focus and dismissal usable with keyboard and assistive technology without triggering a software keyboard. Define appropriate dialog semantics and focus restoration during implementation.
+Only one centered bubble can exist. Tapping an eligible word opens it when closed. While it is open, the next click anywhere dismisses it without activating a control underneath; another word can then be opened. Show the surface word and part of speech, then English possibilities with their Spanish lemmas; preserve multiple plausible meanings rather than pretending the bubble resolves the contextual answer. Match the stacked, spaced rows in the reference. No close icon. Any second tap/click (including inside), Enter and Escape dismiss. Sentence navigation or enabling a translation dismisses stale hints. Keep focus and dismissal usable with keyboard and assistive technology without triggering a software keyboard. Use a named nonmodal dialog with dismissal instructions and restore focus to the original word on dismissal. Tab/Shift+Tab dismiss and move directly to the next/previous word or control; Enter/Space opens a focused word. These keyboard and dismissal details were requested by the owner on 2026-12-05.
+
+Owner-approved follow-ups, 2026-12-05: Left/Right arrow keys navigate sentences without wrapping at bounds. Keyboard focus uses a shared thin, open hand-drawn oval on controls, with a roomy irregular frame on the meaning dialog. Catalogue rows remain fully clickable but indicate focus on the title and “Read song” action rather than framing the entire row. Forced-color mode retains a system outline.
 
 ## Responsive geometry and content limits
 
@@ -39,7 +41,7 @@ Reference measurements: 24px horizontal padding (20px at ≤350px), header 54px,
 
 Implement the activity within the actual available dynamic viewport, accounting for safe areas/browser chrome. Keep the reading column comfortably narrow on desktop; do not stretch prose across the entire display. No document or nested scrolling in the supported activity states; no clipping hidden behind `overflow: hidden` as a substitute for fit.
 
-The six reference sentences fitting 700px height do not prove that arbitrary sentences, context or accessibility text scaling will fit. Before completion, check realistic longest content and shorter phone heights. If content cannot fit at readable sizes, surface that constraint for an explicit pagination/content decision; do not silently split a sentence, truncate essential text or shrink fonts below the baseline. The one-sentence rule is settled; unlimited-content fit is not.
+The six reference sentences fitting 700px height do not prove that arbitrary sentences, context or accessibility text scaling will fit. Owner clarification, 2026-12-05: sentences will remain short and the activity must not scroll. The implementation checks available space at readable sizes and shows a space-needed message when a viewport or enlarged text cannot accommodate the sentence; returning to the catalogue remains available. It never silently splits, truncates or shrinks essential text. This is a visible content-fit fallback, not pagination or support for arbitrarily long content.
 
 ## Colors and fidelity
 
@@ -49,4 +51,4 @@ Do not change the frozen HTML during implementation. Compare the real frontend a
 
 ## Dependencies still open
 
-Frontend routing/application shell, production content adapter, level eligibility, long-content fallback and theme-selection persistence are future implementation decisions. No video placement elsewhere is decided here. Backend translation/storage, catalogue, grammar and lexical decisions are not replaced by this UI specification.
+The local frontend supplies a plain TypeScript shell, hash navigation, a replaceable asynchronous mock source and in-memory theme selection. Production endpoint integration, level eligibility and any theme-selection persistence remain future decisions. No video placement elsewhere is decided here. Backend translation/storage, catalogue, grammar and lexical decisions are not replaced by this UI specification.

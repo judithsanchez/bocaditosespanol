@@ -14,8 +14,9 @@ This is the canonical, tool-independent instruction file. Edit `.ai/AGENTS.md` d
 ## Project conventions
 
 - Preserve TypeScript, npm, and `package-lock.json` unless a change is requested. Use the Node version in `.nvmrc`.
-- Shared contracts, providers and processing pipelines live in `lib/`; current Prisma design lives in `docs/design/`. Source-bearing processing data stays in memory. The frontend and API routes have been removed; do not assume a web server exists.
+- Shared contracts, providers and processing pipelines live in `lib/`; current Prisma design lives in `docs/design/`. Source-bearing processing data stays in memory. The local learner frontend lives in `frontend/` and runs with `npm run dev`; it uses mock data pending product endpoints. Do not recreate duplicate domain interfaces or schemas in the UI: reuse the canonical Zod-inferred response types. Prisma remains the persistence source of truth.
 - Establish the intended outcome and important tradeoffs before a large implementation. Keep changes within the requested scope and explain consequential decisions plainly.
+- Do not add unrequested product copy, slogans, decorative elements or visible UI content without the owner's explicit permission. Implement the requested change within the approved design.
 - When replacing implementation, remove superseded legacy code, callers, exports and obsolete tests in the same change. Keep still-needed behavior until its replacement exists; document any remaining legacy dependencies explicitly.
 - Owner decision, 2026-12-05: tests and test tooling are removed for now. Do not create or run tests unless the owner explicitly reverses this decision. Typechecking, formatting and structural checks remain available.
 - After the owner merges the current PR, continue directly on the repository default branch (owner calls it master); verify the remote branch and merge before switching. The owner handles PR creation and merging.

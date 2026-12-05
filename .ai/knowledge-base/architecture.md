@@ -4,6 +4,7 @@ Verified by source/dependency inspection on 2026-12-04 during [obsolete-project 
 
 | Area | Responsibility | Source |
 | --- | --- | --- |
+| Learner UI | Plain TypeScript/CSS catalogue and sentence activity; async mock source validates shared Zod responses; no browser Prisma client | [Frontend](../../frontend/README.md) |
 | Song processing | Source preparation, injected lexical enrichment, catalogue/lesson planning, validated completion and bounded memory reuse | [SongOrchestrator](../../lib/pipelines/song/README.md) |
 | Non-AI evidence | Apertium discovery, UniMorph paradigms, Kaikki meanings and source provenance | [Linguistics](../../lib/linguistics/README.md) |
 | Schemas/types | Canonical Zod validation and inferred TypeScript types | [Contracts](../../lib/contracts/) |
@@ -13,4 +14,4 @@ Verified by source/dependency inspection on 2026-12-04 during [obsolete-project 
 
 The coordinator owns sequencing and validates reports while external I/O is supplied through injected providers. The inspector supplies morphology and Kaikki on every load, with word-only requests and provider memory caches. Contextual recognition, sentence translations, learning insights and accepted dictionary publication remain pending. A pending plan is not a completed lesson.
 
-The current code does not use the old JSON files, machine-specific database path, Gemini provider, token models or prompt factories. There is no compatibility layer to those removed APIs. The product frontend and production ingestion service are not implemented; the inspector is a separate temporary development tool.
+The current code does not use the old JSON files, machine-specific database path, Gemini provider, token models or prompt factories. There is no compatibility layer to those removed APIs. A local mock-backed product frontend was added on 2026-12-05; it is not connected to endpoints or deployed. The production ingestion service remains unimplemented; the inspector is a separate temporary development tool.
