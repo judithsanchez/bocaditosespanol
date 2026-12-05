@@ -1,3 +1,4 @@
+import type { VocabularyReport } from '../../contracts/vocabulary/report';
 import type { ClarificationReport } from '../../contracts/clarification/report';
 import type { DictionaryEvidence } from '../../contracts/providers/kaikki/report';
 import type { LexicalReviewItem } from '../../contracts/lexical-ai/review-input';
@@ -9,6 +10,7 @@ export function projectReviewItems(
 	report: ClarificationReport,
 	evidence: DictionaryEvidence | null,
 	recovery: Array<{ input: IdentityRecoveryInput; output: IdentityRecoveryOutput }> = [],
+	vocabulary: VocabularyReport | null = null,
 ): LexicalReviewItem[] {
 	const targets = new Map<string, LexicalReviewItem>();
 	const add = (
@@ -27,7 +29,10 @@ export function projectReviewItems(
 		}
 		const lookup = evidence?.lookups.find((l) => l.word === lemma);
 		const entries = (lookup?.entries ?? []).filter(
-			(e) => e.word === lemma && e.partOfSpeech === pos,
+			(e) =>
+				e.word === lemma &&
+				e.partOfSpeech === pos &&
+				(kind === 'PROPER_NAME' ? e.nativePos === 'name' : e.nativePos !== 'name'),
 		);
 		const means = entries.flatMap((e) =>
 			e.senses
@@ -52,6 +57,40 @@ export function projectReviewItems(
 					nameKind,
 				},
 				status: 'NEW',
+				frequencyEvidence: {
+					spanishState:
+						kind === 'PROPER_NAME'
+							? 'NOT_CHECKED'
+							: vocabulary?.entries.find((e) => e.lemma === lemma && e.partOfSpeech === pos)
+										?.state === 'SOURCE_UNAVAILABLE'
+								? 'UNAVAILABLE'
+								: (vocabulary?.entries.find((e) => e.lemma === lemma && e.partOfSpeech === pos)
+										?.state ?? 'NOT_CHECKED'),
+					spanish:
+						kind === 'PROPER_NAME'
+							? []
+							: (
+									vocabulary?.entries.find((e) => e.lemma === lemma && e.partOfSpeech === pos)
+										?.rows ?? []
+								).map((r) => ({
+									source: 'ELELEX',
+									sourceRow: r.sourceRow,
+									total: r.distribution.total,
+								})),
+					englishProxy:
+						kind === 'PROPER_NAME'
+							? []
+							: (
+									vocabulary?.englishFallback?.entries.find(
+										(e) => e.lemma === lemma && e.partOfSpeech === pos,
+									)?.candidates ?? []
+								).map((r) => ({
+									source: 'EFLLEX',
+									englishLemma: r.englishLemma,
+									sourceRow: r.sourceRow,
+									total: r.distribution.total,
+								})),
+				},
 				existingMeanings: means,
 				knownVariants: variant ? [variant] : [],
 				evidenceStatus:
@@ -72,14 +111,42 @@ export function projectReviewItems(
 				d.components.map((c) => ({ lemma: c.lemma, partOfSpeech: c.grammar.partOfSpeech })),
 			),
 		]) {
-			const name = recovery
-				.flatMap((r) => r.output.items)
-				.flatMap((i) => i.candidates)
-				.find(
-					(p) =>
-						p.lemma === c.lemma && p.partOfSpeech === c.partOfSpeech && p.kind === 'PROPER_NAME',
-				);
-			add(c.lemma, c.partOfSpeech, name ? 'PROPER_NAME' : 'LEXICAL', name?.nameKind ?? null);
+			const entries =
+				evidence?.lookups
+					.find((l) => l.word === c.lemma)
+					?.entries.filter((e) => e.partOfSpeech === c.partOfSpeech) ?? [];
+			const isRecoveredName = recovery.some((r) =>
+				r.output.items.some((i) =>
+					i.candidates.some(
+						(p) =>
+							p.lemma === c.lemma && p.partOfSpeech === c.partOfSpeech && p.kind === 'PROPER_NAME',
+					),
+				),
+			);
+			const commonEvidence = entries.some(
+				(e) => e.nativePos !== 'name' && e.senses.some((s) => s.kind === 'LEXICAL_GLOSS'),
+			);
+			const nameEvidence = entries.some((e) => e.nativePos === 'name');
+			if (commonEvidence || (!isRecoveredName && !nameEvidence))
+				add(c.lemma, c.partOfSpeech, 'LEXICAL', null);
+			if (nameEvidence) add(c.lemma, c.partOfSpeech, 'PROPER_NAME', 'UNKNOWN');
+		}
+	for (const lookup of evidence?.lookups ?? [])
+		for (const entry of lookup.entries) {
+			if (!entry.partOfSpeech || !entry.senses.some((s) => s.kind === 'LEXICAL_GLOSS')) continue;
+			// Only requested/discovered lemmas/forms, not unrelated dictionary cross-reference targets.
+			if (
+				!report.forms.some(
+					(f) => f.form === entry.word || f.candidates.some((c) => c.lemma === entry.word),
+				)
+			)
+				continue;
+			add(
+				entry.word,
+				entry.partOfSpeech,
+				entry.nativePos === 'name' ? 'PROPER_NAME' : 'LEXICAL',
+				entry.nativePos === 'name' ? 'UNKNOWN' : null,
+			);
 		}
 	for (const batch of recovery)
 		for (const row of batch.output.items)

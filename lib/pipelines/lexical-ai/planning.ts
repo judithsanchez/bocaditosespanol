@@ -96,10 +96,13 @@ export function planLexicalReview(
 			evidenceStatus: old.evidenceStatus === item.evidenceStatus ? old.evidenceStatus : 'PARTIAL',
 		});
 	}
-	const unique = [...seen.values()];
+	const unique = [...seen.values()].map((item, i) => ({
+		...item,
+		target: { ...item.target, targetId: 'lexeme-' + (i + 1) },
+	}));
 	return Array.from({ length: Math.ceil(unique.length / 20) }, (_, i) =>
 		lexicalReviewInputSchema.parse({
-			version: 'lexical-review-v1',
+			version: 'lexical-review-v2',
 			language: 'es',
 			items: unique.slice(i * 20, i * 20 + 20),
 		}),

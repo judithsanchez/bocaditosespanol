@@ -14,7 +14,7 @@ Round 1 now receives original containing sentences and target occurrence spans (
 
 Reusable lexical facts and proposed variant links need reconciliation/acceptance before persistence. Proper-name proposals use NOUN plus explicit name kind. AI estimates are not measured corpus frequency. Do not assume tools or AI exhaustively enumerate meanings.
 
-Implemented: strict Zod/inferred types, prompts, native structured-output request builders, semantic output validation, bounded callback orchestrator and three-token preview. Not implemented: production DB writer, accepted-sense projection, durable review completion, headless adapter for this harness, automatic inspector integration or production acceptance. The round-1 comparison runner supports direct API and headless Codex; live results are tracked in the comparison task.
+Implemented: strict Zod/inferred types, prompts, native structured-output request builders, semantic output validation, bounded callback orchestrator and three-token preview. Not implemented: production DB writer, accepted-sense projection, durable review completion, automatic inspector integration or production acceptance. The round-1 comparison runner supports direct API and headless Codex; live results are tracked in the comparison task.
 
 See [contracts](../../lib/contracts/lexical-ai/README.md), [orchestrator](../../lib/pipelines/lexical-ai/README.md), [preview](../../tools/lexical-ai/README.md) and [task](../tasks/lexical-ai-stages.md).
 
@@ -23,3 +23,13 @@ See [contracts](../../lib/contracts/lexical-ai/README.md), [orchestrator](../../
 Reconciliation preserves ordered mapped compound readings (including contractions and attached-pronoun analyses) separately from whole-form lexical candidates. Identity recovery accepts that structure as recognized; lexical review deduplicates its component lemmas. Component grammar/meanings remain associated without assigning a component's meaning to the entire token. Dictionary seeding includes component lemmas even when no paradigm is available.
 
 The selected song's inspector annotations now exclude both later English passages as well as the opening count-in. This is reviewed occurrence routing for this record, not general language detection or a global spelling blacklist. Foreign text remains visible in source. New songs still need reviewed foreign-language annotations.
+
+## Recovery followup preview — verified 2026-12-05
+
+The [followup harness](../../tools/lexical-ai/FOLLOWUP.md) consumes the selected Sonnet round-1 output, reruns ordinary providers on proposed standard forms/lemmas, and compares before/after evidence. Proper names remain separate from common-word senses. Other standalone readings are retained without assigning them to the original occurrence.
+
+Lexical review v2 separates targeted required-meaning gaps from broad optional enrichment. Inputs include measured ELELex totals and explicitly labeled EFLLex proxies; output estimates remain separate from measurements. Dictionary-only lexical senses are included; inflection references alone are not new senses. Review target IDs are unique across the combined song/recovery set.
+
+Executed: 18 recovered forms, 19 lookup strings, two targeted gaps reviewed with local Codex fallback in 15.9 seconds. Both returned validated proposals; no new lookup targets were requested. Two source failures remain retry work. Prepared, not executed: 393 ordinary lemma/POS identities in 20 broad-review batches. Counts are snapshot-specific. No accepted dictionary writes or durable review completion occurred.
+
+Owner review (2026-12-05): leave Avelino and Pedro as proper names and mmm as a nonlexical vocalization. Lack of an ordinary dictionary meaning alone is not a reason to retry these accepted classifications. This records review intent; no production acceptance writer exists yet.
