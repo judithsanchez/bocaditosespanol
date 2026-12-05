@@ -1,0 +1,44 @@
+# Initial design references
+
+Selected by the owner on 2026-12-05 as the starting references for further mockups. These are design references, not shipped features or a final design system. Preserve these dated snapshots; create new versions for subsequent explorations.
+
+## Quiet editorial brand direction
+
+![Owner-selected Quiet editorial board](2026-12-05/quiet-editorial-board.png)
+
+The supplied screenshot establishes the mood: warm charcoal, creamy ivory, restrained rose or turquoise, comfortable spacing and an adult editorial feel with expressive characters. Both accent alternatives remain references; no global accent choice is final.
+
+The board was generated during exploration. Its redrawn logo, serif wordmark and character variations are **not** replacements for original brand assets. Use the original Figma logo, including its lettering and proportions, and original character SVG geometry in future interface mocks.
+
+## Hangman / Wifi mobile reference
+
+- [Standalone interactive preview](2026-12-05/hangman-wifi.html)
+- [Editable inline source snapshot](2026-12-05/hangman-wifi.fragment.html)
+
+This snapshot is the latest warm-color revision selected by the owner. It embeds the SVG assets; the standalone wrapper also references the visualization runtime/CDNs, so it is not guaranteed to work offline. Continue editing a new version, rather than overwriting this baseline.
+
+Reference layout: 390 × 700 CSS pixels, also checked at 320 × 700 before the color-only revision. Fixed-height game and selection screens must fit the available phone viewport without scrolling. This reference does not establish support for every viewport, enlarged text setting or arbitrary phrase length; those require further layout work. Preserve readable text and usable tap targets as the screen changes.
+
+The brand header and game controls have separate rows. The phrase sits above a compact Wifi scene. Keyboard rows are centered with accented letters grouped together. Three small heart hints each reveal a random missing letter and become popped hearts when used. Wifi changes with remaining attempts, pops the balloon on loss, and has a winning pose. Restart is an icon button. No visible explanatory footer is needed.
+
+The keyboard, hints and restart are functional local mock interactions with one example phrase, not an integration with the original game's complete content or character-selection flow. No learner data is saved to the project.
+
+Current palette values in the mock: background `#272220`, text `#FAEFDC`, keys `#39302C`, rose controls `#DF9B96`, rose underlines `#D69791`, balloon rose `#D79591`. Correct and incorrect keys also carry check/cross marks. Colors are working references, not final tokens. SVG fills were adjusted in preview copies; original paths and logo lettering were preserved.
+
+## Further explorations — not yet selected
+
+- [Song activity: Listen & read / Reading room](2026-12-05/song-editorial.html) · [editable source](2026-12-05/song-editorial.fragment.html). Original logo, warm editorial palette, invented sample text, natural/literal translation comparison and tap-to-open word details. YouTube is a placeholder. Listen & read keeps media visible; Reading room opens media on demand. Checked at 390 × 700 and 320 × 700 with local word-detail and translation interactions. These are proposals, not integrated song features or a selected layout.
+- [Character-selection exploration](2026-12-05/character-selection.html) · [editable source](2026-12-05/character-selection.fragment.html). Earlier exploration preserved for comparison; its embedded game view predates the selected Wifi baseline above.
+- [Earlier lesson directions](2026-12-05/lesson-directions.html) · [editable source](2026-12-05/lesson-directions.fragment.html). Historical Open reading / One bite at a time exploration; not the accepted brand or lesson design.
+
+The standalone previews depend on the visualization runtime/CDNs. Source snapshots preserve the editable mockups. Future design revisions should be saved as new dated snapshots and committed on `master` as requested by the owner on 2026-12-05; this does not authorize unrelated code commits or publication.
+
+## Sources and verification
+
+- [Original Figma assets](https://www.figma.com/design/wCGZkp5ho1ZuYfexJDC5Y8/bocaditos-de-espanol?node-id=1048-9433): horizontal logo node `302:2862`; character assets remain the authoritative artwork.
+- [Original hangman game](https://judithsanchez.github.io/hangman-game-v2/): original Wifi attempt/win and heart-hint SVGs; original mechanics inspected on 2026-12-05.
+- Owner-provided Quiet editorial screenshot, selected on 2026-12-05.
+- Layout and hint/restart interactions checked with headless Chrome during the design session. After the color revision, the 390 × 700 rendering was checked again; key/text color pairs measured at least 7.4:1. This is focused validation, not a full accessibility audit.
+- [Design principles](../../../.ai/knowledge-base/design-principles.md) record current direction and remaining decisions.
+
+Next: continue mock exploration from these references, using original assets and realistic phone measures. No commit, publication or production implementation is implied.

@@ -9,6 +9,8 @@ Status: initial owner-confirmed direction, 2026-12-05. These are product design 
 3. **Dark theme first, light theme considered from the start.** Begin visual design in dark mode while keeping a future light appearance viable.
 4. **Comfortable reading is central.** Learners will encounter substantial text. Keep it clear, legible and comfortably spaced; avoid cramped layouts.
 5. **Taps are the primary interaction.** Design for fingers and a phone screen. Essential actions and information must be usable through tapping.
+6. **Game screens fit one viewport.** Character selection and active game screens must not scroll. Balance content within the available phone viewport while preserving readable type and useful tap targets; do not compress everything or hide essential game state.
+7. **Preserve original brand artwork.** Use the original Figma logo with its lettering and proportions, and original SVG character shapes. Generated mood-board approximations do not authorize redrawing the logo. Muted color treatments can be explored in copies.
 
 ## Working implications
 
@@ -23,7 +25,9 @@ These translate the principles into review criteria; exact components and measur
 
 ## Open visual decisions
 
-The owner will provide Figma assets. Palette, typography, brand assets, spacing values and component styling remain open pending that reference. The earlier “Open reading” and “One bite at a time” mockups are explorations, not an approved design system or a selected lesson layout. Future iterations must begin with the phone experience and dark appearance.
+The owner supplied Figma assets and selected the [initial design references](../../docs/design/references/README.md) on 2026-12-05: the Quiet editorial rose/turquoise board and the latest warm-color Wifi hangman mock. Use warm charcoal, creamy ivory, restrained accents and comfortable spacing as the starting direction. Exact typefaces, global accent choice and final component tokens remain open. The earlier “Open reading” and “One bite at a time” mockups remain explorations, not an approved lesson layout.
+
+Webby is the internet witch and Wifi is her lizard sidekick; they are the main story characters. In hangman, Wifi's changing reactions and heart-balloon loss sequence are functional game feedback, not optional decoration. Small heart hints reveal random missing letters. Keep these mechanics recognizable in subsequent mockups.
 
 Exact translation presentation, word-detail surfaces and lesson navigation remain open under [product intent](product-intent.md). These principles do not change learning scope, excerpt rules or persistence decisions.
 
