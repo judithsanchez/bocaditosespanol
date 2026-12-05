@@ -4,6 +4,11 @@ Task files are the source of truth for work status. This board is a small naviga
 
 | Task | Status | Purpose |
 | --- | --- | --- |
+| [Clean mapped word inspection](inspector-data-cleanup.md) | done | Compact readable UI, dictionary failure recovery and persistence-boundary verification |
+| [Vocabulary evidence integration](vocabulary-evidence-integration.md) | done | Add validated ELELex lemma/POS evidence to shared enrichment and inspector |
+| [Documented grammar tag mappings](grammar-tag-audit.md) | done | Audit provider tags, extend Zod grammar and validate deterministic mappings |
+| [Kaikki cache reliability](kaikki-cache-reliability.md) | backlog | Retry transient failures and retain independent source lookups across restarts |
+| [Sentence and token inspector](sentence-token-inspector.md) | done | Whole-song sentence reading, hover meanings and full token modal |
 | [Code and documentation cleanup](code-docs-cleanup.md) | done | Current docs, consistent formatting, canonical paths and repeatable checks; commit/push |
 | [Uniform external provider contracts](provider-contracts.md) | done | Official schema sources and consistent raw provider validation |
 | [Separate contract schemas](split-contract-schemas.md) | done | One focused schema per file with direct imports and a browsable index |

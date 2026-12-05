@@ -45,6 +45,9 @@
 		for (const g of groups.values()) {
 			const lemmaKeys = new Set(g.morphology.flatMap((m) => m.lemmaKeys));
 			g.paradigms = [...lemmaKeys].map((k) => paradigms.get(k)).filter(Boolean);
+			const vocabularyTargets = new Set(
+				g.paradigms.map((p) => JSON.stringify([key(p.lemma), p.partOfSpeech])),
+			);
 			// Preserve exact reference spelling, provenance and POS-separated entries. A link is not a sense match.
 			const queue = [
 					{ word: g.key, relation: 'Written form' },
@@ -63,28 +66,64 @@
 				if (!row) continue;
 				g.dictionary.push({ ...item, row });
 				for (const e of row.entries)
+					if (e.partOfSpeech && e.senses.some((s) => s.kind === 'LEXICAL_GLOSS'))
+						vocabularyTargets.add(JSON.stringify([key(e.word), e.partOfSpeech]));
+				for (const e of row.entries)
 					for (const s of e.senses)
 						for (const ref of s.references)
 							if (ref.lookupAllowed)
 								queue.push({ word: ref.word, relation: `${ref.kind} reference from ${row.word}` });
 			}
-			// Include all fetched evidence for the word, but not other song text or every expanded conjugation.
-			g.search = key(
-				JSON.stringify({
-					surfaces: g.surfaces,
-					morphology: g.morphology,
-					dictionary: g.dictionary,
-					lookups: g.lookups,
-					candidates: g.candidates,
-				}),
+			g.vocabulary = (data.vocabularyEvidence?.entries || []).filter((e) =>
+				vocabularyTargets.has(JSON.stringify([e.lemma, e.partOfSpeech])),
 			);
+			// Search linguistic content only: IDs, field names, URLs and status labels are not words.
+			const values = (value) =>
+				typeof value === 'string'
+					? [value]
+					: value && typeof value === 'object'
+						? Object.values(value).flatMap(values)
+						: [];
+			const content = [
+				...g.surfaces,
+				...g.morphology.flatMap((m) => [
+					...m.lemmas,
+					...m.sources.flatMap((source) =>
+						(source.analyses || []).flatMap((a) => values(a.components)),
+					),
+				]),
+				...g.dictionary.flatMap(({ row }) =>
+					row.entries.flatMap((entry) => [
+						entry.word,
+						entry.partOfSpeech || entry.nativePos,
+						...entry.senses.flatMap((sense) => [
+							...sense.englishGlosses,
+							...sense.tags,
+							...sense.rawTags,
+							...sense.topics,
+							...sense.references.map((ref) => ref.word),
+						]),
+					]),
+				),
+			];
+			g.search = new Set(terms(content.filter(Boolean).join(' ')));
 		}
 		return [...groups.values()];
 	}
-	const matches = (group, query) =>
-		key(query)
-			.trim()
-			.split(/\s+/u)
-			.every((term) => group.search.includes(term));
-	return { build, matches, key };
+	const terms = (text) => key(text).match(/[\p{L}\p{M}\p{N}]+/gu) || [];
+	function matches(group, query, scope = 'all') {
+		const normalized = key(query).trim();
+		if (!normalized) return true;
+		if (scope === 'word') return group.key === normalized;
+		const requested = terms(normalized);
+		return requested.length > 0 && requested.every((term) => group.search.has(term));
+	}
+	function dictionarySections(entry) {
+		return {
+			meanings: entry.senses.filter((s) => s.kind === 'LEXICAL_GLOSS'),
+			references: entry.senses.filter((s) => s.kind === 'FORM_REFERENCE'),
+			forms: entry.forms.filter((f) => key(f.form) !== key(entry.word)),
+		};
+	}
+	return { build, matches, key, dictionarySections };
 });

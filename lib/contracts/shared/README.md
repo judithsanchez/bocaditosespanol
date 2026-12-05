@@ -29,3 +29,5 @@ Shared primitives, state enums and lexical keys
 | [version.ts](version.ts) | `version` | `Version` |
 
 `index.ts` re-exports this folder; implementation files import specific modules.
+
+[canonical-spelling.ts](canonical-spelling.ts) validates lowercase NFC lexical identity for dictionary writes; occurrence spelling remains temporary and case-preserving.

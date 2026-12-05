@@ -19,24 +19,26 @@ Use Node 20.19.0 from `.nvmrc`, npm and the committed lockfile:
 ```bash
 nvm use
 npm ci
-npm test -- --runInBand
 npm run typecheck
 npm run format:check
 npm run check:structure
+# Optional, after setup:morphology:
+npm run audit:morphology
 ```
 
-`npm run format` applies the pinned Prettier style to source, tests, scripts and root configuration; `npm run format:check` verifies it without changing files. Formatting excludes generated artifacts and private logs. `npm run check:structure` checks local documentation targets and contract import structure offline.
+`npm run format` applies the pinned Prettier style to source, scripts and root configuration; `npm run format:check` verifies it without changing files. Formatting excludes generated artifacts and private logs. `npm run check:structure` checks local documentation targets and contract import structure offline.
 
-Focused checks: `npm run test:song` and `npm run typecheck:song`. Tests use synthetic fixtures and require no live provider calls. There is no product web build or deployment command.
+Focused typecheck: `npm run typecheck:song`. Tests and Jest tooling were removed at the owner’s request on 2026-12-05; do not run or recreate tests without a new request. There is no product web build or deployment command.
 
 ## Temporary inspection
 
 ```bash
 npm run setup:morphology
+npm run setup:vocabulary
 npm run inspect:song
 ```
 
-Open [Song lab](http://127.0.0.1:4318/). Source preparation, morphology and Kaikki enrichment run automatically together. The inspector binds to loopback only, performs no AI or database writes and retains song-bearing results only in memory. Stop the process when finished. See [setup, retention and removal details](tools/song-inspector/README.md).
+Open [Song lab](http://127.0.0.1:4318/). Source preparation, morphology, Kaikki enrichment and local ELELex vocabulary evidence run automatically together. ELELex measurements do not assign learner levels. The inspector binds to loopback only, performs no AI or database writes and retains song-bearing results only in memory. Stop the process when finished. See [setup, retention and removal details](tools/song-inspector/README.md).
 
 Only the Claude client requires the private API key described in [.env.example](.env.example). The inspector does not use that key. `npm run ai:stats` reads the content-free local usage ledger; logs and public morphology downloads remain ignored by Git.
 
@@ -44,7 +46,7 @@ Only the Claude client requires the private API key described in [.env.example](
 
 The [obsolete-project cleanup](.ai/tasks/remove-obsolete-project.md) records current checks and the recovery anchor. The old Gemini steps, JSON services/data, token models and memory-bank diagrams have been removed. They were disconnected from the new processing flow. Current contracts, Prisma design, Claude client, source adapters and inspector remain.
 
-Earlier validation results are dated evidence in the task records, not current failures. Current validation: **242 tests / 16 suites pass with network denied; strict typecheck, formatting and structural checks pass.** Historical results and retired-test counts belong to the linked task records.
+Earlier validation results are dated evidence in the task records, not current failures. Tests were removed on **2026-12-05**. The earlier 266-test result is historical; typechecking, formatting and structural checks remain available. Historical results and retired-test counts belong to the linked task records.
 
 ## Hosting
 

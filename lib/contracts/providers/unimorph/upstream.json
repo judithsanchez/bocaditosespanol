@@ -1,7 +1,7 @@
 {
   "provider": "unimorph",
   "verifiedOn": "2026-12-04",
-  "localContractVersion": 1,
+  "localContractVersion": 2,
   "transport": "LOCAL_TSV",
   "operation": "Read pinned Spanish dataset",
   "officialContract": "DOCUMENTED_TSV_AND_FEATURE_SCHEMA",
@@ -11,5 +11,10 @@
     "https://github.com/unimorph/unimorph/blob/master/versioning_guideline.md",
     "https://github.com/unimorph/spa/tree/b9655efb0e5ce0f99809badaa7f4e93017ab8430"
   ],
-  "scope": "Three nonblank TSV columns: lemma, form, feature bundle. Unknown feature tags remain native evidence. Dataset SHA-256 remains enforced independently of row validation."
+  "scope": "Three nonblank TSV columns: lemma, form, feature bundle. Unknown feature tags remain native evidence. Dataset SHA-256 remains enforced independently of row validation.",
+  "tagSources": [
+    "https://unimorph.github.io/doc/unimorph-schema.pdf",
+    "https://github.com/unimorph/spa/blob/b9655efb0e5ce0f99809badaa7f4e93017ab8430/README.md"
+  ],
+  "tagScope": "34 observed tag tokens / 164 bundles in pinned Spanish data. Combined MASC+FEM, FEM+MASC and MASC+MASC remain unresolved; no invented interpretation of conjunction."
 }

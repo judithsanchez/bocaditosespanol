@@ -19,3 +19,4 @@ export * from './text';
 export * from './unique-ids';
 export * from './variant-kind';
 export * from './version';
+export * from './canonical-spelling';

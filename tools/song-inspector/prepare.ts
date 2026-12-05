@@ -12,6 +12,8 @@ import {
 } from '../../lib/pipelines/song';
 import type { DictionaryEnricher } from '../../lib/pipelines/song/dictionary-evidence';
 import type { MorphologyAnalyzer } from '../../lib/pipelines/song/morphology';
+import type { VocabularyEnricher } from '../../lib/pipelines/song/vocabulary-evidence';
+export { ElelexService } from '../../lib/linguistics/ElelexService';
 export { createMorphologyService };
 export { KaikkiDictionaryService } from '../../lib/linguistics/KaikkiDictionaryService';
 
@@ -29,6 +31,7 @@ export async function inspectSong(
 	options: unknown = {},
 	morphology?: MorphologyAnalyzer,
 	dictionaryProvider?: DictionaryEnricher,
+	vocabularyProvider?: VocabularyEnricher,
 ) {
 	const settings = optionsSchema.parse(options);
 	const adapted = lrclibSourceInput(record);
@@ -56,7 +59,10 @@ export async function inspectSong(
 	try {
 		const input = { ...adapted.source, displayOnlySpans: annotations };
 		const lexical = morphology
-			? await orchestrator.prepareLexicon(input, morphology, { dictionary: dictionaryProvider })
+			? await orchestrator.prepareLexicon(input, morphology, {
+					dictionary: dictionaryProvider,
+					vocabulary: vocabularyProvider,
+				})
 			: null;
 		const source = lexical?.source ?? (await orchestrator.prepareSource(input));
 		const morphologyReport = lexical?.report ?? null;
@@ -75,6 +81,7 @@ export async function inspectSong(
 			},
 		);
 		return {
+			vocabularyEvidence: lexical?.vocabularyEvidence ?? null,
 			dictionaryEvidence: lexical?.dictionaryEvidence ?? null,
 			morphology: morphologyReport,
 			morphologyCandidates: lexical?.lexicalCandidates ?? null,

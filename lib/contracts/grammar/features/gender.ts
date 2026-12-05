@@ -6,5 +6,6 @@ export const genderFeatureSchema = labelFeature([
 	'NEUTER',
 	'COMMON',
 	'AMBIGUOUS',
+	'MASCULINE_OR_FEMININE',
 ]);
 export type GenderFeature = z.infer<typeof genderFeatureSchema>;

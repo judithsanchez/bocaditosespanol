@@ -10,6 +10,7 @@ import { GRAMMAR_TOPIC_CODES } from '../../contracts/topics/grammar-topic-codes'
 import { DictionaryIndex } from './DictionaryIndex';
 import { memoryKey, MemoryWorkCache } from './MemoryWorkCache';
 import { enrichDictionary, type DictionaryEnricher } from './dictionary-evidence';
+import { enrichVocabulary, type VocabularyEnricher } from './vocabulary-evidence';
 import { checkCancellation, parse, SongProcessingError } from './errors';
 import { aggregateGrammar, validateTopicEvaluations } from './grammar';
 import { analyzeMorphology, type MorphologyAnalyzer } from './morphology';
@@ -82,7 +83,12 @@ export class SongOrchestrator {
 	async prepareLexicon(
 		input: unknown,
 		analyzer: MorphologyAnalyzer,
-		options: { fresh?: boolean; signal?: AbortSignal; dictionary?: DictionaryEnricher } = {},
+		options: {
+			fresh?: boolean;
+			signal?: AbortSignal;
+			dictionary?: DictionaryEnricher;
+			vocabulary?: VocabularyEnricher;
+		} = {},
 	) {
 		const generation = this.generation;
 		const source = await this.prepareSource(input, options);
@@ -92,7 +98,16 @@ export class SongOrchestrator {
 			? await enrichDictionary(source, morphology.report, options.dictionary, options.signal)
 			: null;
 		if (generation !== this.generation) throw new SongProcessingError('CANCELLED');
-		return { source, ...morphology, dictionaryEvidence };
+		const vocabularyEvidence = options.vocabulary
+			? await enrichVocabulary(
+					morphology.report,
+					dictionaryEvidence,
+					options.vocabulary,
+					options.signal,
+				)
+			: null;
+		if (generation !== this.generation) throw new SongProcessingError('CANCELLED');
+		return { source, ...morphology, dictionaryEvidence, vocabularyEvidence };
 	}
 
 	planCatalogue(

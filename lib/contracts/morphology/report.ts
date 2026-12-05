@@ -1,3 +1,4 @@
+import { morphologyTagIssueSchema } from './tag-issue';
 import { formMorphologySchema } from './form-morphology';
 import { lemmaParadigmSchema } from './lemma-paradigm';
 import { morphologyReportProvenanceSchema } from './provenance';
@@ -7,6 +8,7 @@ import { z } from 'zod';
 export const morphologyReportSchema = z
 	.object({
 		forms: z.array(formMorphologySchema),
+		mappingIssues: z.array(morphologyTagIssueSchema).default([]),
 		paradigms: z.array(lemmaParadigmSchema),
 		summary: morphologyReportSummarySchema,
 		provenance: morphologyReportProvenanceSchema,

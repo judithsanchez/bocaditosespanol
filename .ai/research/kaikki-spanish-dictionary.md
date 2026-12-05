@@ -100,3 +100,9 @@ Owner requested a reviewable enrichment experiment before adoption. Rechecked th
 ## Adoption decision — 2026-12-04
 
 The owner accepted the inspected source and requested automatic integration. The [integration task](../tasks/kaikki-flow-integration.md) promotes the provider into shared orchestration; this supersedes the inspector-only experiment. Existing transport, raw-dump and semantic-acceptance findings remain unchanged; no new external research was performed for the integration.
+
+## Connection failure follow-up — 2026-12-05
+
+[Inspection cleanup](../tasks/inspector-data-cleanup.md) reproduced a Node connection ETIMEDOUT for the public por JSONL endpoint; a subsequent request with a 2-second connection-family attempt window returned HTTP 200 and 19 senses across preposition/interjection records. A default-window request also succeeded subsequently, so a short connection window is a plausible contributor, not a proven explanation for every earlier failure. The old indefinite caching of failures was independently confirmed in code.
+
+[Node 20 network documentation](https://nodejs.org/download/release/latest-v20.x/docs/api/net.html#netsetdefaultautoselectfamilyattempttimeoutvalue) documents a 250-ms default and the setter used by the inspector. The inspector now gives each address at least two seconds within the original provider deadline. Explicit failure categories and cooldown-based reuse allow the next run to recover. No requests carry sentences or song metadata; no response body was retained for this investigation.

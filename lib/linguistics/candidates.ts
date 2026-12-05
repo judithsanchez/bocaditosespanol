@@ -38,7 +38,12 @@ export function projectMorphologyCandidates(input: unknown): MorphologyCandidate
 		sourceVersion: string,
 		retrievedAt: string,
 	) => {
-		if (a.components.length !== 1) {
+		if (
+			a.components.length !== 1 ||
+			a.components.some(
+				(c) => c.grammar.partOfSpeech === 'VERB' && c.grammar.attachedPronouns.length > 0,
+			)
+		) {
 			excluded.multiComponentReadings++;
 			return;
 		}
@@ -51,8 +56,8 @@ export function projectMorphologyCandidates(input: unknown): MorphologyCandidate
 			excluded.nonLexicalLabels++;
 			return;
 		}
-		const lemma = c.lemma.normalize('NFC'),
-			written = form.normalize('NFC');
+		const lemma = lexicalKey(c.lemma),
+			written = lexicalKey(form);
 		const key = JSON.stringify([lexicalKey(lemma), lexicalKey(written), c.grammar]);
 		const evidence = evidenceSchema.parse({
 			kind: 'PROGRAMMATIC',

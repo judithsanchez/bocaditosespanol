@@ -1,6 +1,7 @@
 export * from './attribution';
 export * from './entry';
 export * from './form';
+export * from './failure';
 export * from './lookup';
 export * from './lookup-reason';
 export * from './lookup-state';

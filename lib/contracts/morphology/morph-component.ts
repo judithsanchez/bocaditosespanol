@@ -7,10 +7,13 @@ export const morphComponentSchema = z
 		grammar: grammarSchema,
 		nativeTags: z.array(nonempty),
 		unmappedTags: z.array(nonempty),
+		conflictingTags: z.array(nonempty).default([]),
 	})
 	.strict()
 	.refine(
-		(c) => c.unmappedTags.every((t) => c.nativeTags.includes(t)),
+		(c) =>
+			c.unmappedTags.every((t) => c.nativeTags.includes(t)) &&
+			c.conflictingTags.every((t) => c.unmappedTags.includes(t)),
 		'Unmapped tags must belong to the source',
 	);
 export type MorphComponent = z.infer<typeof morphComponentSchema>;

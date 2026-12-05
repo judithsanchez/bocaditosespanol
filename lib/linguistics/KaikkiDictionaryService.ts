@@ -49,6 +49,7 @@ const empty = (
 	entries: [],
 	invalidRecords: 0,
 	provenance: null,
+	failure: null,
 });
 
 export function parseKaikki(
@@ -147,13 +148,18 @@ async function boundedText(response: Response): Promise<string> {
 
 export class KaikkiDictionaryService {
 	private cache = new Map<string, DictionaryEvidenceLookup>();
+	private retryAt = new Map<string, number>();
 	private pending: Promise<void> = Promise.resolve();
 	private generation = 0;
 	private progress = { running: false, completed: 0, total: 0, requested: 0, reused: 0 };
-	constructor(private fetcher: typeof fetch = fetch) {}
+	constructor(
+		private fetcher: typeof fetch = fetch,
+		private now: () => number = Date.now,
+	) {}
 	clear() {
 		this.generation++;
 		this.cache.clear();
+		this.retryAt.clear();
 		this.progress = { running: false, completed: 0, total: 0, requested: 0, reused: 0 };
 	}
 	status() {
@@ -184,11 +190,36 @@ export class KaikkiDictionaryService {
 			}
 			if (!response.ok) {
 				await response.body?.cancel();
-				return empty(word, 'FAILED', 'SOURCE_UNAVAILABLE');
+				const retry = response.headers.get('retry-after');
+				const delay =
+					retry === null
+						? null
+						: /^\d+$/.test(retry)
+							? Number(retry) * 1000
+							: Math.max(0, Date.parse(retry) - this.now());
+				return {
+					...empty(word, 'FAILED', response.status === 429 ? 'RATE_LIMITED' : 'HTTP_ERROR'),
+					failure: {
+						httpStatus: response.status,
+						retryAfterMs: delay !== null && Number.isSafeInteger(delay) ? delay : null,
+					},
+				};
 			}
 			return parseKaikki(word, await boundedText(response), new Date().toISOString());
-		} catch {
-			return empty(word, 'FAILED', 'SOURCE_UNAVAILABLE');
+		} catch (error) {
+			const e = error as { name?: string; message?: string; cause?: { code?: string } };
+			const timeout =
+				e.name === 'TimeoutError' ||
+				['ETIMEDOUT', 'UND_ERR_CONNECT_TIMEOUT'].includes(e.cause?.code ?? '');
+			return empty(
+				word,
+				'FAILED',
+				e.message === 'OVERSIZED_BODY'
+					? 'RESPONSE_TOO_LARGE'
+					: timeout
+						? 'CONNECTION_TIMEOUT'
+						: 'NETWORK_ERROR',
+			);
 		}
 	}
 	private async run(words: string[], generation: number): Promise<DictionaryEvidence> {
@@ -221,13 +252,28 @@ export class KaikkiDictionaryService {
 							if (generation !== this.generation) throw new Error('DICTIONARY_CLEARED');
 							const word = batch[cursor++];
 							let result = this.cache.get(word);
+							if (result?.state === 'FAILED' && this.now() >= (this.retryAt.get(word) ?? 0)) {
+								this.cache.delete(word);
+								this.retryAt.delete(word);
+								result = undefined;
+							}
 							if (result) reused++;
 							else {
 								if (lookupWordSchema.safeParse(word).success) requested++;
 								result = await this.lookup(word);
 								if (generation !== this.generation) throw new Error('DICTIONARY_CLEARED');
 								this.cache.set(word, result);
-								if (this.cache.size > 1200) this.cache.delete(this.cache.keys().next().value!);
+								if (result.state === 'FAILED')
+									this.retryAt.set(
+										word,
+										this.now() + Math.max(30_000, result.failure?.retryAfterMs ?? 0),
+									);
+								else this.retryAt.delete(word);
+								if (this.cache.size > 1200) {
+									const oldest = this.cache.keys().next().value!;
+									this.cache.delete(oldest);
+									this.retryAt.delete(oldest);
+								}
 								// Gentle pacing for public static sample files, no automatic retries.
 								if (lookupWordSchema.safeParse(word).success)
 									await new Promise((resolve) => setTimeout(resolve, 200));

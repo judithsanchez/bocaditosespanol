@@ -29,3 +29,14 @@ Focused records used by the parent contracts.
 | [voice.ts](voice.ts) | `voiceFeatureSchema` | `VoiceFeature` |
 
 `index.ts` re-exports this folder; implementation files import specific modules.
+| [aspect.ts](aspect.ts) | `aspectFeatureSchema` | `AspectFeature` |
+| [polarity.ts](polarity.ts) | `polarityFeatureSchema` | `PolarityFeature` |
+| [address-formality.ts](address-formality.ts) | `addressFormalityFeatureSchema` | `AddressFormalityFeature` |
+| [subjunctive-variant.ts](subjunctive-variant.ts) | `subjunctiveVariantFeatureSchema` | `SubjunctiveVariantFeature` |
+| [nonfinite-time.ts](nonfinite-time.ts) | `nonfiniteTimeFeatureSchema` | `NonfiniteTimeFeature` |
+| [degree.ts](degree.ts) | `degreeFeatureSchema` | `DegreeFeature` |
+| [pronoun-position.ts](pronoun-position.ts) | `pronounPositionFeatureSchema` | `PronounPositionFeature` |
+| [animacy.ts](animacy.ts) | `animacyFeatureSchema` | `AnimacyFeature` |
+| [proper-noun-type.ts](proper-noun-type.ts) | `properNounTypeFeatureSchema` | `ProperNounTypeFeature` |
+| [adjective-type.ts](adjective-type.ts) | `adjectiveTypeFeatureSchema` | `AdjectiveTypeFeature` |
+| [comparison-formation.ts](comparison-formation.ts) | `comparisonFormationFeatureSchema` | `ComparisonFormationFeature` |

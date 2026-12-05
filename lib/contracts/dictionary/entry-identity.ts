@@ -1,13 +1,13 @@
 import { partOfSpeechSchema } from '../grammar/part-of-speech';
 import { count } from '../shared/count';
 import { id } from '../shared/id';
-import { text } from '../shared/text';
+import { canonicalSpellingSchema } from '../shared/canonical-spelling';
 import { z } from 'zod';
 export const entryIdentitySchema = z
 	.object({
 		id,
 		language: z.literal('es'),
-		lemma: text,
+		lemma: canonicalSpellingSchema,
 		partOfSpeech: partOfSpeechSchema,
 		homographIndex: count,
 	})

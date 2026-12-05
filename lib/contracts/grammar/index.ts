@@ -16,3 +16,4 @@ export * from './pos';
 export * from './preposition';
 export * from './pronoun';
 export * from './verb';
+export * from './attached-pronoun';

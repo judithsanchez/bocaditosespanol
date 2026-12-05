@@ -26,3 +26,7 @@ English-edition extraction has TypedDict definitions and field documentation; JS
 | [sense.ts](sense.ts) | `dictionaryEvidenceEntrySensesSchema` | `DictionaryEvidenceEntrySenses` |
 | [stats.ts](stats.ts) | `dictionaryEvidenceStatsSchema` | `DictionaryEvidenceStats` |
 | [text.ts](text.ts) | `text` | `Text` |
+
+## Failure diagnostics — 2026-12-05
+
+[lookup.ts](lookup.ts) carries optional transient [failure.ts](failure.ts) metadata: HTTP status and parsed Retry-After milliseconds. Reasons distinguish connection timeout, network error, HTTP failure, rate limiting, invalid records, oversized body and a missing sample. Only FAILED lookups may carry transport diagnostics. Error messages, response bodies and credentials are never copied into these fields. This is provider evidence, not a persistent dictionary record. Failed lookups expire from memory reuse after a minimum 30-second cooldown or longer Retry-After; the next explicit run may retry them.

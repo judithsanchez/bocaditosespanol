@@ -5,18 +5,21 @@ Use this folder for durable project facts, decisions, constraints, and focused t
 ## Sources and current context
 
 - [Core product intent](product-intent.md): current learner experience, accepted review answers and deliberately deferred UI/curriculum choices.
+- [Website design principles](design-principles.md): phone-first, tap-based, spacious text presentation; dark theme first with light theme planned. Initial owner direction, 2026-12-05; Figma assets pending.
 - [Core product review](product-review.md): original questions and owner answers, with reconciliation status.
 - [Database design workshop](database-design.md): proposed diagrams, open questions and agreed decisions for the future Prisma model; not implemented.
 - [Database design atlas](../../docs/design/database/README.md): canonical ER and interaction diagrams, storage boundaries and final proposal review.
 - [Concrete data schema](concrete-data-schema.md): dictionary/song Prisma design, runtime Zod contracts, validated morphology projection and persistence boundaries.
 - [Concrete song schema draft](song-schema.md): artist credits, grammar aggregates, selected vocabulary links and isolated Prisma/Zod/frontend drafts; not integrated.
 - [Song grammar tracking catalogue](song-grammar-topics.md): twelve accepted families, 69 accepted tracking topics and counting rules; recognition unimplemented.
+- [Word mapping review decisions](word-mapping-decisions.md): accepted canonical-word, sense, definition and grammar rules; implementation status kept explicit.
+- [Word-level estimates](word-level-estimates.md): ELELex Spanish evidence integrated; typed AI commonness/learner-level enums, English proxies and calibration remain pending.
 - [Dictionary evolution](dictionary-evolution.md): initial enrichment, owner comments, expressions, regional meanings, song references, and relationship analysis.
 - [Learning insights](learning-insights.md): meaningful units, contextual translations, mixed-level explanations, and intended AI context.
 
 - [Hosting](hosting.md): production paused and automatic Git deployments disconnected on 2026-11-30, with recovery guidance.
 
-- [External provider contracts](../../lib/contracts/providers/README.md): raw validation and upstream contract sources for all five integrations, verified 2026-12-04.
+- [External provider contracts](../../lib/contracts/providers/README.md): raw validation and upstream contract sources for the active integrations, verified 2026-12-04.
 - [Contract file index](../../lib/contracts/README.md): focused Zod schemas and colocated inferred types, verified 2026-12-04.
 - [Architecture](architecture.md): code responsibilities and read/write flows.
 - [Content orchestrator](orchestrator.md): current non-AI catalogue/lesson flow, adopted lexical enrichment and pending contextual AI integration.
@@ -28,8 +31,8 @@ Use this folder for durable project facts, decisions, constraints, and focused t
 - [Non-AI morphology runtime](../../lib/linguistics/README.md): Apertium-first discovery, UniMorph lemma/POS expansion and reverse fallback in the inspector, verified 2026-12-04; proposals only, no contextual selection or dictionary publishing.
 - Grammar sources (Apertium/UniMorph integrated for development; Kaikki adopted in automatic non-AI enrichment; other candidates investigated only): [Apertium](dependencies/apertium.md), [UniMorph](dependencies/unimorph.md), [conjugator](dependencies/conjugator.md), [Kaikki/Wiktionary](dependencies/kaikki.md), [FreeLing](dependencies/freeling.md), [spaCy](dependencies/spacy.md), [Verbix](dependencies/verbix.md). See the [comparison and executed probes](../research/spanish-morphology-tools.md).
 - [Features](features.md): behavior present in source and practical limitations.
-- [Development](development.md): setup prerequisites, repeatable formatting/structural checks, offline regression tests and validation baseline.
-- [Temporary song inspector](../../tools/song-inspector/README.md): one searchable transient word list with automatic morphology and dictionary enrichment; verified 2026-12-04.
+- [Development](development.md): setup prerequisites, repeatable formatting/structural checks, current no-tests policy and validation commands.
+- [Temporary song inspector](../../tools/song-inspector/README.md): whole-song sentence reading with hover meanings and full token modals, plus a searchable transient word list; verified 2026-12-04.
 - [Lyric retention decision](decisions/lyric-retention.md): owner-selected excerpts and browser-local cache eligibility, song-linked vocabulary data, and no learner progress saving.
 - [Contextual word-processing decision](decisions/contextual-word-processing.md): original word, containing sentence and target occurrence are standard analysis inputs; only independent lexical facts enter persistent dictionary storage.
 - [Tool-first classification and enrichment](decisions/classification-first-enrichment.md): planned replacement of the separate AI grammar pass, programmatic classification with contextual AI for gaps, and nonpersistent sentence translations.

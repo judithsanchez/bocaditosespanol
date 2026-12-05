@@ -39,7 +39,7 @@ Other keys/projects, Console activity, purchases and credit expiration are outsi
 
 The exact SDK version and development tools are pinned in [package.json](../../package.json) and `package-lock.json`. The `standardwebhooks` override remains 1.3.0; its original rationale and dated audit findings are in the [setup task](../../.ai/tasks/claude-usage-tracking.md). Webhooks are not used.
 
-Run `npm test -- --runInBand lib/ai` for repeatable usage projection, pricing, ledger integrity, credit-estimation and tracked-client checks. Request tests replace only the SDK transport and use synthetic responses and temporary ledgers. A CLI regression test copies source into a fresh temporary workspace and compiles/runs the real stats command with an empty ledger. No test calls Claude or reads the user's ledger. Full validation commands/results live in the [project README](../../README.md#validation). Live billing accuracy and linguistic output quality remain unverified.
+Tests were removed at the owner’s request on 2026-12-05. Use `npm run typecheck` for static validation. Live billing accuracy and linguistic output quality remain unverified.
 
 ## Provider contracts — 2026-12-04
 

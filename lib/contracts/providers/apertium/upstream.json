@@ -1,7 +1,7 @@
 {
   "provider": "apertium",
   "verifiedOn": "2026-12-04",
-  "localContractVersion": 1,
+  "localContractVersion": 2,
   "transport": "HTTP JSON",
   "operation": "GET /apy/analyze; lang=spa, modes=morph",
   "officialContract": "HANDLER_AND_DOCUMENTATION",
@@ -11,5 +11,10 @@
     "https://wiki.apertium.org/wiki/Apertium-apy",
     "https://github.com/apertium/apertium-apy/blob/d9b02fbfb02fad4bbdcf6f7b43ae5d66ceee988e/apertium_apy/handlers/analyze.py"
   ],
-  "scope": "Raw two-string analysis tuples. Batch coverage, inserted separators and native tag parsing are application checks. Public-beta model version is not exposed; repository revision is reference evidence, not a server pin."
+  "scope": "Raw two-string analysis tuples. Batch coverage, inserted separators and native tag parsing are application checks. Public-beta model version is not exposed; repository revision is reference evidence, not a server pin.",
+  "tagSources": [
+    "https://wiki.apertium.org/wiki/List_of_symbols",
+    "https://github.com/apertium/apertium-spa/blob/510bbadf2054b9afea324a59850f9d7d813d9de9/apertium-spa.spa.metadix"
+  ],
+  "tagScope": "69 Spanish package symbol declarations plus explicitly documented supplemental grammar tags. Punctuation/URLs and multi-component expressions do not become independent lexical entries."
 }

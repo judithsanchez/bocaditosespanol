@@ -9,5 +9,6 @@ export const pronounTypeFeatureSchema = labelFeature([
 	'EXCLAMATIVE',
 	'INDEFINITE',
 	'NEGATIVE',
+	'REFLEXIVE',
 ]);
 export type PronounTypeFeature = z.infer<typeof pronounTypeFeatureSchema>;

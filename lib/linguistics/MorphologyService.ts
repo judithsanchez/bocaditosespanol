@@ -1,3 +1,4 @@
+import { summarizeMappingIssues } from './mapping-issues';
 import { type FormMorphology } from '../contracts/morphology/form-morphology';
 import { morphologyReportSchema, type MorphologyReport } from '../contracts/morphology/report';
 import { toolResultSchema } from '../contracts/morphology/tool-result';
@@ -225,13 +226,14 @@ export class MorphologyService {
 		for (const r of forms.values()) summary[r.state]++;
 		return morphologyReportSchema.parse({
 			forms: [...forms.values()],
+			mappingIssues: summarizeMappingIssues([...forms.values()], [...paradigms.values()]),
 			paradigms: structuredClone([...paradigms.values()]),
 			summary,
 			requests,
 			provenance: {
 				apertium: 'APy public beta; model version not exposed',
 				unimorph: 'b9655efb0e5ce0f99809badaa7f4e93017ab8430',
-				mappingVersion: 'spanish-morph-v1',
+				mappingVersion: 'spanish-morph-v2',
 				analyzedAt: new Date().toISOString(),
 			},
 		});

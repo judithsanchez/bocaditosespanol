@@ -1,6 +1,11 @@
 #!/usr/bin/env node
 // Disposable loopback-only inspector. Only compiled code/static assets touch disk.
 const { createServer } = require('node:http');
+const net = require('node:net');
+// Give distant hosts a usable TCP connection window; retain each request's overall timeout.
+net.setDefaultAutoSelectFamilyAttemptTimeout(
+	Math.max(2000, net.getDefaultAutoSelectFamilyAttemptTimeout()),
+);
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const { execFileSync } = require('node:child_process');
@@ -19,6 +24,7 @@ try {
 			'--moduleResolution',
 			'node',
 			'--esModuleInterop',
+			'--resolveJsonModule',
 			'--skipLibCheck',
 			'--rootDir',
 			root,
@@ -32,11 +38,12 @@ try {
 	console.error('Inspector compilation failed. Run npm run typecheck for diagnostics.');
 	process.exit(1);
 }
-const { inspectSong, createMorphologyService, KaikkiDictionaryService } = require(
+const { inspectSong, createMorphologyService, KaikkiDictionaryService, ElelexService } = require(
 	resolve(build, 'tools/song-inspector/prepare.js'),
 );
 const morphology = createMorphologyService(resolve(root, 'logs/morphology/unimorph-spa.tsv'));
 const dictionaryProvider = new KaikkiDictionaryService();
+const vocabularyProvider = new ElelexService(resolve(root, 'logs/vocabulary/ELELex.tsv'));
 const port = Number(process.env.SONG_INSPECTOR_PORT || 4318);
 if (!Number.isSafeInteger(port) || port < 1024 || port > 65535)
 	throw new Error('Invalid inspector port');
@@ -65,6 +72,9 @@ async function getRecord() {
 const assets = {
 	'/': ['index.html', 'text/html'],
 	'/app.js': ['app.js', 'text/javascript'],
+	'/word-card.js': ['word-card.js', 'text/javascript'],
+	'/paradigm-view.js': ['paradigm-view.js', 'text/javascript'],
+	'/sentence-view.js': ['sentence-view.js', 'text/javascript'],
 	'/word-view.js': ['word-view.js', 'text/javascript'],
 	'/grammar-view.js': ['grammar-view.js', 'text/javascript'],
 	'/style.css': ['style.css', 'text/css'],
@@ -101,6 +111,7 @@ const server = createServer(async (req, res) => {
 			recordPromise = undefined;
 			morphology.clear();
 			dictionaryProvider.clear();
+			vocabularyProvider.clear();
 			return send(200, { cleared: true });
 		}
 		let body = '';
@@ -113,6 +124,7 @@ const server = createServer(async (req, res) => {
 			JSON.parse(body || '{}'),
 			morphology,
 			dictionaryProvider,
+			vocabularyProvider,
 		);
 		send(200, result);
 	} catch (error) {

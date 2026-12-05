@@ -8,3 +8,5 @@ Three nonblank TSV columns: lemma, form, feature bundle. Unknown feature tags re
 | --- | --- | --- |
 | [field.ts](field.ts) | `unimorphFieldSchema` | `UnimorphField` |
 | [row.ts](row.ts) | `unimorphRowSchema` | `UnimorphRow` |
+
+| [feature-bundle.ts](feature-bundle.ts) | `unimorphFeatureBundleSchema` | `UnimorphFeatureBundle` |

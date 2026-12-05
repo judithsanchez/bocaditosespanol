@@ -1,0 +1,34 @@
+# Website design principles
+
+Status: initial owner-confirmed direction, 2026-12-05. These are product design requirements, not implemented UI or a finished visual system.
+
+## Confirmed principles
+
+1. **Mobile first, throughout.** The phone is the primary place people will use Bocaditos. Design every screen and interaction for phones first, then adapt it to desktop.
+2. **Minimal and straightforward.** Use the least convoluted design that supports the task. Keep navigation, controls and interaction flows simple.
+3. **Dark theme first, light theme considered from the start.** Begin visual design in dark mode while keeping a future light appearance viable.
+4. **Comfortable reading is central.** Learners will encounter substantial text. Keep it clear, legible and comfortably spaced; avoid cramped layouts.
+5. **Taps are the primary interaction.** Design for fingers and a phone screen. Essential actions and information must be usable through tapping.
+
+## Working implications
+
+These translate the principles into review criteria; exact components and measurements remain proposals until designed and reviewed.
+
+- Establish content order and the complete learning flow at phone width before composing desktop layouts. Desktop can use additional space while preserving the same clear hierarchy.
+- Favor a clear reading column, readable text sizes, comfortable line spacing and separation between Spanish, translations and word details. Reduce competing interface elements before reducing text size or spacing.
+- Make tappable words and controls discoverable and comfortably separated. Keep essential information available without hover, and make opening, closing and returning from details straightforward. Preserve keyboard access as well.
+- Keep frequently needed actions easy to reach. Use additional detail only where it helps the learner, without creating a maze of menus or repeated taps.
+- Define colors by their roles (background, text, secondary text, selection, borders and feedback) so dark and light appearances can be evaluated independently. Readability and interaction states take priority over decoration.
+- Review realistic text-heavy states and long content on a phone, including word details and translations, rather than relying on sparse showcase screens.
+
+## Open visual decisions
+
+The owner will provide Figma assets. Palette, typography, brand assets, spacing values and component styling remain open pending that reference. The earlier “Open reading” and “One bite at a time” mockups are explorations, not an approved design system or a selected lesson layout. Future iterations must begin with the phone experience and dark appearance.
+
+Exact translation presentation, word-detail surfaces and lesson navigation remain open under [product intent](product-intent.md). These principles do not change learning scope, excerpt rules or persistence decisions.
+
+## Evidence
+
+- Source: direct owner instructions in the design discussion on 2026-12-05; summarized here rather than stored as a transcript.
+- Related context: [core product intent](product-intent.md) and [learning insights](learning-insights.md).
+- Verified 2026-12-05 against that instruction and the recorded product scope. No production UI implementation or usability validation is claimed.

@@ -1,3 +1,4 @@
+import { apertiumLexicalUnitSchema } from '../contracts/providers/apertium/raw/lexical-unit';
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { StringDecoder } from 'node:string_decoder';
@@ -59,11 +60,13 @@ export function parseApertium(forms: string[], payload: unknown): Map<string, To
 					components.length = 0;
 					break;
 				}
-				const component = normalizeComponent(
-					match[1],
-					Array.from(match[2].matchAll(/<([^<>]+)>/gu), (m) => m[1]),
-					'APERTIUM',
-				);
+				const validatedUnit = apertiumLexicalUnitSchema.safeParse({
+					lemma: match[1],
+					tags: Array.from(match[2].matchAll(/<([^<>]+)>/gu), (m) => m[1]),
+				});
+				const component = validatedUnit.success
+					? normalizeComponent(validatedUnit.data.lemma, validatedUnit.data.tags, 'APERTIUM')
+					: null;
 				if (!component) {
 					components.length = 0;
 					break;

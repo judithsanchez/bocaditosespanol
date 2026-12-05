@@ -16,9 +16,10 @@ This is the canonical, tool-independent instruction file. Edit `.ai/AGENTS.md` d
 - Preserve TypeScript, npm, and `package-lock.json` unless a change is requested. Use the Node version in `.nvmrc`.
 - Shared contracts, providers and processing pipelines live in `lib/`; current Prisma design lives in `docs/design/`. Source-bearing processing data stays in memory. The frontend and API routes have been removed; do not assume a web server exists.
 - Establish the intended outcome and important tradeoffs before a large implementation. Keep changes within the requested scope and explain consequential decisions plainly.
-- When replacing implementation, remove superseded legacy code, callers, exports and obsolete tests in the same change. Keep still-needed behavior until its replacement exists; document any remaining legacy dependencies explicitly. Add runnable unit tests for replacement behavior using the existing test setup, as requested by the owner on 2026-12-03. Use synthetic fixtures rather than retained lyrics and keep unit tests offline.
-- Do not create test frameworks, mocks, or test files unless explicitly requested. Use appropriate existing checks and focused command-level validation.
-- Existing checks are `npm test` and `npm run typecheck`. Consult the README's dated baseline before interpreting failures. Report what was actually run and separate pre-existing failures from regressions; do not fix unrelated failures automatically.
+- When replacing implementation, remove superseded legacy code, callers, exports and obsolete tests in the same change. Keep still-needed behavior until its replacement exists; document any remaining legacy dependencies explicitly.
+- Owner decision, 2026-12-05: tests and test tooling are removed for now. Do not create or run tests unless the owner explicitly reverses this decision. Typechecking, formatting and structural checks remain available.
+- After the owner merges the current PR, continue directly on the repository default branch (owner calls it master); verify the remote branch and merge before switching. The owner handles PR creation and merging.
+- Existing checks are `npm run typecheck`, `npm run format:check` and `npm run check:structure`. Consult the README's dated baseline before interpreting failures. Report what was actually run and separate pre-existing failures from regressions; do not fix unrelated failures automatically.
 - Review `.env.example` and the relevant provider configuration before workflows that access external sources or AI. There is no legacy JSON local-file mode or runtime database writer.
 
 ## Authorization and safety

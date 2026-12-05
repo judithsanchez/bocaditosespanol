@@ -33,3 +33,5 @@ Apertium/UniMorph analyses, paradigms and conservative candidate imports
 | [unimorph-lookup.ts](unimorph-lookup.ts) | `unimorphLookupSchema` | `UnimorphLookup` |
 
 `index.ts` re-exports this folder; implementation files import specific modules.
+
+| [tag-issue.ts](tag-issue.ts) | `morphologyTagIssueSchema` | `MorphologyTagIssue` |

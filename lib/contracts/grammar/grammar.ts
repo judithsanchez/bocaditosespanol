@@ -31,6 +31,23 @@ export const grammarSchema = z
 		const invalid = (message: string) => ctx.addIssue({ code: 'custom', message });
 		if (g.verbForm.state === 'NOT_APPLICABLE')
 			invalid('A verb requires a known or unknown verb form');
+		if (
+			g.subjunctiveVariant.state === 'KNOWN' &&
+			!(
+				g.verbForm.state === 'KNOWN' &&
+				g.verbForm.value === 'FINITE' &&
+				g.mood.state === 'KNOWN' &&
+				g.mood.value === 'SUBJUNCTIVE' &&
+				g.tense.state === 'KNOWN' &&
+				g.tense.value === 'IMPERFECT'
+			)
+		)
+			invalid('Subjunctive variant requires an imperfect subjunctive analysis');
+		if (
+			g.nonfiniteTime.state === 'KNOWN' &&
+			!(g.verbForm.state === 'KNOWN' && g.verbForm.value !== 'FINITE')
+		)
+			invalid('Nonfinite time requires a nonfinite form');
 		if (g.verbForm.state !== 'KNOWN') return;
 		if (g.verbForm.value !== 'FINITE') {
 			if ([g.mood, g.tense, g.person].some((f) => f.state !== 'NOT_APPLICABLE')) {

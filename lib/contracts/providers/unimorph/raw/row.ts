@@ -1,3 +1,4 @@
+import { unimorphFeatureBundleSchema } from './feature-bundle';
 import { z } from 'zod';
 import { unimorphFieldSchema } from './field';
 
@@ -5,6 +6,6 @@ import { unimorphFieldSchema } from './field';
 export const unimorphRowSchema = z.tuple([
 	unimorphFieldSchema,
 	unimorphFieldSchema,
-	unimorphFieldSchema,
+	unimorphFeatureBundleSchema,
 ]);
 export type UnimorphRow = z.infer<typeof unimorphRowSchema>;

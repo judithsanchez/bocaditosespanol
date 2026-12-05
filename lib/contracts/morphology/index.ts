@@ -23,3 +23,4 @@ export * from './tool-result';
 export * from './tool-result-state';
 export * from './tool-result-tool';
 export * from './unimorph-lookup';
+export * from './tag-issue';

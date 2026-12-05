@@ -21,6 +21,7 @@ Confirmed 2026-12-02 from the owner's [review answers](product-review.md) and fo
 
 ## Deliberately deferred
 
+- The [website design principles](design-principles.md), confirmed 2026-12-05, establish phone-first, tap-based, minimal design with comfortable text spacing and dark appearance first while considering light. Figma assets and specific visual choices are pending.
 - UI: tooltip versus modal, mode layout, translation reveal, highlighting, playback synchronization controls and switching behavior.
 - Teaching design: exact level scale, topic-to-level mapping, excerpt length/selection rules, recommendation ranking and thresholds. Organize the content first; do not invent these rules to finish the documentation.
 - Catalogue operations: job scheduling, updates and the treatment of unanalysed songs outside grammar-filtered results. D43 settles advance classification; an unanalysed topic cannot be advertised as a supported match.

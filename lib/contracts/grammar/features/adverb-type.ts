@@ -10,5 +10,6 @@ export const adverbTypeFeatureSchema = labelFeature([
 	'INTERROGATIVE',
 	'EXCLAMATIVE',
 	'DOUBT',
+	'RELATIVE',
 ]);
 export type AdverbTypeFeature = z.infer<typeof adverbTypeFeatureSchema>;

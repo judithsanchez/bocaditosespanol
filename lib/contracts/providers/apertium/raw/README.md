@@ -9,3 +9,5 @@ Raw two-string analysis tuples. Batch coverage, inserted separators and native t
 | [analysis-response.ts](analysis-response.ts) | `apertiumAnalysisResponseSchema` | `ApertiumAnalysisResponse` |
 | [analysis-row.ts](analysis-row.ts) | `apertiumAnalysisRowSchema` | `ApertiumAnalysisRow` |
 | [separator-row.ts](separator-row.ts) | `apertiumSeparatorRowSchema` | `ApertiumSeparatorRow` |
+
+| [lexical-unit.ts](lexical-unit.ts) | `apertiumLexicalUnitSchema` | `ApertiumLexicalUnit` |

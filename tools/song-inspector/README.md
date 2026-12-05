@@ -1,51 +1,47 @@
 # Temporary song inspector
 
-Disposable developer UI, verified 2026-12-04. No frontend framework is used. Uses the current non-AI song pipeline, not a mock of future analysis.
+Local development UI using the non-AI pipeline. Verified 2026-12-05. No frontend framework, AI calls or database writer.
 
 ```bash
 nvm use
 npm run setup:morphology
+npm run setup:vocabulary
 npm run inspect:song
 ```
 
-Open [Song lab](http://127.0.0.1:4318/). Stop with Ctrl+C. If needed, set `SONG_INSPECTOR_PORT` before starting. The server binds only to `127.0.0.1`; POST requests require its exact origin and a custom header. It fetches only LRCLIB record 25101990, once per server-memory session, with a timeout. Reloading the UI reuses that response. Clear memory removes server/page references and both provider caches; Load song fetches and analyzes again after clearing. Apertium receives sorted unique standalone forms through anonymous APy requests; UniMorph reads a pinned local public dataset. See [morphology setup, provenance and limits](../../lib/linguistics/README.md).
+Open [Song lab](http://127.0.0.1:4318/). The server binds to loopback; POST requests require the matching origin and custom header. Stop with Ctrl+C. `SONG_INSPECTOR_PORT` optionally selects another local port. Recompile/restart after backend changes; reload for static UI changes.
 
-## Inspect and experiment
+## Word inspection
 
-One searchable list, grouped by written form in first-appearance order. Casing variants share a card; accents, apostrophes and truncated endings remain distinct. All occurrences and their individual routing are retained.
+**Song sentences:** read the processed song, hover/focus a token for lexical meanings, select it to open the word card. Search highlights occurrences without removing sentences. Escape/Close restores focus.
 
-- Search spelling, candidate lemmas, English glosses or grammar features. Search covers linked fetched dictionary evidence, not the entire expanded conjugation dataset. Clear search to restore the full list; there is no pagination.
-- Each card shows mapped grammar alternatives and every available dictionary sense, kept separate by entry/POS and source group. Base-word/reference meanings are labeled as linked evidence, not the selected meaning of the occurrence.
-- Expand occurrences for source context, exact offsets, lookup fields and reviewed routing controls.
-- Expand original grammar for raw tags, source versions, unsupported analyses and failures; expand lexical candidates for the conservative projection.
-- Expand each lemma's conjugations/forms for pronoun-by-tense matrices, nonfinite forms and attached-pronoun tables. Click any form for its original analyses. Missing cells remain empty; no forms or irregularity labels are inferred.
-- Dictionary source details include provenance, sense IDs, native tags, references and supplementary forms. References expand inline with cycle protection.
-- Whole-song processing details below the list retain every report section, mechanical sentence/passage boundaries, pending topics and experimental planning controls.
+**Word list:** exact case-insensitive search preserves accents, apostrophes and truncations. Meanings/grammar search includes all loaded word groups. Twelve cards render at a time; Show more expands the current filtered list. This limits DOM work, not available data.
 
-Large tables/raw payloads build only when opened. The old tabs, pagination and side pane have been removed. `word-view.js` joins existing evidence for presentation only; it performs no requests or backend classification.
+Cards show:
 
-Initial annotations reproduce only the reviewed English count-in and first vocalization in this selected record. They are not a general language detector. Load song restores these defaults and policy limits. The empty replacement-schema dictionary is explicit: historical JSON has not been migrated, consulted or treated as accepted new-schema evidence. Tool POS/features are proposals; no meanings, translations or contextual grammar detections are invented. “Forms missing accepted dictionary entries” is distinct from morphology coverage. Experimental lesson selection is mechanical, not proof of teaching quality.
+- Lowercase written word, occurrence count and grammar-status pills. Original capitalization remains in the song lines.
+- Reconciled display of identical grammatical readings with compact provider pills and original analysis strings. Known features are readable fields; unknown field names remain in a tooltip. This presentation join does not accept dictionary records.
+- Every lexical dictionary sense, kept separate by entry/POS. Form/alias descriptions appear as reference pills beside grammar, not as English meanings. Duplicate headword forms are omitted from supplementary form lists.
+- Highlighted song occurrences without routing controls, offsets or lookup IDs.
+- Conjugation-table buttons only for available verb paradigms. Available noun/adjective paradigms are labeled Inflections. Unsupported and empty paradigms never produce form sections. Source tags and mapped grammar remain available by selecting a form.
+- ELELex frequency/document tables where matching evidence exists. Measurement interpretation and source details are compact tooltips. Missing evidence never becomes a level estimate.
 
-## Retention and limitations
+No accordion stack, JSON dumps, raw-report viewer, experimental lesson controls or repeated explanatory notices remain. Sources/attribution stay as pills, tooltips and footer links. `app.js` owns loading/search; `word-view.js` joins source evidence; `word-card.js` renders compact cards; `paradigm-view.js` renders form dialogs; `sentence-view.js` owns song previews and token modals.
 
-Source-bearing payloads stay in process/page memory. HTTP responses use `no-store`; there is no localStorage, IndexedDB, file export or source logging. CSP confines the page to local assets/API. Compiled JavaScript goes into ignored `logs/song-inspector/.build`; it contains code only. Nothing writes to application data or a database. No AI client is imported or invoked.
+## Retrieval and recovery
 
-This is a local development aid, not a production ingestion service. Closing the tab clears page references; stop the server to dispose its response. Browser/OS-managed session state is outside the application's storage guarantees. The inspector does not implement the product UI, YouTube playback or synchronization.
+Initial load and Load song run source preparation, morphology, dictionary and vocabulary enrichment. LRCLIB 25101990 is fetched once per server session. Apertium receives deduplicated independent forms; UniMorph/ELELex use pinned local public files. Kaikki follows bounded independent lexical references. Opening cards/dialogs makes no requests.
 
-To remove later: remove this directory, the `inspect:song` package script and `tools/song-inspector/**/*.ts` from tsconfig. Optional compiled output is under the ignored logs directory. The core song pipeline is independent of this UI.
+The inspector uses at least 2 seconds for Node's connection-family attempt window, while provider request deadlines remain unchanged. A failed Kaikki connection is distinct from a missing entry. Failures use a 30-second minimum memory cooldown and honor a longer Retry-After response; Retry/Load song can request them again after that deadline. Successful/missing/skipped results continue to reuse memory caches. No automatic retry storm or persistent cache was added. [Provider limits](../../lib/linguistics/README.md).
 
-## Automatic enrichment
+## Data boundaries
 
-Initial page load and **Load song** run source preparation, Apertium/UniMorph and Kaikki in one request. Replans reuse provider memory caches. There is no separate dictionary-trial action. Whole-song processing details exposes the full `morphology`, `morphologyCandidates` and `dictionaryEvidence` reports.
+Source text, occurrences, IDs, routing, native analyses, request diagnostics, complete reports and projected candidates stay in memory. No localStorage, IndexedDB, source export or source logging. Clear memory invalidates server/page caches. Browser/OS-managed session state is outside application guarantees. Public datasets and compiled code live in ignored logs; they contain no song reports.
 
-The shared [song coordinator](../../lib/pipelines/song/README.md) validates source/report correspondence. Word cards show every independent dictionary sense and linked base-word evidence alongside grammar. Source glosses remain separate from accepted English translations. No contextual sense selection, dictionary publication or AI analysis is implied.
+The future [dictionary write contract](../../lib/contracts/dictionary/write.ts) is separate from the inspector response. It rejects raw diagnostics and occurrence fields. Canonical dictionary lemmas/spellings must be lowercase NFC. No runtime Prisma client, migration or accepted-dictionary writer exists. Source glosses are still evidence; semantic reconciliation/acceptance remains pending.
 
-Conjugations use pronoun-by-tense matrices, with nonfinite sections and attached-pronoun filters. Formal second-person forms share usted/ustedes cells with third-person forms. Tú/vos share a labeled row where the source cannot distinguish them. Native/unmapped analyses remain inspectable; missing forms and irregularity highlights are not invented.
+## Verification and removal
 
-The current Kaikki hosted postprocessed route is deprecated. Maintained raw-dump parity and a production import path remain separate work; see [provider limits](../../.ai/knowledge-base/dependencies/kaikki.md). Successful evidence remains visible when individual lookups fail.
+Run `npm run typecheck`, `npm run format:check` and `npm run check:structure`. Current evidence: [UI/data cleanup task](../../.ai/tasks/inspector-data-cleanup.md). Historical layouts remain in Git/task history, not parallel implementations.
 
-## Verification and history
-
-Run `npm test -- --runInBand tools/song-inspector`, `npm run typecheck` and `npm run format:check`. The [project README](../../README.md#validation) records current full-suite results. Rendering tests cover searchable word cards, grammar grids, native evidence and complete report preparation using synthetic data.
-
-Historical screenshots, sample counts, navigation iterations and test baselines are preserved in the [inspector](../../.ai/tasks/song-inspector.md), [unified list](../../.ai/tasks/unified-word-inspector.md), [lemma tables](../../.ai/tasks/lemma-paradigm-expansion.md) and [Kaikki integration](../../.ai/tasks/kaikki-flow-integration.md) tasks. They do not describe additional current tabs or installed database tools.
+Remove this directory, the inspect:song script and its tsconfig include when no longer needed. The shared pipeline remains independent. This UI does not implement product playback, video synchronization or contextual AI.

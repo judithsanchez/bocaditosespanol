@@ -27,3 +27,5 @@ Parts of speech and coherent grammatical analyses
 | [verb.ts](verb.ts) | `verbGrammarSchema` | `VerbGrammar` |
 
 `index.ts` re-exports this folder; implementation files import specific modules.
+
+| [attached-pronoun.ts](attached-pronoun.ts) | `attachedPronounSchema` | `AttachedPronoun` |

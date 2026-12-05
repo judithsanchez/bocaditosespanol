@@ -282,6 +282,7 @@ model SongWordSense {
 model DictionaryEntry {
   id                String              @id @default(uuid()) @db.Uuid
   language          String              @default("es")
+  // Lowercase NFC; validated by canonicalSpellingSchema before any future write.
   lemma             String
   lemmaKey          String
   partOfSpeech      PartOfSpeech
@@ -336,6 +337,7 @@ model SenseTranslation {
 model WrittenForm {
   id          String              @id @default(uuid()) @db.Uuid
   language    String              @default("es")
+  // Lowercase NFC; source capitalization is not a durable variant.
   spelling    String
   spellingKey String
   analyses    FormAnalysis[]
@@ -360,6 +362,8 @@ model MorphologyRevision {
   @@unique([entryId, id])
 }
 
+// Grammar JSON is validated by lib/contracts/grammar/grammar.ts (Spanish mapping v2).
+// Native tags, mapping issues and attached constructions remain outside independent lexical writes.
 model FormAnalysis {
   id          String             @id @default(uuid()) @db.Uuid
   entryId     String             @db.Uuid

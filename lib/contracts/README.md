@@ -4,11 +4,12 @@ Canonical Zod validation schemas and TypeScript types, organized by domain. Each
 
 | Folder | Contents | Start here |
 | --- | --- | --- |
-| [providers/](providers/README.md) | Raw contracts and upstream references for Apertium, UniMorph, LRCLIB, Kaikki and Anthropic | [Provider file index](providers/README.md) |
+| [providers/](providers/README.md) | Raw contracts and upstream references for Apertium, UniMorph, LRCLIB, Kaikki, ELELex and Anthropic | [Provider file index](providers/README.md) |
 | [shared/](shared/README.md) | Shared primitives, state enums and lexical keys | [assessment.ts](shared/assessment.ts) |
 | [grammar/](grammar/README.md) | Parts of speech and coherent grammatical analyses | [grammar.ts](grammar/grammar.ts) |
 | [dictionary/](dictionary/README.md) | Accepted dictionary writes, meanings, evidence and public responses | [write.ts](dictionary/write.ts) |
 | [morphology/](morphology/README.md) | Apertium/UniMorph analyses, paradigms and conservative candidate imports | [report.ts](morphology/report.ts) |
+| [vocabulary/](vocabulary/README.md) | Spanish frequency evidence and separate future AI-estimate contracts | [report.ts](vocabulary/report.ts) |
 | [song/](song/README.md) | Song metadata, word selection and grammar aggregates | [song-input.ts](song/song-input.ts) |
 | [activity/](activity/README.md) | Transient sentences, word availability, AI analysis results and lesson responses | [analysis-result.ts](activity/analysis-result.ts) |
 | [preparation/](preparation/README.md) | Catalogue/lesson requests, policies and request/result validation | [lesson-preparation-request.ts](preparation/lesson-preparation-request.ts) |
