@@ -1,0 +1,72 @@
+/* Quiet editorial v1 — approved reference: docs/design/ui/song-activity.md.
+   Import once in the future frontend. Dark by default; set data-theme on
+   the root or a preview container. No reset, layout or runtime dependency. */
+:root {
+  --boca-brand-rose: #df9b96;
+  --boca-mascot-body: #686462;
+  --boca-mascot-detail: #8c8581;
+  --boca-font-editorial: Georgia, serif;
+  --boca-font-interface: Arial, sans-serif;
+  --boca-text-lyric: 1.375rem;
+  --boca-text-body: 1rem;
+  --boca-text-context: 0.9375rem;
+  --boca-text-credit: 0.875rem;
+  --boca-text-control: 0.8125rem;
+  --boca-text-small: 0.75rem;
+  --boca-line-height: 1.5;
+  --boca-space-1: 0.25rem;
+  --boca-space-2: 0.5rem;
+  --boca-space-3: 0.75rem;
+  --boca-space-4: 1rem;
+  --boca-space-5: 1.25rem;
+  --boca-space-6: 1.5rem;
+  --boca-space-8: 2rem;
+  --boca-tap-min: 2.75rem;
+  --boca-reading-max: 24.375rem;
+  --boca-page-gutter: 1.5rem;
+  --boca-bubble-max: 20rem;
+  --boca-bubble-radius: 0.625rem;
+  --boca-bubble-padding: 1.5rem;
+  --boca-accent-width: 1.625rem;
+  --boca-accent-height: 2px;
+  --boca-marker-height: 4px;
+  --boca-marker-offset-x: 4px;
+  --boca-marker-offset-y: -3px;
+  --boca-marker-angle: -1.5deg;
+  --boca-switch-width: 22px;
+  --boca-switch-height: 13px;
+  --boca-bubble-shadow: 0 12px 32px #0002;
+}
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --boca-bg: #272220;
+  --boca-text: #faefdc;
+  --boca-text-secondary: #c9b9aa;
+  --boca-border: #76685d;
+  --boca-accent: var(--boca-brand-rose);
+  --boca-action: #df9b96;
+  --boca-logo: #faefdc;
+  --boca-switch-off: #786b61;
+  --boca-switch-dot: #faefdc;
+  --boca-switch-on: #df9b96;
+  --boca-switch-on-dot: #272220;
+  --boca-bubble-bg: #3a302b;
+  --boca-bubble-border: #90786b;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --boca-bg: #f1e8da;
+  --boca-text: #302a27;
+  --boca-text-secondary: #655b53;
+  --boca-border: #b8aa9c;
+  --boca-accent: var(--boca-brand-rose);
+  --boca-action: #914f50;
+  --boca-logo: #302a27;
+  --boca-switch-off: #b9ada0;
+  --boca-switch-dot: #f1e8da;
+  --boca-switch-on: #914f50;
+  --boca-switch-on-dot: #f1e8da;
+  --boca-bubble-bg: #faf4ea;
+  --boca-bubble-border: #b9a292;
+}

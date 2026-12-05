@@ -2,35 +2,20 @@
 
 Current owner-selected direction, updated 2026-12-05. These are interactive design references, not a deployed product frontend.
 
-## Brand defaults
+## Official baseline and preserved evidence
 
-| Role | Color |
-| --- | --- |
-| Dark background | Warm charcoal `#272220` |
-| Light background | Cream `#F1E8DA` |
-| Mascot body / details | `#686462` / `#8C8581` |
-| Brand rose | `#DF9B96` |
-| Logo on dark / cream | `#FAEFDC` / `#302A27` |
+The [UI baseline](../ui/README.md) links authoritative CSS tokens, the implementation specification and future frontend task. This catalogue owns reference locations, not a second copy of the UI requirements.
 
-[Accepted defaults](2026-12-05/brand-defaults.html) · [Source fragment](2026-12-05/brand-defaults.fragment.html)
-
-Preserve original Figma mascot and logo geometry. Mascot eyes and other colors remain unchanged. The [Quiet editorial board](2026-12-05/quiet-editorial-board.png) establishes mood, spacing and restrained color; its generated wordmark and character are not replacement brand assets.
+- [Selected mascot facial accents](2026-12-05/mascot-rose-accents-selection.png): **left column only**, short rose lashes and rose cheeks in both themes; right-column brown lashes not selected.
+- [Default mascot — medium fine paper with fine lines](2026-12-05/mascot-medium-paper-fine-lines.png): exact approved dark/Cream study; [treatment specification](../ui/mascot.md).
+- [Accepted brand defaults](2026-12-05/brand-defaults.html) · [source](2026-12-05/brand-defaults.fragment.html).
+- [Quiet editorial board](2026-12-05/quiet-editorial-board.png): mood and spacing only; generated logo/character are not replacement assets.
 
 ## Selected song activity direction
 
-[Dark and Cream activity](2026-12-05/song-activity-themes.html) · [Source fragment](2026-12-05/song-activity-themes.fragment.html)
+[Dark and Cream activity](2026-12-05/song-activity-themes.html) · [source](2026-12-05/song-activity-themes.fragment.html). Frozen approved baseline at `6967085`; preserve both files unchanged. Exact behavior and measurements now live in the [song specification](../ui/song-activity.md).
 
-- One Spanish sentence per viewport, with English interface and supporting text. No video, text input or activity scrolling.
-- Original symbol-only logo; song title and artist right-aligned in the header. Compact arrows flank the sentence counter.
-- Translation, Literal and Context are mutually exclusive; all start off. The selection persists between sentences.
-- Either translation hides word highlights. Context alone retains them. Brand-rose offset markers with a pink edge identify tappable sample words.
-- Short rose accents separate supporting text. Bottom switches remain within reach.
-- At most one centered word bubble; another word replaces its contents. Outside tap or Escape dismisses it; no visible close button.
-- No mascot placement was accepted for this reading screen.
-
-Both themes share layout and behavior. Cream uses deeper rose `#914F50` for active controls as a readability proposal; markers retain brand rose. Level-based highlighting remains a product decision; the mock uses fixed synthetic sentences and hints.
-
-Verified 2026-12-05 in Chrome at 320px, 390px and 820px comparison widths: both themes, six sentences across all four view states, exclusive switches, persistent selection, highlights, bubble dismissal and image decoding. Phone panels are 700px tall. These checks do not establish fit for arbitrary future content or every device height.
+Verified 2026-12-05 in Chrome at 320px, 390px and 820px comparison widths: both themes, six synthetic sentences across all four view states, exclusive switches, persistent selection, highlights, bubble dismissal and image decoding. Phone panels are 700px tall; this is not evidence of fit for arbitrary content or every device height.
 
 ## Selected hangman reference
 
@@ -42,4 +27,4 @@ Keep Wifi’s changing reactions, heart-balloon popping loss sequence and small 
 
 Original assets: [Bocaditos Figma](https://www.figma.com/design/wCGZkp5ho1ZuYfexJDC5Y8/bocaditos-de-espanol). Mascot base node 457:9685; horizontal logo node 302:2862. Original [hangman activity](https://judithsanchez.github.io/hangman-game-v2/).
 
-Superseded song snapshots, rejected mascot layouts and exploratory color comparisons were removed from the current folder at the owner’s request. They remain recoverable in Git at commit `71565e2`. The retained set is the brand board, accepted defaults, selected hangman and current two-theme song activity.
+Superseded song snapshots, rejected mascot layouts and exploratory color comparisons were removed from the current folder at the owner’s request. They remain recoverable in Git at commit `71565e2`. The retained set is the brand board, accepted palette defaults, approved medium-paper mascot, selected hangman and current two-theme song activity.

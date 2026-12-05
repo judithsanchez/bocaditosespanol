@@ -9,7 +9,8 @@ Spanish-learning backend under refactor. The current flow prepares song lyrics, 
 - [`lib/linguistics`](lib/linguistics/README.md): Apertium, UniMorph and Kaikki adapters, conservative mapping and memory caches.
 - [`lib/ai`](lib/ai/README.md): direct Claude client and local usage accounting; not yet connected to the song pipeline.
 - [`tools/song-inspector`](tools/song-inspector/README.md): disposable searchable developer UI; source-bearing output stays in memory.
-- [`docs/design`](docs/design/database/README.md): current PostgreSQL/Prisma design and diagrams; not a deployed database.
+- [Official UI baseline](docs/design/ui/README.md): CSS tokens, original assets, approved mockups and future frontend specification.
+- [`docs/design/database`](docs/design/database/README.md): current PostgreSQL/Prisma design and diagrams; not a deployed database.
 - [Product intent](.ai/knowledge-base/product-intent.md), [knowledge base](.ai/knowledge-base/README.md), [tasks](.ai/tasks/README.md) and [research](.ai/research/README.md): decisions, implementation evidence and remaining work.
 
 ## Development

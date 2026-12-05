@@ -4,6 +4,8 @@ Task files are the source of truth for work status. This board is a small naviga
 
 | Task | Status | Purpose |
 | --- | --- | --- |
+| [Official UI foundation](ui-foundation.md) | done | Establish tokens and canonical specification without implementing frontend |
+| [Song activity frontend](song-activity-frontend.md) | backlog | Implement the approved two-theme reading activity when requested |
 | [Design reference consolidation](design-reference-consolidation.md) | done | Save accepted themes, retire superseded mocks and compare song activity themes |
 | [One-run token coordinator](token-run-coordinator.md) | done | Automatic recovery, required gaps and reusable checkpoints |
 | [Whole-song workflow audit](whole-song-workflow-audit.md) | done | Whole-song gaps and unattended processing readiness |
