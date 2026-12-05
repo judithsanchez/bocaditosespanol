@@ -1,19 +1,16 @@
 # Architecture
 
-Evidence: source inspected on 2026-11-30 during [frontend removal](../tasks/remove-frontend.md). Runtime processing remains unverified.
-
-The repository is now a TypeScript processing core without a web server. Next.js pages and API handlers, React components, hooks, theme, and web assets were removed. No alternative framework or CLI was added.
+Verified by source/dependency inspection on 2026-12-04 during [obsolete-project cleanup](../tasks/remove-obsolete-project.md). The disconnected old application stack is removed; Git history is its recovery source.
 
 | Area | Responsibility | Source |
 | --- | --- | --- |
-| Read service | JSON from local files or configured GitHub Pages | [ReadDatabaseService](../../lib/services/ReadDatabaseService.ts) |
-| Write service | JSON persistence in the configured directory | [WriteDatabaseService](../../lib/services/WriteDatabaseService.ts) |
-| Processing | Formatting, token identification, AI enrichment, persistence | [ContentProcessingPipeline](../../lib/pipelines/ContentProcessingPipeline.ts) |
-| Schemas and types | Content, sentences, tokens, processing state | [Types](../../lib/types/) |
-| AI integration | Provider selection and Gemini | [Factory](../../lib/factories/AIProviderFactory.ts), [Provider](../../lib/providers/GeminiProvider.ts) |
+| Song processing | Source preparation, injected lexical enrichment, catalogue/lesson planning, validated completion and bounded memory reuse | [SongOrchestrator](../../lib/pipelines/song/README.md) |
+| Non-AI evidence | Apertium discovery, UniMorph paradigms, Kaikki meanings and source provenance | [Linguistics](../../lib/linguistics/README.md) |
+| Schemas/types | Canonical Zod validation and inferred TypeScript types | [Contracts](../../lib/contracts/) |
+| Claude integration | Direct client, validation callback and content-free usage/cost ledger; not wired into song analysis | [Claude client](../../lib/ai/README.md) |
+| Developer inspection | Loopback HTTP server, LRCLIB retrieval and searchable transient word cards | [Inspector](../../tools/song-inspector/README.md) |
+| Future persistence | PostgreSQL/Prisma proposal; no runtime client, migration or writer | [Design atlas](../../docs/design/database/README.md) |
 
-The read service selects local JSON when `NEXT_PUBLIC_READ_LOCAL_FILES` is `true`; otherwise it uses native fetch against the configured remote base. The legacy variable name is preserved. Read failures return `null`. [DatabaseConfig](../../lib/config/DatabaseConfig.ts) contains a machine-specific local path; inspect before data access.
+The coordinator owns sequencing and validates reports while external I/O is supplied through injected providers. The inspector supplies morphology and Kaikki on every load, with word-only requests and provider memory caches. Contextual recognition, sentence translations, learning insights and accepted dictionary publication remain pending. A pending plan is not a completed lesson.
 
-The pipeline validates input, runs processing steps, and persists through the write service. It may invoke external AI and write files. There is no longer an HTTP ingestion endpoint. Core schema/type inconsistencies remain; see [development](development.md).
-
-Preserve TypeScript, npm, existing core and data conventions. Historical diagrams and [memory-bank](../../memory-bank/) describe the earlier application and are not current architecture evidence. Recovery of removed web code is through Git history.
+The current code does not use the old JSON files, machine-specific database path, Gemini provider, token models or prompt factories. There is no compatibility layer to those removed APIs. The product frontend and production ingestion service are not implemented; the inspector is a separate temporary development tool.

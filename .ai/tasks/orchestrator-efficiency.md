@@ -60,7 +60,7 @@ Source findings and decisions are in the accepted plan. No external AI/provider 
 
 ## Knowledge impact
 
-Updated the [orchestrator note](../knowledge-base/orchestrator.md), [API guide](../../lib/pipelines/ContentProcessingPipeline.md) and README validation baseline, preserving the earlier inspection as historical. Private operational runbook saved as `docs/bocaditos-orchestrator-offline.md` in personal-codex, uncommitted because that repository contains unrelated changes. Project-learning capture for “Reuse validated pipeline work with bounded session checkpoints” is queued by its helper for the same reason.
+Updated the [orchestrator note](../knowledge-base/orchestrator.md), [API guide](https://github.com/judithsanchez/bocaditosespanol/blob/da47b2984f88d6cf6c52c2a9e1395b974be9ede7/lib/pipelines/ContentProcessingPipeline.md) and README validation baseline, preserving the earlier inspection as historical. Private operational runbook saved as `docs/bocaditos-orchestrator-offline.md` in personal-codex, uncommitted because that repository contains unrelated changes. Project-learning capture for “Reuse validated pipeline work with bounded session checkpoints” is queued by its helper for the same reason.
 
 ## Delivery
 

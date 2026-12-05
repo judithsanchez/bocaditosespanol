@@ -1,21 +1,17 @@
 # Storage and data lifecycle
 
-Source inspected and product intent confirmed on 2026-12-01. No data reads through the services, writes, migration, or external database checks were executed for this note.
+Implementation reviewed 2026-12-04 during [obsolete-project cleanup](../tasks/remove-obsolete-project.md). Product retention rules remain in the linked decisions.
 
 ## Current implementation
 
-The [database configuration](../../lib/config/DatabaseConfig.ts) names three JSON files: `text-entries.json`, `sentences.json`, and `tokens.json`. Its local data directory is a hardcoded path from an older development environment, not a path resolved relative to this checkout.
+The old JSON read/write services, hardcoded database path and three historical test snapshots have been removed. They were disconnected from the replacement pipeline. No production database, migration or external data store was changed.
 
-The [read service](../../lib/services/ReadDatabaseService.ts) reads local files when `NEXT_PUBLIC_READ_LOCAL_FILES` is `true`; otherwise it fetches the configured GitHub Pages data. The [write service](../../lib/services/WriteDatabaseService.ts) writes local JSON files and uses the read service to obtain existing records. Consequently, configuration can cause processing to read a remote copy while writing a local copy. This is source behavior, not verification of either dataset or endpoint.
+The current pipeline and inspector keep source text, source ranges, occurrences, annotations, translations and prepared activities in memory only. The inspector sends no-store responses and provides no source export, browser persistence or database writer. Clear memory or process disposal removes the application caches. Browser/OS-managed state and third-party request retention are outside these application guarantees.
 
-## Retention and reuse boundary
+The public pinned UniMorph dataset, compiled inspector code and content-free Claude usage ledger live under ignored `logs/`. They are not lyric storage. Kaikki/morphology result caches remain in process memory.
 
-The persistent product asset is the independent word dictionary, not a lyric or sentence collection. There is no server-side song-processing registry for skipping previously encountered songs. Sentence translations and learning insights are transient and regenerated when user-session results are unavailable. Existing dictionary entries are reused without repeated vocabulary AI enrichment. See the [orchestrator](orchestrator.md) and [lyric retention decision](decisions/lyric-retention.md); persistent browser lyric caching is deferred. This intended behavior is not yet enforced by the current JSON writer.
+## Product retention boundary
 
-## Confirmed direction
+The persistent product asset is an independent word dictionary, alongside catalogue metadata, selected vocabulary links and grammar aggregates. Sentence translations, learning insights, prepared lessons and reconstructable lyric occurrence indexes are not durable records. Reuse accepted dictionary enrichment and permitted in-memory analysis. The narrowly scoped source-excerpt browser exception is defined by the [lyric retention decision](decisions/lyric-retention.md); it does not authorize saved translated activities and is not implemented by the inspector.
 
-- JSON storage is temporary. A non-relational database is planned; no product, schema, hosting, or migration implementation has been selected in this discussion.
-- The existing dataset is for testing only. There is no requirement to preserve or migrate these records or their IDs to the future database; data may be regenerated for that transition.
-- This decision does not request deletion now. Keep the current test data available for present work.
-
-Do not design a legacy-data migration solely to preserve this test dataset. Reconfirm retention requirements if new data later gains value beyond testing. See [data relationships](data-model.md) for the current logical model, which is separate from the storage technology.
+The [PostgreSQL/Prisma design](../../docs/design/database/README.md) remains the target. No runtime Prisma client or accepted-dictionary writer is present. Old testing data and IDs need no migration; they remain recoverable from Git history if needed for historical inspection.

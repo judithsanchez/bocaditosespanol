@@ -1,0 +1,18 @@
+{
+  "provider": "anthropic",
+  "verifiedOn": "2026-12-04",
+  "localContractVersion": 1,
+  "transport": "OFFICIAL_TYPESCRIPT_SDK",
+  "operation": "Nonstreaming Messages API",
+  "officialContract": "OFFICIAL_SDK_TYPES_AND_GENERATED_MOCK_OPENAPI",
+  "openapi": "3.1.0; SDK repository mock specification, includes /v1/messages",
+  "revision": "e63850c48d2718df49897f5767f754b91d3d45c2",
+  "sdkPackage": "@anthropic-ai/sdk",
+  "sdkVersion": "1.16.0",
+  "sources": [
+    "https://github.com/anthropics/anthropic-sdk-typescript/blob/e63850c48d2718df49897f5767f754b91d3d45c2/scripts/mock-spec.json.gz",
+    "https://github.com/anthropics/anthropic-sdk-typescript/blob/e63850c48d2718df49897f5767f754b91d3d45c2/CONTRIBUTING.md",
+    "https://platform.claude.com/docs/en/api/sdks/typescript"
+  ],
+  "scope": "Consume full API types through the pinned installed SDK. The inspected mock-spec revision is research evidence, not claimed to match SDK 1.16.0. Local raw Zod schemas validate only accounting fields and the consumed envelope; caller validates task output. No parallel client generation or full-spec vendoring."
+}

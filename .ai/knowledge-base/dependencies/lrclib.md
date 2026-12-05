@@ -4,6 +4,8 @@ Checked 2026-12-01. Used in the standalone prototype; not integrated into the pr
 
 Selected for the current personal project on 2026-12-01; see the [provider and retention decision](../decisions/lyric-retention.md). Prototype observations below do not describe the planned localStorage excerpt cache.
 
+2026-12-03: D45 defers synchronization; video plus excerpts is the initial experience. The [pure source adapter](../../../lib/pipelines/song/lrclib.ts) now prefers unchanged plain lyrics and can extract LRC text as fallback. Live fetching and linguistic interpretation are not integrated. Selected Pedro Navajas record 25101990 was checked in memory; [preparation evidence](../../research/lyric-preparation.md) records the result without source text.
+
 ## API use
 
 - `GET https://lrclib.net/api/v2/search`: metadata and availability flags; beta, maximum 20 results, no pagination. `q` overrides structured filters.
@@ -29,3 +31,9 @@ Limits may change. **Documentation conflict:** the developer portal says registr
 - Fetch once per song session; [YouTube player time](youtube.md) drives highlighting without further lyric requests.
 
 Sources: [API documentation](https://lrclib.net/docs.txt), [developer portal](https://lrclib.net/developers), [experimental evidence](../../research/youtube-synchronized-lyrics.md).
+
+## YouTube reference check — 2026-12-03
+
+Rechecked the documented response fields and live [record 32289738](https://lrclib.net/api/get/32289738), titled `BAD BUNNY - DtMF (Visualizer) | DeB TiRAR MS FOToS`: duration 240 seconds, plain and line-synchronized lyrics present, `hasWordSync=false`. No YouTube URL/ID field exists in the documented record shape. This response, including its embedded `lyricsfile`, contains no HTTP URL or YouTube reference. Its video-style title does not identify or verify an exact YouTube upload. Pairing and playback alignment still require a separately selected video and review. Payload inspected only in process memory; no lyric content saved.
+
+Official-client source and release notes checked the same day: LRCGET starts from user-supplied audio and queries title/artist plus album/duration. This lookup does not send audio or an acoustic fingerprint; the synced classification indicates timing data is present, not verified alignment. Contributors can create timings against their own reference file. See [intended workflow and implications](../../research/youtube-synchronized-lyrics.md#how-lrclib-is-intended-to-match-audio--2026-12-03). This supports candidate selection, not automatic approval of a YouTube/lyrics pair.

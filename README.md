@@ -1,41 +1,51 @@
 # Bocaditos de Español
 
-Bocaditos is a paused Spanish-learning project that grew out of teaching work. This checkout retains the TypeScript processing core, services, schemas, JSON data, and existing tests for future work.
-
-The frontend, Next.js API routes, React UI, styling framework, and web build configuration have been removed. There is no web server or replacement CLI. The former song catalogue and learning activities remain in Git history.
+Spanish-learning backend under refactor. The current flow prepares song lyrics, analyzes Spanish forms with Apertium/UniMorph and collects Kaikki dictionary evidence. A temporary local inspector displays the results. The product frontend, contextual AI integration and persistent database writer are not implemented.
 
 ## Project structure
 
-- `lib/pipelines`, `lib/factories`, `lib/providers`, `lib/utils`: processing and AI enrichment.
-- `lib/services`, `lib/config`: JSON persistence, reads, and configuration.
-- `lib/types`: existing schemas and types, retained unchanged.
-- `docs/data`: existing JSON data, retained unchanged.
-- `lib/**/__tests__`: existing Jest tests.
-- [`.ai/`](.ai/README.md): canonical instructions, skills, knowledge, research, and task records.
+- [`lib/pipelines/song`](lib/pipelines/song/README.md): source preparation, injected morphology/dictionary steps, catalogue/lesson planning and validated completion.
+- [`lib/contracts`](lib/contracts/README.md): canonical Zod schemas and inferred TypeScript types.
+- [`lib/linguistics`](lib/linguistics/README.md): Apertium, UniMorph and Kaikki adapters, conservative mapping and memory caches.
+- [`lib/ai`](lib/ai/README.md): direct Claude client and local usage accounting; not yet connected to the song pipeline.
+- [`tools/song-inspector`](tools/song-inspector/README.md): disposable searchable developer UI; source-bearing output stays in memory.
+- [`docs/design`](docs/design/database/README.md): current PostgreSQL/Prisma design and diagrams; not a deployed database.
+- [Product intent](.ai/knowledge-base/product-intent.md), [knowledge base](.ai/knowledge-base/README.md), [tasks](.ai/tasks/README.md) and [research](.ai/research/README.md): decisions, implementation evidence and remaining work.
 
 ## Development
 
-Use Node 20.19.0 from `.nvmrc` and npm:
+Use Node 20.19.0 from `.nvmrc`, npm and the committed lockfile:
 
 ```bash
 nvm use
 npm ci
-npm test
+npm test -- --runInBand
 npm run typecheck
+npm run format:check
+npm run check:structure
 ```
 
-There are no `dev`, `start`, web `build`, or Next.js `lint` commands. Type checking does not emit a runnable package; the existing `@/` imports require alias support when integrating the core into a future runner.
+`npm run format` applies the pinned Prettier style to source, tests, scripts and root configuration; `npm run format:check` verifies it without changing files. Formatting excludes generated artifacts and private logs. `npm run check:structure` checks local documentation targets and contract import structure offline.
 
-Before invoking processing or data services, review `.env.example` and `lib/config/DatabaseConfig.ts`. Local reads use the legacy `NEXT_PUBLIC_READ_LOCAL_FILES` variable (retained for compatibility, with no Next.js dependency). The configured local directory is a machine-specific absolute path, not automatically this checkout's `docs/data`. Remote reads use the configured public GitHub Pages data. AI enrichment uses `GOOGLE_GENERATIVE_AI_KEY`. No live enrichment or data writes were exercised for the cleanup.
+Focused checks: `npm run test:song` and `npm run typecheck:song`. Tests use synthetic fixtures and require no live provider calls. There is no product web build or deployment command.
+
+## Temporary inspection
+
+```bash
+npm run setup:morphology
+npm run inspect:song
+```
+
+Open [Song lab](http://127.0.0.1:4318/). Source preparation, morphology and Kaikki enrichment run automatically together. The inspector binds to loopback only, performs no AI or database writes and retains song-bearing results only in memory. Stop the process when finished. See [setup, retention and removal details](tools/song-inspector/README.md).
+
+Only the Claude client requires the private API key described in [.env.example](.env.example). The inspector does not use that key. `npm run ai:stats` reads the content-free local usage ledger; logs and public morphology downloads remain ignored by Git.
 
 ## Validation
 
-On 2026-12-01, the orchestrator refactor was checked with pinned Node 20.19.0 and network access denied: 26 tests passed and the same 7 failed. Type checking reported 29 remaining baseline diagnostics, down from the refreshed pre-change baseline of 40. Stored-data replay passed; no AI calls or data writes were made. Batching is configurable, validated work can be reused in memory, and content processing now defaults to no persistence. See the [pipeline guide](lib/pipelines/ContentProcessingPipeline.md) and [refactor task](.ai/tasks/orchestrator-efficiency.md) for boundaries and known limits.
+The [obsolete-project cleanup](.ai/tasks/remove-obsolete-project.md) records current checks and the recovery anchor. The old Gemini steps, JSON services/data, token models and memory-bank diagrams have been removed. They were disconnected from the new processing flow. Current contracts, Prisma design, Claude client, source adapters and inspector remain.
 
-On 2026-11-30 with available Node 20.20.2, tests returned the same 26 passes and 7 failures; type checking reported 40 existing core errors with no new source diagnostics compared with the previous compiler options. The exact pinned Node 20.19.0 was not used for this cleanup. Detailed validation results are recorded in the [cleanup task](.ai/tasks/remove-frontend.md). Known core failures are not repaired as part of removing the web application.
-
-Historical baseline, 2026-10-31 at `1992cb98b74d8eb0324f3882d8b597ac39397272`: 26 tests passed and 7 failed across 8 suites (5 passed, 3 failed), on both Node 26.0.0 and Node 20.19.0. The former lint command opened a setup prompt; the former web build failed on an obsolete `contentRequestSchema` import in an API route. Those web checks no longer apply.
+Earlier validation results are dated evidence in the task records, not current failures. Current validation: **242 tests / 16 suites pass with network denied; strict typecheck, formatting and structural checks pass.** Historical results and retired-test counts belong to the linked task records.
 
 ## Hosting
 
-Production was paused and Vercel's Git connection removed on 2026-11-30. Both public domains returned `503 DEPLOYMENT_PAUSED`; existing previews and settings were preserved. See [hosting and recovery](.ai/knowledge-base/hosting.md). This core-only branch is not a deployable website.
+Public hosting remains [paused](.ai/knowledge-base/hosting.md). This backend branch is not a deployable product website; no deployment is part of local processing or this cleanup.
