@@ -43,6 +43,8 @@ This approves a design direction, not production implementation or universal vie
 
 ## Further explorations — historical and alternatives
 
+- [Single shared word bubble](2026-12-05/song-single-word-bubble.html) · [editable source](2026-12-05/song-single-word-bubble.fragment.html). Owner requirement: at most one word bubble open. Ven and joven reuse one panel, replacing content on word activation. Outside tap/Escape closes it; same-word tap toggles it. Real opening/dismissal checked; replacement while open verified through dispatched activation because the centered panel can cover underlying words. No stacked bubbles created.
+
 - [Centered bubble with restored separators](2026-12-05/song-bubble-separators.html) · [editable source](2026-12-05/song-bubble-separators.fragment.html). Restores the short, left-aligned brand-rose lines above contextual translation, literal translation and context that were inadvertently lost in the word-bubble exploration. Removes the full-width context divider. Centered bubble and outside-tap dismissal preserved. All-visible sample fits at 320 × 700 and 390 × 700; all three separator colors verified as `#DF9B96`.
 
 - [Centered word bubble](2026-12-05/song-centered-word-bubble.html) · [editable source](2026-12-05/song-centered-word-bubble.fragment.html). Owner prefers a bubble centered in the phone rather than anchored to the word. Removes Close and the pointer; tapping outside or pressing Escape dismisses, tapping Ven reopens. Background reading dims while open. Center coordinates verified at 320 and 390px, outside dismissal and reopening checked. Meaning content remains illustrative.

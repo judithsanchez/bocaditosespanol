@@ -38,6 +38,10 @@ The owner selected the **Short accent** song-activity mock with excerpt arrows o
 
 Owner clarification, 2026-12-05: contextual translation starts off. While it is off, emphasize selected Spanish words according to the learner's level. Turning contextual translation on hides those highlights; turning it off restores them. Literal translation and context remain independent. The [word-highlight proposals](../../docs/design/references/README.md) demonstrate the interaction with fixed sample words; owner subsequently selected Pink edge geometry in brand rose `#DF9B96`; level-based selection rules remain unresolved. Song title and artist belong in the top bar beside the original logo symbol. See the latest selected refinement in the design reference index.
 
+## Word bubble interaction
+
+Owner direction, 2026-12-05: show one centered word bubble at most. Activating another word replaces its contents; it never adds a second bubble. No visible close button: outside tap dismisses, with Escape preserved for keyboard users.
+
 ## Evidence
 
 - Source: direct owner instructions in the design discussion on 2026-12-05; summarized here rather than stored as a transcript.
