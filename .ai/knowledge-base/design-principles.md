@@ -12,6 +12,9 @@ Status: initial owner-confirmed direction, 2026-12-05. These are product design 
 6. **Game screens fit one viewport.** Character selection and active game screens must not scroll. Balance content within the available phone viewport while preserving readable type and useful tap targets; do not compress everything or hide essential game state.
 7. **Preserve original brand artwork.** Use the original Figma logo with its lettering and proportions, and original SVG character shapes. Generated mood-board approximations do not authorize redrawing the logo. Muted color treatments can be explored in copies.
 
+
+8. **Interface language is English.** Navigation, controls, translations and explanatory context are in English; song excerpts remain in Spanish (owner clarification, 2026-12-05).
+
 ## Working implications
 
 These translate the principles into review criteria; exact components and measurements remain proposals until designed and reviewed.

@@ -1,0 +1,2729 @@
+<!doctype html>
+<html lang="en" data-visualize-standalone>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/; style-src 'unsafe-inline' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/charts/; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Song Full View.fragment</title>
+<style>:root{color-scheme:light dark;background:light-dark(rgb(255 255 255), rgb(24 24 24))}html,body{margin:0}body{box-sizing:border-box;padding:1rem;background:inherit}iframe{display:block;width:100%;height:calc(100vh - 2rem);margin:0 auto;border:0}</style>
+
+</head>
+<body>
+<iframe id="codex-visualization" sandbox="allow-scripts" referrerpolicy="no-referrer" title="Song Full View.fragment" data-srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot; data-visualize-standalone&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;meta name=&quot;referrer&quot; content=&quot;no-referrer&quot;&gt;
+&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;default-src &#x27;none&#x27;; script-src &#x27;unsafe-inline&#x27; &#x27;unsafe-eval&#x27; &#x27;wasm-unsafe-eval&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/; style-src &#x27;unsafe-inline&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/charts/; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;&quot;&gt;
+&lt;title&gt;Song Full View.fragment&lt;/title&gt;
+&lt;style&gt;:root {
+  color-scheme: light dark;
+  background-color: var(
+    --background,
+    var(--color-background-primary, light-dark(rgb(255 255 255), rgb(24 24 24)))
+  ) !important;
+
+  /* Agent-facing contract; keep in sync with SKILL.md. */
+  --background: var(
+    --color-background-primary,
+    light-dark(rgb(255 255 255), rgb(24 24 24))
+  );
+  --foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --card: color-mix(in oklab, var(--foreground) 5%, var(--background));
+  --card-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --popover: var(
+    --color-background-secondary,
+    light-dark(rgb(255 255 255), rgb(45 45 45))
+  );
+  --popover-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --primary: var(
+    --color-text-info,
+    light-dark(rgb(51 156 255), rgb(131 195 255))
+  );
+  --primary-foreground: var(
+    --color-text-inverse,
+    light-dark(rgb(255 255 255), rgb(13 13 13))
+  );
+  --secondary: var(
+    --color-background-secondary,
+    light-dark(rgb(255 255 255 / 96%), rgb(54 54 54 / 96%))
+  );
+  --secondary-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --muted: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --muted-foreground: var(
+    --color-text-secondary,
+    light-dark(rgb(26 28 31 / 49.4%), rgb(255 255 255 / 49.8%))
+  );
+  --accent: var(
+    --color-background-info,
+    light-dark(rgb(229 242 255), rgb(13 39 63))
+  );
+  --accent-foreground: var(
+    --color-text-info,
+    light-dark(rgb(51 156 255), rgb(131 195 255))
+  );
+  --destructive: var(
+    --color-text-warning,
+    light-dark(rgb(226 85 7), rgb(255 133 73))
+  );
+  --border: var(
+    --color-border-secondary,
+    light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%))
+  );
+  --input: var(
+    --color-border-primary,
+    light-dark(
+      rgb(26 28 31 / 11.8%),
+      color-mix(in oklab, rgb(0 0 0) 10%, transparent)
+    )
+  );
+  --ring: var(
+    --color-ring-primary,
+    light-dark(rgb(51 156 255), rgb(131 195 255 / 76%))
+  );
+  --font-size-base: var(--font-text-md-size, 16px);
+  --blue: light-dark(rgb(51 156 255), rgb(51 156 255));
+  --orange: light-dark(rgb(226 85 7), rgb(251 106 34));
+  --green: light-dark(rgb(0 162 64), rgb(64 201 119));
+  --red: light-dark(rgb(224 46 42), rgb(255 103 100));
+  --purple: light-dark(rgb(146 79 247), rgb(173 123 249));
+  --yellow: light-dark(rgb(255 195 0), rgb(255 210 64));
+  --viz-series-1: var(--primary);
+  --viz-series-2: light-dark(rgb(243 136 59), rgb(245 154 86));
+  --viz-series-3: light-dark(rgb(93 201 119), rgb(116 213 139));
+  --viz-series-4: light-dark(rgb(235 119 177), rgb(240 143 192));
+  --viz-series-5: light-dark(rgb(155 121 236), rgb(170 145 239));
+  --viz-series-6: light-dark(rgb(58 185 177), rgb(90 203 194));
+
+  /* Internal implementation variables; not part of the agent contract. */
+  --font-sans:
+    -apple-system-body, ui-sans-serif, -apple-system, system-ui, &quot;Segoe UI&quot;,
+    Helvetica, &quot;Apple Color Emoji&quot;, Arial, sans-serif, &quot;Segoe UI Emoji&quot;,
+    &quot;Segoe UI Symbol&quot;;
+  --font-mono:
+    ui-monospace, SFMono-Regular, &quot;SF Mono&quot;, Menlo, Consolas, &quot;Liberation Mono&quot;,
+    monospace;
+  --font-size-normal: max(11px, var(--font-size-base));
+  --font-size-tooltip: calc(var(--font-size-base) - 1px);
+  --font-size-small: max(11px, calc(var(--font-size-base) - 2px));
+  --font-size-h1: calc(var(--font-size-normal) * 1.7142857143);
+  --font-size-h2: calc(var(--font-size-normal) * 1.4285714286);
+  --font-size-h3: calc(var(--font-size-normal) * 1.2857142857);
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --icon-size: 16px;
+  --line-height-normal: calc(var(--font-size-normal) * 1.5);
+  --line-height-tooltip: calc(var(--font-size-tooltip) * 1.4285714286);
+  --line-height-small: calc(var(--font-size-small) + 4px);
+  --corner-shape: round;
+  --radius: var(--border-radius-lg, 8px);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px -1px rgb(0 0 0 / 8%);
+  --checkmark-image: url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 17 17&#x27;%3E%3Cpath d=&#x27;M12.8961 3.64101C13.1297 3.41418 13.4984 3.37523 13.7779 3.56581C14.0571 3.75635 14.1554 4.11331 14.0299 4.41347L13.9615 4.53847L7.71151 13.7045C7.59411 13.8767 7.4063 13.9877 7.19881 14.0072C6.99136 14.0267 6.78564 13.9533 6.63826 13.806L2.88826 10.056L2.79842 9.9457C2.6192 9.67407 2.64927 9.30496 2.88826 9.06581C3.12738 8.82669 3.49647 8.79676 3.76815 8.97597L3.8785 9.06581L7.03084 12.2182L12.8053 3.74941L12.8961 3.64101Z&#x27;/%3E%3C/svg%3E&quot;);
+
+  /* Legacy aliases; not part of the current agent contract. */
+  --viz-bg: transparent;
+  --viz-panel: var(--card);
+  --viz-border: var(--border);
+  --viz-text: var(--foreground);
+  --viz-muted: var(--muted-foreground);
+  --viz-accent: var(--primary);
+  --viz-accent-text: var(--primary-foreground);
+  --viz-accent-bg: var(--accent);
+  --viz-font-size: var(--font-size-base);
+  --viz-warning: var(--destructive);
+}
+
+:root[data-theme=&quot;light&quot;] {
+  color-scheme: light;
+}
+
+:root[data-theme=&quot;dark&quot;] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html &gt; body {
+  /* Preserve MCP aliases for older inline renderers without creating :root cycles. */
+  --color-background-primary: var(
+    --background,
+    light-dark(rgb(255 255 255), rgb(24 24 24))
+  );
+  --color-text-primary: var(
+    --foreground,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --color-border-secondary: var(
+    --border,
+    light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%))
+  );
+
+  margin: 0;
+  padding: var(--visualize-paint-gutter, 0px);
+  color: var(--foreground);
+  background: transparent !important;
+  font-family: var(--font-sans) !important;
+  -webkit-font-smoothing: antialiased;
+  font-size: var(--font-size-base);
+  line-height: calc(var(--font-size-base) * 1.625);
+  font-weight: var(--font-weight-normal);
+}
+
+.cursor-interaction {
+  cursor: var(--cursor-interaction, pointer);
+}
+
+a {
+  color: color-mix(in srgb, var(--viz-accent) 80%, var(--viz-text) 20%);
+  cursor: var(--cursor-interaction, pointer);
+  text-decoration: none;
+  text-underline-offset: 2px;
+  font-weight: inherit;
+}
+
+a:is(:hover, :focus-visible) {
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 0.5px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin-block: 0;
+}
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+li,
+.table {
+  font-family: var(--font-sans);
+}
+
+h1 {
+  font-size: calc(var(--font-size-base) * 1.5);
+  line-height: 1.3333333333;
+}
+
+h2 {
+  font-size: calc(var(--font-size-base) * 1.25);
+  line-height: 1.4;
+}
+h3 {
+  font-size: calc(var(--font-size-base) * 1.125);
+  line-height: 1.5555555556;
+}
+h4 {
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+}
+h5,
+h6 {
+  font-size: var(--font-size-base);
+  line-height: calc(var(--font-size-base) * 1.625);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+b,
+strong,
+th {
+  font-weight: 600;
+}
+
+code:not(pre code) {
+  display: inline;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  corner-shape: var(--corner-shape);
+  background: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  word-break: break-word;
+}
+pre,
+pre code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.table {
+  width: 100%;
+  color: var(--foreground);
+  font: inherit;
+  text-align: start;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: calc(var(--font-size-base) * 0.875);
+  line-height: calc(var(--font-size-base) * 1.625);
+  font-family: var(--font-sans);
+}
+
+.table :is(th, td) {
+  padding-block: 10px;
+  padding-inline: 0 24px;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+  border-bottom-color: color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+.table :is(th, td):not(:last-child) {
+  padding-inline-end: calc(var(--font-size-base) * 1.5);
+}
+
+.table-responsive &gt; .table :is(th, td) {
+  overflow-wrap: break-word;
+}
+
+.table :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+
+.table :is(caption, thead th) {
+  font-weight: 600;
+}
+
+.table thead :is(th, td) {
+  border-bottom-color: var(--border-strong, var(--input));
+  padding-block: calc(var(--font-size-base) / 2);
+  line-height: var(--font-size-base);
+}
+
+.table tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+.table tbody :is(th, td) {
+  padding-block: calc(var(--font-size-base) * 0.625);
+}
+
+.table.table-sm :is(th, td) {
+  padding-block: 8px;
+}
+
+.table.table-sm :is(th, td):not(:last-child) {
+  padding-inline-end: 16px;
+}
+
+.table :is(.text-end, [align=&quot;right&quot;]) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.table :is(.text-center, [align=&quot;center&quot;]) {
+  text-align: center;
+}
+
+.table .text-nowrap {
+  white-space: nowrap;
+}
+
+#widget {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  background: transparent !important;
+}
+
+.card {
+  min-width: 0;
+  padding: 12px;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  border-radius: var(--radius-2xl);
+  corner-shape: var(--corner-shape);
+  color: var(--card-foreground);
+  background: var(--card);
+}
+
+.widget {
+  min-width: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-lg);
+  corner-shape: var(--corner-shape);
+  box-shadow: 0 0 0 0.5px var(--border-strong, var(--border));
+  color: var(--foreground);
+  background: var(--background);
+}
+
+#widget &gt; :not(.card, .widget, .progress) {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: min(
+    20rem,
+    var(--tooltip-available-width, calc(100vw - 10px)),
+    calc(100vw - 10px)
+  );
+  max-height: min(
+    var(--tooltip-available-height, calc(100vh - 10px)),
+    calc(100vh - 10px)
+  );
+  border: 1px solid var(--border);
+  corner-shape: var(--corner-shape);
+  overflow-wrap: break-word;
+  white-space: normal;
+  pointer-events: none;
+  user-select: none;
+  font-family: var(--font-sans);
+  padding: 5px 12px;
+  border-color: color-mix(
+    in oklab,
+    light-dark(var(--primary-foreground), var(--foreground)) 5%,
+    transparent
+  );
+  border-radius: var(--radius-2xl);
+  color: light-dark(var(--primary-foreground), var(--foreground));
+  background: light-dark(var(--foreground), var(--popover));
+  box-shadow: 0 8px 18px rgb(15 23 42 / 20%);
+  letter-spacing: -0.15px;
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
+.viz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(180px, 24%), 1fr));
+  gap: 10px;
+}
+
+.viz-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.viz-stat-value {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+.viz-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+hr {
+  width: 100%;
+  height: 1px;
+  margin-block: 6px;
+  border: 0;
+  background: var(--border);
+}
+
+.nav {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+.progress {
+  display: flex;
+  height: 8px;
+  margin-block: calc((var(--line-height-normal, 1.5em) - 8px) / 2);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+}
+
+.progress-bar:only-child {
+  border-radius: var(--radius-full);
+}
+
+.progress-bar {
+  height: 100%;
+  flex-shrink: 0;
+  border: 0;
+  background: var(--viz-series-1);
+}
+
+.viz-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  color: color-mix(in srgb, var(--foreground) 40%, var(--muted-foreground));
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  font-family: var(--font-sans);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 1;
+}
+
+small,
+.text-small {
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}
+
+.text-muted {
+  color: var(--muted-foreground);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.viz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.viz-controls &gt; .form-label {
+  display: grid;
+  min-width: min(100%, 260px);
+  flex: 1 1 280px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-bottom: 0;
+}
+
+.viz-controls &gt; .form-label &gt; :is(.form-control, .form-range, .form-select) {
+  grid-column: 1 / -1;
+}
+
+.btn,
+.nav-link,
+.form-check-input,
+.form-control,
+.form-range,
+.form-select {
+  font: inherit;
+}
+
+/* Match inline alignment without overriding a containing flex or grid layout. */
+.btn,
+.nav-link,
+.form-control,
+.form-select,
+.form-range,
+.form-check {
+  vertical-align: middle;
+}
+
+.btn,
+.nav-link {
+  --btn-size: calc(12px + 2 * var(--control-spacing, 12px));
+  appearance: button;
+  display: inline-flex;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0 8px;
+  -webkit-app-region: no-drag;
+  border: 1px solid var(--input);
+  corner-shape: var(--corner-shape);
+  cursor: var(--cursor-interaction, pointer);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-font-smoothing: inherit;
+  font-family: var(--font-sans);
+  height: fit-content;
+  min-height: var(--btn-size);
+  padding-inline: var(--control-spacing, 12px);
+  border-color: transparent;
+  border-radius: var(--radius-full);
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 18px;
+}
+
+.btn {
+  border-color: var(--border);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+}
+
+/* Codex Button size=&quot;compact&quot;; appearance stays with the button variant. */
+.btn-sm {
+  --btn-size: 24px;
+  padding-inline: 8px;
+  font-size: calc(var(--font-size-base) * 12 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 12 / 16), 1px);
+  line-height: 16px;
+}
+
+.btn:is(.btn-block, .viz-tile) {
+  inline-size: 100%;
+}
+
+.btn.viz-tile {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+a.btn {
+  cursor: var(--cursor-interaction, pointer);
+  text-decoration: none;
+}
+
+.btn:not(:disabled):hover {
+  background: light-dark(
+    color-mix(in srgb, var(--foreground) 5.5%, transparent),
+    color-mix(in srgb, var(--foreground) 8%, transparent)
+  );
+}
+
+.nav-link:not(:disabled):not([aria-disabled=&quot;true&quot;]):hover {
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+
+.btn-primary {
+  border-color: var(--border);
+  color: var(--primary-foreground);
+  background: var(--foreground);
+  background-clip: border-box;
+}
+
+.btn-primary .text-muted {
+  color: color-mix(in srgb, var(--primary-foreground) 50%, transparent);
+}
+
+.btn-primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 80%, transparent);
+  background-clip: border-box;
+}
+
+.btn-ghost {
+  border-color: transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.btn-ghost:not(:disabled):hover {
+  color: var(--muted-foreground);
+  background: light-dark(
+    color-mix(in srgb, var(--foreground) 5.5%, transparent),
+    color-mix(in srgb, var(--foreground) 8%, transparent)
+  );
+}
+
+.nav-pills .nav-link {
+  min-width: 0;
+  border-color: transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.nav-justified .nav-link {
+  flex: 1 1 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.nav-pills .nav-link.active {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+/* Shared preview chrome; product styles stay inside each variant. */
+.viz-dotted-background {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--foreground) 14%, transparent) 0.8px,
+    transparent 0.8px
+  );
+  background-position: center;
+  background-size: 16px 16px;
+}
+
+.viz-carousel {
+  position: relative;
+  min-width: 0;
+}
+
+.viz-carousel:has(&gt; .viz-carousel-controls) {
+  min-height: calc(60px + var(--viz-carousel-picker-height, 0px));
+  padding-bottom: 60px;
+}
+
+.viz-carousel &gt; [data-variant][hidden] {
+  display: none !important;
+}
+
+.viz-carousel &gt; [data-variant] {
+  isolation: isolate;
+}
+
+.viz-carousel-controls {
+  --viz-carousel-hover: light-dark(
+    color-mix(in srgb, var(--foreground) 5.4%, transparent),
+    color-mix(in srgb, var(--foreground) 7.8%, transparent)
+  );
+  position: absolute;
+  z-index: 2;
+  bottom: 8px;
+  left: 50%;
+  display: flex;
+  width: max-content;
+  /* Leave room for the host&#x27;s design-controls launcher at the trailing edge. */
+  max-width: calc(100% - 96px);
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-sans);
+  /* Match the settings dropdown chrome independently of the content font size. */
+  font-size: 13px;
+  font-weight: var(--font-weight-normal);
+  line-height: 18px;
+  transform: translateX(-50%);
+  user-select: none;
+}
+
+/* Keep authored mockup button styles out of the shared carousel chrome. */
+.viz-carousel-controls button,
+.viz-carousel-picker &gt; summary {
+  display: flex !important;
+  height: auto !important;
+  min-height: 30px;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px;
+  padding: 0 6px !important;
+  -webkit-app-region: no-drag;
+  border: 0 !important;
+  border-radius: 14px !important;
+  color: inherit !important;
+  background: transparent !important;
+  font: inherit !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.viz-carousel-controls &gt; button,
+.viz-carousel-picker &gt; summary {
+  position: relative;
+  isolation: isolate;
+}
+
+.viz-carousel-controls &gt; button {
+  --icon-size: 16px;
+  width: 30px !important;
+  padding: 0 !important;
+}
+
+.viz-carousel-picker &gt; summary {
+  padding-inline: 12px !important;
+}
+
+.viz-carousel-controls .viz-carousel-caret {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  margin: 0;
+  color: inherit;
+  transform: rotate(180deg);
+}
+
+.viz-carousel-controls &gt; button &gt; svg,
+.viz-carousel-controls .viz-carousel-caret,
+.viz-carousel-count {
+  opacity: 0.5;
+}
+
+.viz-carousel-controls &gt; button::before,
+.viz-carousel-picker &gt; summary::before {
+  position: absolute;
+  z-index: -1;
+  inset: 3px;
+  border-radius: 12px;
+  content: &quot;&quot;;
+  pointer-events: none;
+}
+
+.viz-carousel-controls &gt; button:hover::before,
+.viz-carousel-picker &gt; summary:hover::before {
+  background: var(--viz-carousel-hover);
+}
+
+.viz-carousel-controls &gt; button,
+.viz-carousel-controls [data-lucide],
+.viz-carousel-controls .lucide {
+  flex-shrink: 0;
+}
+
+.viz-carousel-picker {
+  min-width: 0;
+}
+
+.viz-carousel-picker &gt; summary {
+  min-width: 0;
+  list-style: none;
+}
+
+.viz-carousel-picker &gt; summary::-webkit-details-marker {
+  display: none;
+}
+
+.viz-carousel-count {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.viz-carousel-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viz-carousel-options {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 4px);
+  left: 0;
+  display: flex;
+  max-height: 240px;
+  flex-direction: column;
+  gap: 2px;
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--background);
+  box-shadow: 0 4px 12px light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 25%));
+}
+
+.viz-carousel-options &gt; button {
+  border-radius: max(0px, calc(var(--radius-lg) - 5px)) !important;
+  width: 100% !important;
+  min-height: 28px;
+  justify-content: flex-start !important;
+  padding: 4px 8px !important;
+  font-size: var(--font-size-small) !important;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.viz-carousel-options &gt; [aria-current=&quot;true&quot;],
+.viz-carousel-options &gt; button:hover {
+  background: var(--viz-carousel-hover) !important;
+}
+
+.btn:disabled,
+.nav-link:disabled,
+.nav-link[aria-disabled=&quot;true&quot;] {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+[data-lucide] {
+  stroke-width: 1.6;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--foreground);
+}
+
+.form-control {
+  display: block;
+  width: 100%;
+  padding: 0 8px;
+  outline: none;
+  border: 1px solid var(--input);
+  corner-shape: var(--corner-shape);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  padding-inline: calc(4px + var(--control-spacing, 12px) / 2);
+  border-color: var(--input);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--popover) 96%, transparent);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 1.4285714286;
+}
+.form-control:is(
+  [type=&quot;file&quot;],
+  [type=&quot;date&quot;],
+  [type=&quot;datetime-local&quot;],
+  [type=&quot;month&quot;],
+  [type=&quot;week&quot;],
+  [type=&quot;color&quot;]
+) {
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  line-height: 18px;
+}
+.form-control:is(
+  [type=&quot;date&quot;],
+  [type=&quot;datetime-local&quot;],
+  [type=&quot;month&quot;],
+  [type=&quot;week&quot;]
+) {
+  padding-inline: var(--control-spacing, 12px);
+}
+
+.form-control::placeholder {
+  color: var(--muted-foreground);
+}
+
+.form-control[type=&quot;file&quot;] {
+  overflow: hidden;
+  cursor: var(--cursor-interaction, pointer);
+  padding: 0;
+}
+
+.form-control[type=&quot;file&quot;]::file-selector-button {
+  padding: 0 8px;
+  border: 0;
+  border-right: 1px solid var(--input);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  cursor: inherit;
+  font: inherit;
+  min-height: calc(10px + 2 * var(--control-spacing, 12px));
+  padding-inline: var(--control-spacing, 12px);
+  margin-inline-end: var(--control-spacing, 12px);
+}
+
+.form-control[type=&quot;file&quot;]:not(:disabled):hover::file-selector-button {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.form-control-color[type=&quot;color&quot;] {
+  width: 40px;
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  padding: 3px;
+  cursor: var(--cursor-interaction, pointer);
+}
+
+.form-control-color[type=&quot;color&quot;]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.form-control-color[type=&quot;color&quot;]::-webkit-color-swatch {
+  border: 0;
+  border-radius: calc(var(--radius-lg) - 4px);
+  corner-shape: var(--corner-shape);
+}
+
+textarea.form-control {
+  height: auto;
+  resize: vertical;
+  min-height: 96px;
+  padding: 8px 10px;
+}
+
+.form-control:focus-visible {
+  border-color: var(--ring);
+  box-shadow: none;
+}
+.form-control:disabled {
+  color: var(--muted-foreground);
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  opacity: 1;
+}
+.form-control[aria-invalid=&quot;true&quot;] {
+  border-color: var(--red);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--red) 20%, transparent);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  cursor: not-allowed;
+}
+
+.form-select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: fit-content;
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  margin: 0;
+  /* The secondary icon role is 14px at compact density and 16px at web density. */
+  --icon-size: calc(10px + var(--control-spacing, 12px) / 2);
+  /* Settings dropdowns retain a 12px inset and a 4px text-to-chevron gap. */
+  padding: 0 calc(16px + var(--icon-size)) 0 12px;
+  outline: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  corner-shape: var(--corner-shape);
+  color: var(--foreground);
+  background-color: var(--secondary);
+  background-image:
+    linear-gradient(
+      45deg,
+      transparent calc(50% - 0.6px),
+      var(--muted-foreground) calc(50% - 0.6px) calc(50% + 0.6px),
+      transparent calc(50% + 0.6px)
+    ),
+    linear-gradient(
+      135deg,
+      transparent calc(50% - 0.6px),
+      var(--muted-foreground) calc(50% - 0.6px) calc(50% + 0.6px),
+      transparent calc(50% + 0.6px)
+    );
+  background-position:
+    calc(100% - 12px - var(--icon-size) / 2) 50%,
+    calc(100% - 12px - var(--icon-size) * 0.18) 50%;
+  background-repeat: no-repeat;
+  background-size: calc(var(--icon-size) * 0.32) calc(var(--icon-size) * 0.32);
+  cursor: var(--cursor-interaction, default);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 18px;
+}
+
+.form-select :is(option, optgroup) {
+  color: var(--popover-foreground);
+  background-color: var(--popover);
+}
+
+.form-select :is(option, optgroup):disabled {
+  color: var(--muted-foreground);
+}
+
+.form-select:not(:disabled):hover {
+  background-color: light-dark(
+    color-mix(in srgb, var(--foreground) 5.5%, transparent),
+    color-mix(in srgb, var(--foreground) 8%, transparent)
+  );
+}
+
+.form-select:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+.form-select:disabled {
+  opacity: 0.4;
+}
+
+.form-check {
+  display: flex;
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  align-items: center;
+  gap: 6px;
+}
+
+.form-check-input {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  margin: 0;
+  border: 1px solid var(--input);
+  color: var(--primary-foreground);
+  background-color: transparent;
+  cursor: var(--cursor-interaction, default);
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+.form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;] {
+  corner-shape: round;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  width: calc(10px + var(--control-spacing, 12px) / 2);
+  height: calc(10px + var(--control-spacing, 12px) / 2);
+  border-color: var(--border-strong, var(--input));
+  border-radius: calc(var(--radius-sm) / 2);
+  background-color: transparent;
+  color: var(--foreground);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input:not(:disabled):not(:checked):hover {
+  background-color: var(--card);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input[type=&quot;checkbox&quot;]:is(:checked, :indeterminate) {
+  border-color: var(--border-strong, var(--input));
+  background-color: color-mix(in srgb, var(--popover) 96%, transparent);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input[type=&quot;checkbox&quot;]:checked::before {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--primary-foreground);
+  content: &quot;&quot;;
+  mask: var(--checkmark-image) center / 12px 12px no-repeat;
+  background-color: var(--foreground);
+}
+.form-check:not(.form-switch)
+  .form-check-input[type=&quot;checkbox&quot;]:indeterminate::before {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 65%;
+  height: 6.65%;
+  margin: auto;
+  border-radius: var(--radius-full);
+  background: var(--foreground);
+  mask: none;
+  content: &quot;&quot;;
+}
+
+.form-check-input[type=&quot;radio&quot;] {
+  border-radius: var(--radius-full);
+  width: 16px;
+  height: 16px;
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--input);
+}
+
+.form-check-input[type=&quot;radio&quot;]:checked {
+  border: 0;
+  background: radial-gradient(
+    circle,
+    var(--primary-foreground) 0 3px,
+    var(--foreground) 3px
+  );
+  box-shadow: none;
+}
+
+.form-check:not(.form-switch) .form-check-input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;]:focus-visible {
+  border-color: var(--ring);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+}
+.form-check:not(.form-switch) .form-check-input[type=&quot;radio&quot;]:disabled,
+.form-check:not(.form-switch)
+  .form-check-input[type=&quot;radio&quot;]:disabled
+  + .form-check-label {
+  opacity: 0.5;
+}
+
+.form-switch .form-check-input:disabled,
+.form-switch .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.form-check-label {
+  color: var(--foreground);
+  cursor: var(--cursor-interaction, default);
+}
+
+.form-switch .form-check-input {
+  position: relative;
+  width: 32px;
+  height: 20px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+  box-shadow: none;
+  transition: background-color 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.form-switch .form-check-input::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 1px solid light-dark(var(--primary-foreground), var(--foreground));
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+  content: &quot;&quot;;
+  transform: translate(2px, -50%);
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+  border-color: #fff;
+  background: #fff;
+}
+
+.form-switch .form-check-input:checked {
+  background: var(--blue);
+}
+
+.form-switch .form-check-input:checked::before {
+  transform: translate(14px, -50%);
+}
+
+.form-switch .form-check-input:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+  outline: none;
+}
+
+.form-range {
+  appearance: none;
+  display: block;
+  width: 100%;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  accent-color: var(--primary);
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  outline: none;
+  border-radius: var(--radius-full);
+  color: var(--foreground);
+  background: transparent;
+}
+
+.form-range::-webkit-slider-runnable-track {
+  background: var(--form-range-track, var(--border));
+  height: 2px;
+  border-radius: var(--radius-full);
+}
+
+.form-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  margin-top: -9px;
+  border-color: transparent;
+  background: currentColor;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Outline the native track and thumb, preserving the larger input hit area. */
+.form-range:focus-visible::-webkit-slider-runnable-track {
+  outline: 2px auto Highlight;
+  outline-color: -webkit-focus-ring-color;
+}
+
+.form-range::-moz-range-track {
+  background: var(--form-range-track, var(--border));
+  height: 2px;
+  border-radius: var(--radius-full);
+}
+
+.form-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  border-color: transparent;
+  background: currentColor;
+  box-shadow: var(--shadow-sm);
+}
+
+.form-range:focus-visible::-moz-range-thumb {
+  outline: 2px solid Highlight;
+  outline-offset: 2px;
+}
+
+.form-range:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.btn:not(.btn-primary, .viz-tile):is(
+  [aria-pressed=&quot;true&quot;],
+  [aria-selected=&quot;true&quot;],
+  .is-selected
+) {
+  border-color: transparent;
+  color: var(--primary-foreground);
+  background: var(--blue);
+}
+
+.btn.viz-tile:is([aria-pressed=&quot;true&quot;], [aria-selected=&quot;true&quot;], .is-selected) {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.btn:focus-visible,
+.nav-link:focus-visible {
+  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.viz-carousel-controls :is(button, summary):focus-visible {
+  outline: 2px solid var(--ring) !important;
+  outline-offset: 2px !important;
+}
+
+/* Web recipes are the default, including on renderers without inline style queries. */
+@supports (border-radius: if(style(--corner-shape: round): 1px; else: 2px)) {
+  /* Match the host&#x27;s proportional text-sm scale at every text preference. */
+  .tooltip,
+  .viz-badge,
+  .btn,
+  .nav-link,
+  .form-control,
+  .form-select {
+    font-size: if(
+      style(--corner-shape: round): round(
+          nearest,
+          calc(var(--font-size-base) * 14 / 16),
+          1px
+        );
+        else: round(nearest, calc(var(--font-size-base) * 13 / 14), 1px)
+    );
+  }
+
+  .btn-sm {
+    font-size: if(
+      style(--corner-shape: round): round(
+          nearest,
+          calc(var(--font-size-base) * 12 / 16),
+          1px
+        );
+        else: round(nearest, calc(var(--font-size-base) * 12 / 14), 1px)
+    );
+  }
+
+  .btn,
+  .nav-link,
+  .form-select {
+    border-radius: if(
+      style(--corner-shape: round): var(--radius-full); else: var(--radius-lg)
+    );
+  }
+
+  .form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;] {
+    border-radius: if(
+      style(--corner-shape: round): calc(var(--radius-sm) / 2);
+        else: calc(var(--radius-lg) * 0.4)
+    );
+  }
+
+  .tooltip {
+    font-weight: if(
+      style(--corner-shape: round): 600; else: var(--font-weight-normal)
+    );
+  }
+}
+
+@media (pointer: coarse) {
+  .viz-carousel:has(&gt; .viz-carousel-controls) {
+    min-height: calc(76px + var(--viz-carousel-picker-height, 0px));
+    padding-bottom: 76px;
+  }
+
+  .btn,
+  .nav-link,
+  .viz-carousel-controls button,
+  .viz-carousel-picker &gt; summary,
+  .form-control,
+  .form-select {
+    --btn-size: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* Keep small-screen WebKit from zooming when a text field receives focus. */
+  .form-control,
+  .form-select {
+    font-size: max(16px, calc(var(--font-size-base) * 14 / 16));
+    font-size: max(
+      16px,
+      round(nearest, calc(var(--font-size-base) * 14 / 16), 1px)
+    );
+  }
+  .form-control:is(
+    [type=&quot;file&quot;],
+    [type=&quot;date&quot;],
+    [type=&quot;datetime-local&quot;],
+    [type=&quot;month&quot;],
+    [type=&quot;week&quot;],
+    [type=&quot;time&quot;],
+    [type=&quot;color&quot;]
+  ) {
+    height: 44px;
+    min-height: 44px;
+    font-size: max(16px, calc(var(--font-size-base) * 14 / 16));
+    font-size: max(
+      16px,
+      round(nearest, calc(var(--font-size-base) * 14 / 16), 1px)
+    );
+  }
+
+  .form-control[type=&quot;file&quot;]::file-selector-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .form-control-color[type=&quot;color&quot;] {
+    width: 44px;
+    height: 44px;
+  }
+
+  .form-control:is(
+    [type=&quot;date&quot;],
+    [type=&quot;datetime-local&quot;],
+    [type=&quot;month&quot;],
+    [type=&quot;time&quot;],
+    [type=&quot;week&quot;]
+  ) {
+    min-width: 0;
+    max-width: 100%;
+    padding-block: 8px;
+  }
+
+  .form-check {
+    min-height: 44px;
+    padding-inline: 15px;
+  }
+
+  .form-check-input {
+    position: relative;
+  }
+
+  .form-check-input::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    content: &quot;&quot;;
+    transform: translate(-50%, -50%);
+  }
+
+  .form-check-label {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .form-range {
+    height: 44px;
+    touch-action: pan-y;
+  }
+}
+
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+#widget &gt; svg {
+  width: 100%;
+}
+
+/* Model-authored chart rules can otherwise stretch icons after these styles load. */
+svg.lucide {
+  display: block;
+  width: var(--icon-size) !important;
+  height: var(--icon-size) !important;
+  flex: none;
+  margin: 0 !important;
+  stroke-width: 1.6;
+}
+
+.text-warning,
+.text-destructive {
+  color: var(--destructive);
+}
+
+html&gt;body{padding:0}&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;script type=&quot;application/json&quot; id=&quot;codex-visualization-widget-state&quot;&gt;__CODEX_VISUALIZATION_WIDGET_STATE__&lt;/script&gt;
+&lt;script&gt;(() =&gt; {
+  const root = document.documentElement;
+  const mediaQuery = globalThis.matchMedia(&quot;(prefers-color-scheme: dark)&quot;);
+  const apply = Reflect.apply;
+  const isArray = Array.isArray;
+  const hasOwn = Object.hasOwn;
+  const parentWindow = globalThis.parent;
+  const stringify = JSON.stringify;
+  const parse = JSON.parse;
+  const encode = TextEncoder.prototype.encode.bind(new TextEncoder());
+  const initialStateElement = document.getElementById(
+    &quot;codex-visualization-widget-state&quot;,
+  );
+  const initialGlobals = parse(initialStateElement?.textContent ?? &quot;{}&quot;);
+  initialStateElement?.remove();
+  /** @type {Record&lt;string, unknown&gt; | null} */
+  let state = initialGlobals.widgetState ?? null;
+  const statePersistence = initialGlobals.statePersistence ?? &quot;none&quot;;
+  let nextStateRequestId = 0;
+  /** @type {Map&lt;number, { resolve: () =&gt; void; reject: (error: Error) =&gt; void; timeout: ReturnType&lt;typeof globalThis.setTimeout&gt;; serializedState: string }&gt;} */
+  const pendingStateWrites = new Map();
+  const persistenceError = () =&gt;
+    Object.assign(
+      new Error(&quot;The host could not persist the widget state update&quot;),
+      {
+        code: -32000,
+        data: { code: &quot;widget_state_persistence_failed&quot;, retryable: false },
+      },
+    );
+  /**
+   * @param {object} prototype
+   * @param {string} property
+   */
+  const getPrototypeGetter = (prototype, property) =&gt; {
+    // oxlint-disable-next-line typescript/unbound-method -- invoked through captured Reflect.apply
+    const getter = Object.getOwnPropertyDescriptor(prototype, property)?.get;
+    if (getter == null) {
+      throw new Error(`Missing ${property} getter`);
+    }
+    return getter;
+  };
+  const getMessageData = getPrototypeGetter(MessageEvent.prototype, &quot;data&quot;);
+  const getMessagePorts = getPrototypeGetter(MessageEvent.prototype, &quot;ports&quot;);
+  const getMessageSource = getPrototypeGetter(MessageEvent.prototype, &quot;source&quot;);
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const addHostMessageListener = MessagePort.prototype.addEventListener;
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const postHostMessage = MessagePort.prototype.postMessage;
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const startHostPort = MessagePort.prototype.start;
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const stopMessagePropagation = Event.prototype.stopImmediatePropagation;
+  /** @type {MessagePort | null} */
+  let hostPort = null;
+  const postToHost = (type, payload) =&gt; {
+    if (hostPort != null) {
+      apply(postHostMessage, hostPort, [{ type, ...payload }]);
+    }
+  };
+  const openExternal = ({ href }) =&gt; {
+    if (globalThis.navigator.userActivation?.isActive === true) {
+      postToHost(&quot;open-external&quot;, { href });
+    }
+  };
+  const sendFollowUpMessage = ({ context, prompt, title }) =&gt; {
+    if (globalThis.navigator.userActivation?.isActive === true) {
+      postToHost(&quot;follow-up&quot;, { context, prompt, title });
+    }
+    return Promise.resolve();
+  };
+  /**
+   * @param {Record&lt;string, unknown&gt; | ((previous: Record&lt;string, unknown&gt; | null) =&gt; Record&lt;string, unknown&gt;)} next
+   * @returns {Promise&lt;void&gt;}
+   */
+  const setWidgetState = async (next) =&gt; {
+    const nextState = typeof next === &quot;function&quot; ? next(state) : next;
+    if (
+      nextState == null ||
+      typeof nextState !== &quot;object&quot; ||
+      isArray(nextState)
+    ) {
+      throw new TypeError(&quot;Widget state must be a JSON object&quot;);
+    }
+    const inputState = stringify(
+      nextState,
+      (_key, /** @type {unknown} */ value) =&gt; {
+        if (
+          typeof value === &quot;undefined&quot; ||
+          typeof value === &quot;function&quot; ||
+          typeof value === &quot;symbol&quot; ||
+          (typeof value === &quot;number&quot; &amp;&amp; !Number.isFinite(value))
+        ) {
+          throw new TypeError(&quot;Widget state must be a JSON object&quot;);
+        }
+        return value;
+      },
+    );
+    const parsedState = parse(inputState);
+    if (
+      parsedState == null ||
+      typeof parsedState !== &quot;object&quot; ||
+      isArray(parsedState)
+    ) {
+      throw new TypeError(&quot;Widget state must be a JSON object&quot;);
+    }
+    const storedState = {
+      modelContent: null,
+      privateContent: null,
+      ...parsedState,
+    };
+    const serializedState = stringify(storedState);
+    if (encode(serializedState).length &gt; 16 * 1024) {
+      throw new TypeError(
+        &quot;Widget state must be a JSON object of at most 16 KiB&quot;,
+      );
+    }
+    if (
+      hasOwn(storedState, &quot;imageIds&quot;) &amp;&amp;
+      (!isArray(storedState.imageIds) ||
+        storedState.imageIds.some(
+          (/** @type {unknown} */ id) =&gt; typeof id !== &quot;string&quot;,
+        ))
+    ) {
+      throw new TypeError(&quot;Widget state imageIds must be an array of strings&quot;);
+    }
+    if (storedState.imageIds?.length &gt; 0) {
+      throw Object.assign(
+        new TypeError(&quot;Visualization state does not support image attachments&quot;),
+        { code: -32602, data: { code: &quot;images_unsupported&quot; } },
+      );
+    }
+    state = storedState;
+    globalThis.openai.widgetState = state;
+    globalThis.dispatchEvent(
+      new CustomEvent(&quot;openai:set_globals&quot;, {
+        detail: { globals: { widgetState: state } },
+      }),
+    );
+    if (statePersistence === &quot;none&quot;) {
+      throw persistenceError();
+    }
+    const id = ++nextStateRequestId;
+    return new Promise((resolve, reject) =&gt; {
+      const timeout = globalThis.setTimeout(() =&gt; {
+        pendingStateWrites.delete(id);
+        reject(persistenceError());
+      }, 30_000);
+      pendingStateWrites.set(id, { resolve, reject, timeout, serializedState });
+      postToHost(&quot;widget-state-write&quot;, { id, state: serializedState });
+    });
+  };
+  const mockElement = document.getElementById(&quot;codex-connector-mocks&quot;);
+  const connectorGlobals = {};
+  if (mockElement != null) {
+    const values = new Map(Object.entries(parse(mockElement.textContent)));
+    mockElement.remove();
+    connectorGlobals.visualizationData = {
+      updates: Array.from(values, ([name, value]) =&gt; ({
+        name,
+        revision: 1,
+        state: &quot;ready&quot;,
+        value: { type: &quot;json&quot;, value },
+      })),
+    };
+    connectorGlobals.visualization = {
+      /** @param {string} name @param {(value: unknown) =&gt; void} callback */
+      onData(name, callback) {
+        if (typeof callback !== &quot;function&quot;) {
+          throw new TypeError(&quot;onData requires a callback&quot;);
+        }
+        try {
+          callback(values.get(name));
+        } catch (error) {
+          // oxlint-disable-next-line no-console -- Keep authored callback failures local.
+          console.error(&quot;Live visualization data callback failed&quot;, error);
+        }
+        // A static preview delivers the current fixture once per subscription.
+        return () =&gt; {};
+      },
+    };
+  }
+  const syncTheme = () =&gt; {
+    const theme = mediaQuery.matches ? &quot;dark&quot; : &quot;light&quot;;
+    root.dataset.theme = theme;
+    globalThis.openai = {
+      ...globalThis.openai,
+      ...connectorGlobals,
+      openExternal,
+      sendFollowUpMessage,
+      setWidgetState,
+      theme,
+      visualizationStyleVariables: {},
+      visualizationTheme: theme,
+      widgetState: state,
+      statePersistence,
+      stateModelContext: &quot;none&quot;,
+    };
+    globalThis.dispatchEvent(
+      new CustomEvent(&quot;openai:set_globals&quot;, {
+        detail: { globals: globalThis.openai },
+      }),
+    );
+  };
+  const sendHeight = () =&gt; {
+    postToHost(&quot;height&quot;, {
+      height: Math.ceil(
+        Math.max(
+          document.body.scrollHeight,
+          document.body.getBoundingClientRect().height,
+        ),
+      ),
+    });
+  };
+
+  globalThis.addEventListener(
+    &quot;message&quot;,
+    (event) =&gt; {
+      const data = apply(getMessageData, event, []);
+      const ports = apply(getMessagePorts, event, []);
+      const source = apply(getMessageSource, event, []);
+      if (
+        hostPort != null ||
+        source !== parentWindow ||
+        typeof data !== &quot;object&quot; ||
+        data?.type !== &quot;codex-visualization-initialize&quot; ||
+        !isArray(ports) ||
+        ports.length !== 1
+      ) {
+        return;
+      }
+      apply(stopMessagePropagation, event, []);
+      const nextHostPort = ports[0];
+      try {
+        apply(addHostMessageListener, nextHostPort, [
+          &quot;message&quot;,
+          (event) =&gt; {
+            const data = apply(getMessageData, event, []);
+            if (typeof data === &quot;object&quot; &amp;&amp; data?.type === &quot;measure&quot;) {
+              sendHeight();
+            } else if (
+              typeof data === &quot;object&quot; &amp;&amp;
+              data?.type === &quot;widget-state-result&quot;
+            ) {
+              /** @type {unknown} */
+              const id = data.id;
+              if (typeof id !== &quot;number&quot;) {
+                return;
+              }
+              const pending = pendingStateWrites.get(id);
+              if (pending != null) {
+                pendingStateWrites.delete(id);
+                globalThis.clearTimeout(pending.timeout);
+                if (data.ok === true) {
+                  pending.resolve();
+                } else {
+                  pending.reject(persistenceError());
+                }
+              }
+            }
+          },
+        ]);
+        apply(startHostPort, nextHostPort, []);
+      } catch {
+        return;
+      }
+      hostPort = nextHostPort;
+      for (const [id, { serializedState }] of pendingStateWrites) {
+        postToHost(&quot;widget-state-write&quot;, { id, state: serializedState });
+      }
+      sendHeight();
+    },
+    { capture: true },
+  );
+  document.currentScript?.remove();
+  mediaQuery.addEventListener(&quot;change&quot;, syncTheme);
+  globalThis.addEventListener(&quot;click&quot;, (event) =&gt; {
+    if (event.defaultPrevented) {
+      return;
+    }
+    let element = null;
+    if (event.target instanceof globalThis.Element) {
+      element = event.target;
+    } else if (event.target instanceof globalThis.Node) {
+      element = event.target.parentElement;
+    }
+    const link = element?.closest(&quot;a[href]&quot;);
+    const href = link?.getAttribute(&quot;href&quot;);
+    if (href == null) {
+      return;
+    }
+    if (href.startsWith(&quot;#&quot;)) {
+      let id;
+      try {
+        id = decodeURIComponent(href.slice(1));
+      } catch {
+        return;
+      }
+      const target = id.length === 0 ? root : document.getElementById(id);
+      if (
+        target == null ||
+        globalThis.navigator.userActivation?.isActive !== true
+      ) {
+        return;
+      }
+      event.preventDefault();
+      postToHost(&quot;scroll-to&quot;, {
+        top: target.getBoundingClientRect().top + globalThis.scrollY,
+      });
+      return;
+    }
+    event.preventDefault();
+    openExternal({ href });
+  });
+  new ResizeObserver(sendHeight).observe(document.body);
+  syncTheme();
+})();
+&lt;/script&gt;
+&lt;style&gt;
+#song-full{display:flex;justify-content:center;padding:12px 0}#song-full *{box-sizing:border-box}#song-full [hidden]{display:none!important}#song-full .phone{width:390px;max-width:100%;height:700px;padding:14px 20px;background:#272220;color:#faefdc;border-radius:22px;font-family:Arial,sans-serif;display:flex;flex-direction:column;position:relative}#song-full header{display:flex;align-items:center;justify-content:space-between;height:39px;flex-shrink:0}#song-full .logo{width:100px;filter:brightness(0) invert(94%) sepia(12%) saturate(300%)}#song-full header span{font-size:12px;color:#c7b7a9}#song-full .media{margin-top:10px;flex-shrink:0;height:120px;border-radius:5px;background:#39322e;position:relative;display:flex;align-items:center;justify-content:center}#song-full .media-title{position:absolute;left:12px;top:10px;font-size:12px;color:#e8dacc}#song-full .media-note{position:absolute;bottom:10px;right:12px;font-size:11px;color:#c7b7a9}#song-full button{font-family:inherit;color:inherit;background:transparent;border:0;min-height:44px;padding:8px;font-size:13px}#song-full .play{border:1px solid #df9b96;border-radius:50%;width:44px;color:#df9b96;font-size:20px}#song-full .toggles{display:flex;justify-content:space-between;gap:4px;flex-shrink:0;height:47px;border-bottom:1px solid #665950}#song-full .toggles button{font-size:12px;padding:0 3px;display:flex;gap:5px;align-items:center;color:#bfae9f}#song-full .toggles button[aria-pressed=true]{color:#faefdc}#song-full .switch{width:22px;height:13px;border-radius:8px;background:#64564e;position:relative;display:inline-block;flex-shrink:0}#song-full .switch:after{content:&#x27;&#x27;;position:absolute;left:2px;top:2px;width:9px;height:9px;background:#e2d2bf;border-radius:50%}#song-full [aria-pressed=true] .switch{background:#df9b96}#song-full [aria-pressed=true] .switch:after{left:11px;background:#272220}#song-full main{padding-top:15px;flex:1;min-height:0;display:flex;flex-direction:column;gap:11px}#song-full p{margin:0}#song-full .lyric{font:400 23px/1.3 Georgia,serif;letter-spacing:-.2px}#song-full .translation{font:400 17px/1.4 Arial,sans-serif;color:#f3e5d2}#song-full .literal{font:400 15px/1.4 Arial,sans-serif;color:#c9b9aa;border-left:2px solid #92756a;padding-left:11px}#song-full .literal small{font-size:11px;color:#df9b96;display:block;margin-bottom:3px}#song-full .context{font:400 14px/1.4 Arial,sans-serif;color:#e7d8c5;background:#39312b;padding:10px 12px;border-radius:5px}#song-full .context strong{color:#df9b96;font-weight:400}#song-full footer{height:44px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;border-top:1px solid #665950;margin-top:10px}#song-full footer span{font-size:12px;color:#c9b9aa}#song-full footer button{color:#df9b96}#song-full button:disabled{opacity:.3}#song-full .notice{position:absolute;inset:0;background:#272220;border-radius:22px;padding:22px;z-index:3}#song-full .notice button{display:block;margin-left:auto}#song-full .notice p{font-size:18px;line-height:1.6;margin-top:30px}@media(max-width:350px){#song-full .phone{padding:12px 16px}#song-full .media{height:116px}#song-full main{gap:12px;padding-top:12px}#song-full .lyric{font-size:22px}#song-full .translation{font-size:16px}#song-full .literal{font-size:14px}#song-full .context{font-size:13px}#song-full .toggles button{font-size:11px;gap:4px}}
+&lt;/style&gt;
+&lt;div id=&quot;song-full&quot; class=&quot;viz-dotted-background&quot;&gt;&lt;article class=&quot;phone&quot; lang=&quot;en&quot; aria-label=&quot;Full song activity, 390 by 700 pixels&quot;&gt;
+&lt;header&gt;&lt;img class=&quot;logo&quot; src=&quot;data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjY4IiBoZWlnaHQ9Ijk4IiB2aWV3Qm94PSIwIDAgMjY4IDk4IiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgoKPGcgaWQ9ImxvZ29zIj4KCjxwYXRoIGQ9Ik0tODU3IC0zNjVIMTY1NlYtMzY3SC04NTdWLTM2NVpNMTY1NyAtMzY0Vjg1OUgxNjU5Vi0zNjRIMTY1N1pNMTY1NiA4NjBILTg1N1Y4NjJIMTY1NlY4NjBaTS04NTggODU5Vi0zNjRILTg2MFY4NTlILTg1OFpNLTg1NyA4NjBDLTg1Ny41NTIgODYwIC04NTggODU5LjU1MiAtODU4IDg1OUgtODYwQy04NjAgODYwLjY1NyAtODU4LjY1NyA4NjIgLTg1NyA4NjJWODYwWk0xNjU3IDg1OUMxNjU3IDg1OS41NTIgMTY1Ni41NSA4NjAgMTY1NiA4NjBWODYyQzE2NTcuNjYgODYyIDE2NTkgODYwLjY1NyAxNjU5IDg1OUgxNjU3Wk0xNjU2IC0zNjVDMTY1Ni41NSAtMzY1IDE2NTcgLTM2NC41NTIgMTY1NyAtMzY0SDE2NTlDMTY1OSAtMzY1LjY1NyAxNjU3LjY2IC0zNjcgMTY1NiAtMzY3Vi0zNjVaTS04NTcgLTM2N0MtODU4LjY1NyAtMzY3IC04NjAgLTM2NS42NTcgLTg2MCAtMzY0SC04NThDLTg1OCAtMzY0LjU1MiAtODU3LjU1MiAtMzY1IC04NTcgLTM2NVYtMzY3WiIgZmlsbD0iYmxhY2siIGZpbGwtb3BhY2l0eT0iMC4xIi8+CjxnIGlkPSJsb2dvLWhvcml6b250YWwtZGFyay10aGVtZS1vcHRpbWl6ZWQiPgo8cmVjdCB4PSItMTkuNSIgeT0iLTE5LjUiIHdpZHRoPSI1MzUiIGhlaWdodD0iMTI5IiByeD0iNC41IiBzdHJva2U9IiM5NzQ3RkYiIHN0cm9rZS1kYXNoYXJyYXk9IjEwIDUiLz4KPGcgaWQ9IlByb3BlcnR5IDE9RGVmYXVsdCI+CjxnIGlkPSJHcm91cCI+CjxnIGlkPSJWZWN0b3IiIGZpbHRlcj0idXJsKCNmaWx0ZXIwX2RfMTA0OF85NDMzKSI+CjxwYXRoIGQ9Ik0xMDIuMzI3IDQyLjcwODZMMTAyIDE4LjYzOUMxMDIgMTYuODc5NyAxMDUuNTU2IDE2IDExMi42NjggMTZDMTE2LjAxOCAxNiAxMTguODIzIDE2LjYzMTggMTIxLjA4NCAxNy44OTU1QzEyMy4zNzYgMTkuMTU5MSAxMjQuNTA5IDIwLjk3MTUgMTI0LjQ4MyAyMy4zMzI2QzEyNC40NDMgMjQuOTc4OCAxMjMuNzk5IDI2LjU1MjcgMTIyLjY3NCAyNy43NTU0VjI3Ljc1NTRDMTIxLjYyNyAyOS4wNTMyIDEyMC4xOTkgMjkuOTg5OCAxMTguNTkxIDMwLjQzMzFDMTIwLjM3NiAzMC45NTE0IDEyMi4wNDggMzEuODAzMSAxMjMuNTE2IDMyLjk0MzJWMzIuOTQzMkMxMjQuMTgxIDMzLjQzNjQgMTI0LjcxOCAzNC4wODA4IDEyNS4wODMgMzQuODIzQzEyNS40NDkgMzUuNTY1MyAxMjUuNjMyIDM2LjM4NCAxMjUuNjE4IDM3LjIxMTJWMzcuMjExMkMxMjUuNjA1IDM4LjEwODIgMTI1LjM5NCAzOC45OTEyIDEyNSAzOS43OTY4QzEyNC42MDUgNDAuNjAyNCAxMjQuMDM3IDQxLjMxMDYgMTIzLjMzNiA0MS44NzA0QzEyMC40MjggNDQuNDIzNSAxMTUuOTUzIDQ1LjcgMTA5LjkxMyA0NS43QzEwNC44NTggNDUuNjg4NiAxMDIuMzMgNDQuNjkxNCAxMDIuMzI3IDQyLjcwODZaTTEwNC45ODcgMzAuNTYyQzEwNi43ODkgMjkuODgyOSAxMDguNzAxIDI5LjU0NzUgMTEwLjYyNiAyOS41NzM1SDExMy41MTVDMTE0Ljk2NyAyOS41NzM1IDExNi43MzEgMjguOTIwMiAxMTguODA2IDI3LjYxMzVDMTIwLjg4IDI2LjMwOTggMTIxLjkxNiAyNS4wNjc2IDEyMS45MTMgMjMuODg3MUMxMjEuOTEzIDIyLjEyNzcgMTIwLjgxNiAyMC43MzUxIDExOC42MjEgMTkuNzA5M0MxMTYuMzMyIDE4LjY0ODkgMTEzLjgzNiAxOC4xMTI5IDExMS4zMTQgMTguMTQwNVYxOC4xNDA1QzEwOS4xMjkgMTguMDY3NSAxMDYuOTQ4IDE4LjM3MjkgMTA0Ljg2NyAxOS4wNDMxVjE5LjA0MzFWMjEuMTkyMUMxMDQuODY3IDIyLjE0MDYgMTA0Ljg4NyAyMy43MDY1IDEwNC45MjcgMjUuODlDMTA0Ljk2MSAyOC4wNzM0IDEwNC45NzQgMjkuNjE2NSAxMDQuOTc0IDMwLjUyMzRMMTA0Ljk4NyAzMC41NjJaTTEyMi42MSAzNy4yMTEyQzEyMi42MSAzNC44MjE1IDEyMC4wMzEgMzMuMDc3OSAxMTQuODczIDMxLjk4MDRDMTEyLjQ0MSAzMi43MTYzIDEwOS45MTcgMzMuMTAxMiAxMDcuMzc3IDMzLjEyMzdWMzMuMTIzN0MxMDYuNjEzIDMzLjEyNzUgMTA1Ljg0OSAzMy4wODU4IDEwNS4wOSAzMi45OTkxVjMyLjk5OTFDMTA1LjE3NiAzNi4yNjU3IDEwNS4yMTggMzkuNTg2NyAxMDUuMjE1IDQyLjk2MjFDMTA2LjgwMyA0My4zMjM1IDEwOC40MjYgNDMuNTAzNyAxMTAuMDU1IDQzLjQ5OTRWNDMuNDk5NEMxMTEuNTE2IDQzLjUxMTggMTEyLjk3NiA0My40MDk4IDExNC40MjIgNDMuMTk0MlY0My4xOTQyQzExNS43MjIgNDIuOTgwMSAxMTcuMDAxIDQyLjY1NjYgMTE4LjI0NyA0Mi4yMjcyQzExOS40NDEgNDEuODQxNyAxMjAuNTE4IDQxLjE2MTcgMTIxLjM4IDQwLjI1VjQwLjI1QzEyMi4xNjkgMzkuNDM1MiAxMjIuNjEgMzguMzQ1NCAxMjIuNjEgMzcuMjExMlYzNy4yMTEyWk0xMzAuODQ1IDI4LjMwMTJDMTMxLjQ3MSAyNy4yNzg2IDEzMi4zNTkgMjYuNDQxMyAxMzMuNDE3IDI1Ljg3NTVDMTM0LjQ3NCAyNS4zMDk2IDEzNS42NjQgMjUuMDM1OCAxMzYuODYyIDI1LjA4MTlWMjUuMDgxOUMxMzguMSAyNS4wNTMxIDEzOS4zMjUgMjUuMzMyMiAxNDAuNDI4IDI1Ljg5NDFDMTQxLjUzIDI2LjQ1NiAxNDIuNDc2IDI3LjI4MzIgMTQzLjE4IDI4LjMwMTJWMjguMzAxMkMxNDQuNzQ4IDMwLjQxMTcgMTQ1LjU3OSAzMi45NzkxIDE0NS41NDQgMzUuNjA4VjM1LjYwOEMxNDUuNjE1IDM4LjE2NzEgMTQ0LjY5MSA0MC42NTQgMTQyLjk2NSA0Mi41NDUyVjQyLjU0NTJDMTQyLjEzOCA0My40Njk3IDE0MS4xMTggNDQuMjAyMSAxMzkuOTc4IDQ0LjY5MTRDMTM4LjgzNyA0NS4xODA3IDEzNy42MDQgNDUuNDE0OSAxMzYuMzY0IDQ1LjM3NzdWNDUuMzc3N0MxMzMuNjk5IDQ1LjM3NzcgMTMxLjc2MyA0NC42Mjk4IDEzMC41NTcgNDMuMTM0MUMxMjkuMzUgNDEuNjM1NSAxMjguNzQ3IDM5LjUyNzkgMTI4Ljc0NyAzNi44MTE1QzEyOC43NDcgMzMuMjYxMyAxMjkuNDM1IDMwLjQxNTkgMTMwLjgxIDI4LjI3NTRMMTMwLjg0NSAyOC4zMDEyWk0xMzIuNjU0IDMwLjQ1MDNDMTMyLjI5MyAzMS41MDM0IDEzMi4wMTggMzIuNTg0NCAxMzEuODMzIDMzLjY4MjVWMzMuNjgyNUMxMzEuNjU5IDM0LjY2NzQgMTMxLjU2OSAzNS42NjUyIDEzMS41NjMgMzYuNjY1NFYzNi42NjU0QzEzMS41NTggMzcuNTA3OSAxMzEuNjI3IDM4LjM0OTIgMTMxLjc2OSAzOS4xNzk4QzEzMS45MTIgMzkuOTQ1NSAxMzIuMTQ2IDQwLjY5MTUgMTMyLjQ2NSA0MS40MDE5VjQxLjQwMTlDMTMyLjc4NSA0Mi4xMDU5IDEzMy4zMDIgNDIuNzAyOCAxMzMuOTUyIDQzLjEyMTJWNDMuMTIxMkMxMzQuNjU2IDQzLjU2IDEzNS40NzQgNDMuNzgyNiAxMzYuMzAzIDQzLjc2MTZWNDMuNzYxNkMxMzcuMTk5IDQzLjc2NTYgMTM4LjA4MyA0My41NjExIDEzOC44ODYgNDMuMTY0MkMxMzkuNjg4IDQyLjc2NzMgMTQwLjM4OCA0Mi4xODkgMTQwLjkyOCA0MS40NzVDMTQyLjE5NiAzOS45MzY2IDE0Mi44NjQgMzcuOTkxOCAxNDIuODExIDM1Ljk5OTJWMzUuOTk5MkMxNDIuNzk2IDMzLjgwNTIgMTQyLjIwMyAzMS42NTM5IDE0MS4wOTEgMjkuNzYyNlYyOS43NjI2QzEzOS45NDUgMjcuNzU2OCAxMzguNTUzIDI2Ljc1MzkgMTM2LjkxNCAyNi43NTM5QzEzNS45NTMgMjYuNzQ5NiAxMzUuMDI5IDI3LjExNzkgMTM0LjMzNSAyNy43ODEyVjI3Ljc4MTJDMTMzLjU1NSAyOC41MjIzIDEzMi45NzcgMjkuNDQ5NyAxMzIuNjU0IDMwLjQ3NjFWMzAuNDUwM1pNMTYzLjE0NSAyOS45OTA0QzE2Mi45NDggMzAuMjE2MiAxNjIuNzA5IDMwLjQwMDkgMTYyLjQ0IDMwLjUzMzZDMTYyLjE3MiAzMC42NjY0IDE2MS44OCAzMC43NDQ3IDE2MS41ODEgMzAuNzY0MVYzMC43NjQxQzE2MS4zMyAzMC43Njc1IDE2MS4wODMgMzAuNzA2OSAxNjAuODYzIDMwLjU4ODFDMTYwLjY0MiAzMC40NjkyIDE2MC40NTYgMzAuMjk2IDE2MC4zMjEgMzAuMDg1VjMwLjA4NUMxNjAuMDA5IDI5LjYyOTggMTU5Ljc1NyAyOS4xMzU2IDE1OS41NzMgMjguNjE1VjI4LjYxNUMxNTkuMzUyIDI4LjAzODkgMTU4Ljk5IDI3LjUyNzUgMTU4LjUyIDI3LjEyNzhWMjcuMTI3OEMxNTcuOTg2IDI2LjY3MjcgMTU3LjMgMjYuNDM2MyAxNTYuNTk5IDI2LjQ2NTlDMTU1LjUyNSAyNi41NzM0IDE1NC41NTMgMjcuMzI1NiAxNTMuNjcyIDI4Ljc1MjVDMTUyLjc4MSAzMC4xOTY1IDE1Mi4xMjYgMzEuNzczOCAxNTEuNzM0IDMzLjQyNDZWMzMuNDI0NkMxNTEuMzQgMzQuOTk1MiAxNTEuMTM0IDM2LjYwNjcgMTUxLjExOSAzOC4yMjU2VjM4LjIyNTZDMTUxLjA4NSAzOS42MjAzIDE1MS41MjggNDAuOTg0OSAxNTIuMzc0IDQyLjA5MzlWNDIuMDkzOUMxNTIuNzcxIDQyLjYyNDcgMTUzLjI5MiA0My4wNTA1IDE1My44OTEgNDMuMzM0NEMxNTQuNDkxIDQzLjYxODMgMTU1LjE1IDQzLjc1MTYgMTU1LjgxMyA0My43MjI5VjQzLjcyMjlDMTU2LjU1OSA0My43NTI3IDE1Ny4zMDIgNDMuNjEzNiAxNTcuOTg2IDQzLjMxNTlDMTU4LjY3MSA0My4wMTgyIDE1OS4yOCA0Mi41Njk2IDE1OS43NjcgNDIuMDAzN0MxNjAuMTk3IDQxLjUxMzcgMTYwLjU2MiA0MS4wMTUxIDE2MC45MSA0MC41MjUxQzE2MS43OSAzOS4zNzg5IDE2Mi41ODUgMzguODA1OSAxNjMuMjk2IDM4LjgwNTlDMTYzLjY2MSAzOC44MjY3IDE2NC4wMjMgMzguODk2MSAxNjQuMzcgMzkuMDEyMlYzOS4wMTIyQzE2NC4zNyA0MC4wMjY1IDE2My40NDYgNDEuMzYzMiAxNjEuNTg5IDQzLjAwOTRDMTU5Ljk3MiA0NC41NzM3IDE1Ny44MjEgNDUuNDY0OCAxNTUuNTcyIDQ1LjUwMjNWNDUuNTAyM0MxNTQuNjEyIDQ1LjU1NjQgMTUzLjY1MiA0NS4zOTggMTUyLjc2MSA0NS4wMzg0QzE1MS44NjkgNDQuNjc4OCAxNTEuMDY4IDQ0LjEyNjkgMTUwLjQxNCA0My40MjJWNDMuNDIyQzE0OS4xMjYgNDEuOTM2MiAxNDguNDU0IDQwLjAxNDMgMTQ4LjUzNiAzOC4wNDk0VjM4LjA0OTRDMTQ4LjU2NiAzNS4xMDEzIDE0OS4yNzEgMzIuMTk5MiAxNTAuNTk1IDI5LjU2NDlWMjkuNTY0OUMxNTEuMjUzIDI4LjIyODUgMTUyLjIxNCAyNy4wNjQzIDE1My40MDEgMjYuMTY1MVYyNi4xNjUxQzE1NC41MzIgMjUuMjg5MiAxNTUuOTI1IDI0LjgxODUgMTU3LjM1NiAyNC44Mjg0VjI0LjgyODRDMTU4LjAxMyAyNC44MDUzIDE1OC42NjcgMjQuOTIzOSAxNTkuMjc1IDI1LjE3NkMxNTkuODgyIDI1LjQyODIgMTYwLjQyOCAyNS44MDggMTYwLjg3NiAyNi4yODk3VjI2LjI4OTdDMTYxLjgzNCAyNy4zODk0IDE2Mi41OTggMjguNjQzNiAxNjMuMTM3IDI5Ljk5OUwxNjMuMTQ1IDI5Ljk5MDRaTTE4MS4zNzggMzMuMzY4N0wxODEuMTc2IDM4LjA5NjdDMTgxLjE3NiA0MC40ODY0IDE4MS40NDkgNDIuMDkyNSAxODEuOTk3IDQyLjkxNDlDMTgyLjEyNiA0My4xNjQ0IDE4Mi4zMjEgNDMuMzczMyAxODIuNTYyIDQzLjUxODJDMTgyLjgwMiA0My42NjMxIDE4My4wNzggNDMuNzM4NSAxODMuMzU5IDQzLjczNThWNDMuNzM1OEMxODMuNTk1IDQzLjcyMzcgMTgzLjgyOSA0My42ODMzIDE4NC4wNTYgNDMuNjE1NVY0My42MTU1QzE4NC4yOTYgNDMuNTI3MyAxODQuNTU1IDQzLjUwMzUgMTg0LjgwOCA0My41NDY1QzE4NS4wNjEgNDMuNTg5NCAxODUuMjk4IDQzLjY5NzcgMTg1LjQ5NSA0My44NjA0VjQzLjg2MDRDMTg1LjMwNiA0NC44MjMyIDE4NC4zNTYgNDUuMzAwMyAxODIuNjM3IDQ1LjMwMDNDMTgyLjEzOCA0NS4zNDY2IDE4MS42MzcgNDUuMjI2NyAxODEuMjEzIDQ0Ljk1OTRDMTgwLjc4OCA0NC42OTIxIDE4MC40NjQgNDQuMjkyMiAxODAuMjkgNDMuODIxOFY0My44MjE4QzE3OS45NSA0Mi45Mjc3IDE3OS43MjkgNDEuOTkyNyAxNzkuNjMzIDQxLjA0MDlWNDEuMDQwOUMxNzkuNDk1IDM5LjkzMiAxNzkuMzgzIDM5LjE2NjkgMTc5LjMwMiAzOC43NTQzQzE3Ny41MTcgNDIuMTU4NCAxNzUuNzg3IDQ0LjIzMyAxNzQuMTE0IDQ0Ljk3OEMxNzMuMTc2IDQ1LjM3NyAxNzIuMTYzIDQ1LjU3MTkgMTcxLjE0NCA0NS41NDk2VjQ1LjU0OTZDMTcwLjU5OSA0NS41NTI3IDE3MC4wNjQgNDUuNDAxNCAxNjkuNjAyIDQ1LjExMzFDMTY5LjEzOSA0NC44MjQ4IDE2OC43NjggNDQuNDExMyAxNjguNTMxIDQzLjkyMDZWNDMuOTIwNkMxNjcuOTEyIDQyLjgzMzIgMTY3LjYwMiA0MS4yNTE1IDE2Ny42MDIgMzkuMTU4M0MxNjcuNjI0IDM2LjkzMiAxNjcuOTcyIDM0LjcyMDggMTY4LjYzNCAzMi41OTUxVjMyLjU5NTFDMTY5LjIyOCAzMC40NzM4IDE3MC4yNTMgMjguNDk3NCAxNzEuNjQzIDI2Ljc4ODNWMjYuNzg4M0MxNzIuOTU4IDI1LjIwMzcgMTc0LjM5IDI0LjQxMjkgMTc1Ljk0MSAyNC40MTU3QzE3OC4xOTMgMjQuNDE1NyAxNzkuNjkgMjUuMzQ5OSAxODAuNDMyIDI3LjIxODFDMTgxLjExMiAyOS4xOTE4IDE4MS40MjEgMzEuMjc0MSAxODEuMzQzIDMzLjM2MDFMMTgxLjM3OCAzMy4zNjg3Wk0xNzEuMjkgMzIuMDUzNUMxNzAuOTI3IDMzLjQ0OTQgMTcwLjY0IDM0Ljg2NDIgMTcwLjQzIDM2LjI5MTVWMzYuMjkxNUMxNzAuMjQ5IDM3LjQ2NSAxNzAuMTUyIDM4LjY1IDE3MC4xMzggMzkuODM3NFYzOS44Mzc0QzE3MC4xMTIgNDAuNzY0IDE3MC4zMzMgNDEuNjgwOSAxNzAuNzc5IDQyLjQ5MzZWNDIuNDkzNkMxNzAuOTIgNDIuODIyMiAxNzEuMTUyIDQzLjEwMzkgMTcxLjQ0NyA0My4zMDYyQzE3MS43NDIgNDMuNTA4NiAxNzIuMDg5IDQzLjYyMzIgMTcyLjQ0NiA0My42MzY5VjQzLjYzNjlDMTczLjkyNSA0My42MzY5IDE3NS4zNTggNDIuMjM0MyAxNzYuNzQ0IDM5LjQyOTFDMTc4LjAyMyAzNy4wMTQzIDE3OC43MjkgMzQuMzM3NyAxNzguODA4IDMxLjYwNjVWMzEuNjA2NUMxNzguODYzIDMwLjIxMTYgMTc4LjQyNCAyOC44NDE5IDE3Ny41NyAyNy43MzgyVjI3LjczODJDMTc3LjMxMSAyNy40MjA2IDE3Ni45ODIgMjcuMTY2NyAxNzYuNjEgMjYuOTk2MUMxNzYuMjM3IDI2LjgyNTQgMTc1LjgzIDI2Ljc0MjYgMTc1LjQyMSAyNi43NTM5VjI2Ljc1MzlDMTc0LjUzMSAyNi43NTM5IDE3My43MDEgMjcuMjY5NyAxNzIuOTkyIDI4LjI5NjlDMTcyLjE5NCAyOS40MzMxIDE3MS42MTEgMzAuNzA2NSAxNzEuMjczIDMyLjA1MzVIMTcxLjI5Wk0yMDQuNzA0IDE2LjY2NjJDMjAzLjY1OSAyNi4xMjIxIDIwMy4xMzkgMjguOTIwMiAyMDMuMTM5IDMyLjk0MzJDMjAzLjE0NCAzNi45ODAxIDIwMy41MTUgNDEuMDA4MiAyMDQuMjQ4IDQ0Ljk3OFY0NC45NzhDMjAzLjg4OCA0NS40MjI3IDIwMy4zNzQgNDUuNzE1OCAyMDIuODA4IDQ1Ljc5ODlWNDUuNzk4OUMyMDIuNDU5IDQ1LjgxMDkgMjAyLjExIDQ1Ljc1NyAyMDEuNzgxIDQ1LjYzOTlWNDUuNjM5OUMyMDEuMTgzIDQzLjQ3NDkgMjAwLjgzNyA0MS4yNDggMjAwLjc0OSAzOS4wMDM2VjM5LjAwMzZDMjAwLjA4OCA0MC4wNTIzIDE5OS42MDYgNDAuNzg3MyAxOTkuMjg4IDQxLjIzQzE5OC43NzkgNDEuOTAyOCAxOTguMjM2IDQyLjU0ODQgMTk3LjY1OSA0My4xNjQyVjQzLjE2NDJDMTk3LjA3MSA0My45Mjc0IDE5Ni4zMTcgNDQuNTQ2OSAxOTUuNDU0IDQ0Ljk3NThDMTk0LjU5IDQ1LjQwNDcgMTkzLjY0MSA0NS42MzE4IDE5Mi42NzggNDUuNjM5OVY0NS42Mzk5QzE5Mi4wMDYgNDUuNjY0OCAxOTEuMzQ0IDQ1LjQ4MjIgMTkwLjc4IDQ1LjExNjlDMTkwLjIxNiA0NC43NTE1IDE4OS43NzggNDQuMjIxMiAxODkuNTI3IDQzLjU5ODNDMTg4LjgyMiA0MS45NDU5IDE4OC40OTEgNDAuMTU4NCAxODguNTU2IDM4LjM2MzFWMzguMzYzMUMxODguNTQ4IDM2LjMxMDkgMTg4Ljc5MiAzNC4yNjU1IDE4OS4yODIgMzIuMjcyN1YzMi4yNzI3QzE4OS43MTIgMzAuNDQyIDE5MC41NDkgMjguNzMxOCAxOTEuNzMyIDI3LjI2OTdWMjcuMjY5N0MxOTIuMjUzIDI2LjYwOTQgMTkyLjkxOCAyNi4wNzczIDE5My42NzYgMjUuNzE0NEMxOTQuNDM1IDI1LjM1MTUgMTk1LjI2NyAyNS4xNjc1IDE5Ni4xMDcgMjUuMTc2NVYyNS4xNzY1QzE5Ny4wOTkgMjUuMTcxNiAxOTguMDc4IDI1LjM5OTggMTk4Ljk2NiAyNS44NDI3VjI1Ljg0MjdDMTk5Ljc2MyAyNi4xOTYzIDIwMC40MDcgMjYuODI0OCAyMDAuNzggMjcuNjEzNVYyNy42MTM1QzIwMC44MzUgMjYuODcgMjAwLjg4NyAyNS43MjY3IDIwMC45NDMgMjQuMTc1QzIwMS4wNDkgMjIuODkyMSAyMDEuMjI4IDIxLjYxNjMgMjAxLjQ4IDIwLjM1NEMyMDEuNzg1IDE3LjcxOTIgMjAyLjQ1MSAxNi4zOTk3IDIwMy40OTYgMTYuMzk5N0MyMDMuOTEgMTYuMzk5MyAyMDQuMzE5IDE2LjQ5MzQgMjA0LjY5MSAxNi42NzQ4TDIwNC43MDQgMTYuNjY2MlpNMTk5LjkyNCAyOS4wNDQ4QzE5OS42MSAyOC40Njk5IDE5OS4xMjkgMjguMDAzOCAxOTguNTQ0IDI3LjcwODFWMjcuNzA4MUMxOTcuODI2IDI3LjM5MDUgMTk3LjA0MyAyNy4yNDM0IDE5Ni4yNTggMjcuMjc4M1YyNy4yNzgzQzE5NS4zMTIgMjcuMjc4MyAxOTQuNDI3IDI3LjgxMjcgMTkzLjYwMiAyOC44ODE1QzE5MS45ODMgMzAuOTk2MiAxOTEuMTcyIDM0LjA1OTMgMTkxLjE2OSAzOC4wNzA5QzE5MS4xNzEgMzkuMzg0OCAxOTEuMzc5IDQwLjY5MDMgMTkxLjc4OCA0MS45MzkyVjQxLjkzOTJDMTkyLjIxOCA0My4yMjg2IDE5Mi44MDIgNDMuODUxOSAxOTMuNjAyIDQzLjg1MTlDMTk0Ljc0OCA0My44NTE5IDE5NS44NzQgNDMuMDg5NyAxOTYuOTggNDEuNTY1MkMxOTguMTIgMzkuOTgyNiAxOTguOTg3IDM4LjIyMDQgMTk5LjU0NiAzNi4zNTE2QzIwMC4xMDUgMzQuNjQxOCAyMDAuNDA5IDMyLjg1OSAyMDAuNDQ5IDMxLjA2MDZWMzEuMDYwNkMyMDAuNDUgMzAuMzUyNiAyMDAuMjYzIDI5LjY1NyAxOTkuOTA3IDI5LjA0NDhIMTk5LjkyNFpNMjEwLjc0NyAxNi41ODAyQzIxMC43NDcgMTcuMjE2NCAyMTAuNyAxNy45MTI3IDIxMC43IDE4LjY4MkMyMTAuNyAxOS40NDcxIDIxMC43NDcgMjAuMjQ2NSAyMTAuODI0IDIxLjA3MThDMjEwLjYzIDIxLjI5MjcgMjEwLjM4OCAyMS40NjcyIDIxMC4xMTggMjEuNTgyNUMyMDkuODQ3IDIxLjY5NzggMjA5LjU1NCAyMS43NTEgMjA5LjI2IDIxLjczOFYyMS43MzhDMjA4LjQzNCAyMS43MzggMjA4LjAyNiAyMS4wODA0IDIwOC4wMjYgMTkuNzYwOVYxOS4xNTkxVjE4LjE4NzdDMjA4LjA0NCAxNy44NDc1IDIwOC4wOTEgMTcuNTA5NSAyMDguMTY4IDE3LjE3NzdWMTcuMTc3N0MyMDguMjI2IDE2Ljg4NDIgMjA4LjM4OSAxNi42MjIgMjA4LjYyNiAxNi40NEMyMDguODYzIDE2LjI1OCAyMDkuMTU5IDE2LjE2ODggMjA5LjQ1NyAxNi4xODkxVjE2LjE4OTFDMjEwLjEyNCAxNi4xODkxIDIxMC41NDUgMTYuMzI2NyAyMTAuNzQ3IDE2LjYxODlWMTYuNTgwMlpNMjA4LjEwNCAzNS41NTY1QzIwOC4xMDQgMzAuMDQ2MyAyMDguMzggMjYuODY1NyAyMDguOTMzIDI2LjAxNDZDMjA4Ljk5NyAyNS44ODIyIDIwOS4wOTYgMjUuNzY5MyAyMDkuMjE4IDI1LjY4NzdDMjA5LjM0IDI1LjYwNjEgMjA5LjQ4MiAyNS41NTg3IDIwOS42MjkgMjUuNTUwNFYyNS41NTA0QzIxMC4xMTEgMjUuNjIyMiAyMTAuNTc0IDI1Ljc4NzIgMjEwLjk5MiAyNi4wMzYxVjI2LjAzNjFDMjEwLjg1NCAyOC40Mjg3IDIxMC43ODYgMzEuMDMyIDIxMC43ODYgMzMuODQ1OEMyMTAuNzg2IDMzLjg0NTggMjEwLjc4NiAzNi45NjIgMjEwLjg2NyA0My4xODU2QzIxMC44OTkgNDMuNTEzNSAyMTAuODY1IDQzLjg0NDUgMjEwLjc2NyA0NC4xNTlDMjEwLjY2OCA0NC40NzM0IDIxMC41MDggNDQuNzY1MSAyMTAuMjk2IDQ1LjAxNjZWNDUuMDE2NkMyMTAuMDMyIDQ1LjMxODYgMjA5LjY2MyA0NS41MDkyIDIwOS4yNjQgNDUuNTQ5NkMyMDguOTI0IDQ1LjU0NCAyMDguNTkxIDQ1LjQ1NTUgMjA4LjI5MyA0NS4yOTE3VjQ1LjI5MTdDMjA4LjE1NSA0MS42MzU1IDIwOC4wODYgMzguMzk3NSAyMDguMDg2IDM1LjU3OEwyMDguMTA0IDM1LjU1NjVaTTIxNi42MjcgMjguNjc5NUMyMTUuMzg5IDI4LjY3OTUgMjE0LjU1NSAyOC4zNzQzIDIxNC4xMTcgMjcuNzc2OUMyMTQuMTEgMjcuNTY5NCAyMTQuMTYgMjcuMzY0IDIxNC4yNiAyNy4xODI0QzIxNC4zNjEgMjcuMDAwOCAyMTQuNTA5IDI2Ljg0OTggMjE0LjY4OCAyNi43NDUzVjI2Ljc0NTNDMjE1LjA1NCAyNi40OTk2IDIxNS40NjkgMjYuMzM4MSAyMTUuOTA1IDI2LjI3MjVWMjYuMjcyNUMyMTYuMzM0IDI2LjIwMzggMjE3LjA1NyAyNi4xMzkzIDIxOC4wNTQgMjYuMDgzNEMyMTguMTMxIDI1LjM0ODQgMjE4LjE3OCAyNC4zNjQyIDIxOC4xOTYgMjMuMjI1MUMyMTguMTk2IDIyLjA4MTggMjE4LjIzIDIxLjA3NjEgMjE4LjI2IDIwLjI0MjJDMjE4LjMzNyAxOC4wNzE3IDIxOC42OSAxNy4zMDIzIDIxOS4yNDkgMTYuODAzN0MyMTkuMzU0IDE2LjY5ODggMjE5LjQ3OCAxNi42MTU1IDIxOS42MTUgMTYuNTU4OEMyMTkuNzUzIDE2LjUwMiAyMTkuOSAxNi40NzI4IDIyMC4wNDggMTYuNDcyOFYxNi40NzI4QzIyMC4zMDIgMTYuNDY4NSAyMjAuNTU2IDE2LjQ5NDUgMjIwLjgwNSAxNi41NTAyVjE2LjU1MDJDMjIwLjg5IDE4LjUyNzMgMjIwLjkzMyAxOS4xNjM0IDIyMC45MzMgMTkuNTU4OEwyMjAuNjg0IDI1LjczOTZDMjIwLjgzMiAyNS43NzM3IDIyMC45ODQgMjUuNzg2OCAyMjEuMTM1IDI1Ljc3ODJMMjI0LjEwMSAyNS42NTM2QzIyNi4yNSAyNS42NTM2IDIyNy4zMiAyNS45ODQ1IDIyNy4zMTYgMjYuNjQyMkMyMjcuMzE2IDI3LjU3OTIgMjI2LjkzNSAyOC4xMjc5IDIyNi4xNzMgMjguMjg4M0MyMjUuNzYyIDI4LjM3OTEgMjI1LjM0MiAyOC40MjEgMjI0LjkyMiAyOC40MTNDMjI0LjI5OSAyOC40MDA0IDIyMy42NzkgMjguMzQgMjIzLjA2NSAyOC4yMzI1VjI4LjIzMjVDMjIyLjUyOSAyOC4xMjg3IDIyMS45ODYgMjguMDY1NSAyMjEuNDQxIDI4LjA0MzNWMjguMDQzM0MyMjEuMjE5IDI4LjAzNjggMjIwLjk5OCAyOC4wNDk4IDIyMC43NzkgMjguMDgyVjI4LjA4MkMyMjAuNjk4IDI4Ljg3MDMgMjIwLjY1OCAyOS42NjIyIDIyMC42NTggMzAuNDU0NlYzMC40NTQ2QzIyMC42NTggMzEuMjM2OSAyMjAuNjU4IDMyLjIwODIgMjIwLjcxNCAzMy4zNzczQzIyMC43NjIgMzQuNTQ2NCAyMjAuODY5IDM1Ljk1NjIgMjIxLjA0NSAzNy41NTUxQzIyMS4xNzYgMzkuMDExMiAyMjEuNTc2IDQwLjQzMDUgMjIyLjIyMyA0MS43NDE1VjQxLjc0MTVDMjIyLjc5NSA0Mi44ODA1IDIyMy41OTQgNDMuNDg2NSAyMjQuNTA5IDQzLjQ4NjVDMjI1LjEgNDMuNDQ3MSAyMjUuNjY4IDQzLjI0OTYgMjI2LjE1NiA0Mi45MTQ5VjQyLjkxNDlDMjI2LjU5MSA0Mi42MTExIDIyNy4wOTEgNDIuNDE1MiAyMjcuNjE3IDQyLjM0MzJWNDIuMzQzMkMyMjcuOTM0IDQyLjMzOTUgMjI4LjI0NyA0Mi40MTk1IDIyOC41MjQgNDIuNTc1M1Y0Mi41NzUzQzIyOC43OSA0Mi43MjE0IDIyOC45MTUgNDIuODk3NyAyMjguOTE1IDQzLjA4NjhDMjI4LjkxNSA0My42NTg0IDIyOC4zNDMgNDQuMjMwMSAyMjcuMTY2IDQ0Ljc1NDVDMjI2LjIzMSA0NS4yMzQxIDIyNS4yMDYgNDUuNTA5NSAyMjQuMTU3IDQ1LjU2MjVDMjIxLjE0IDQ1LjU2MjUgMjE5LjI2IDQyLjcwNTcgMjE4LjUxOCAzNi45OTJDMjE4LjMgMzUuMzQ0NCAyMTguMTM1IDMyLjUxNzcgMjE4LjAyNCAyOC41MTE4QzIxNy41NTIgMjguNjAzNCAyMTcuMDczIDI4LjY1MjMgMjE2LjU5MiAyOC42NThMMjE2LjYyNyAyOC42Nzk1Wk0yMzQuMTAzIDI4LjQwMDFDMjM0LjczMSAyNy4zNzk0IDIzNS42MiAyNi41NDQgMjM2LjY3NyAyNS45NzkxQzIzNy43MzQgMjUuNDE0MyAyMzguOTIyIDI1LjE0MDMgMjQwLjEyIDI1LjE4NTFWMjUuMTg1MUMyNDEuMzU4IDI1LjE1NjYgMjQyLjU4NCAyNS40MzU0IDI0My42ODggMjUuOTk2NEMyNDQuNzkyIDI2LjU1NzQgMjQ1Ljc0IDI3LjM4MzMgMjQ2LjQ0NyAyOC40MDAxVjI4LjQwMDFDMjQ4LjAxNSAzMC41MTA3IDI0OC44NDUgMzMuMDc4IDI0OC44MTEgMzUuNzA2OVYzNS43MDY5QzI0OC44ODIgMzguMjY2IDI0Ny45NTggNDAuNzUyOCAyNDYuMjMyIDQyLjY0NDFWNDIuNjQ0MUMyNDUuNDA4IDQzLjU3MTUgMjQ0LjM5MiA0NC4zMDc4IDI0My4yNTQgNDQuODAxNUMyNDIuMTE2IDQ1LjI5NTIgMjQwLjg4MyA0NS41MzQ0IDIzOS42NDMgNDUuNTAyM1Y0NS41MDIzQzIzNi45NzUgNDUuNTAyMyAyMzUuMDM4IDQ0Ljc1NDUgMjMzLjgzMiA0My4yNTg3QzIzMi42MjkgNDEuNzU3MiAyMzIuMDI1IDM5LjY0ODMgMjMyLjAyMyAzNi45MzE5QzIzMi4wMjMgMzMuMzkwMiAyMzIuNzA5IDMwLjU0NzcgMjM0LjA4MSAyOC40MDQ0TDIzNC4xMDMgMjguNDAwMVpNMjM1LjkxNyAzMC41NDkyQzIzNS41NTIgMzEuNjAzIDIzNS4yNzYgMzIuNjg1NyAyMzUuMDkxIDMzLjc4NTZWMzMuNzg1NkMyMzQuOTIzIDM0Ljc3MTIgMjM0LjgzNCAzNS43Njg3IDIzNC44MjUgMzYuNzY4NVYzNi43Njg1QzIzNC44MTYgMzcuNjExMiAyMzQuODg1IDM4LjQ1MjkgMjM1LjAzMSAzOS4yODI5QzIzNS4xNzIgNDAuMDQ5OCAyMzUuNDA3IDQwLjc5NjMgMjM1LjczMiA0MS41MDUxVjQxLjUwNTFDMjM2LjA1IDQyLjIwODkgMjM2LjU2NSA0Mi44MDU5IDIzNy4yMTUgNDMuMjI0M1Y0My4yMjQzQzIzNy45MTkgNDMuNjU5MyAyMzguNzM0IDQzLjg4MTcgMjM5LjU2MiA0My44NjQ3QzI0MC40NTggNDMuODY3MSAyNDEuMzQzIDQzLjY2MTkgMjQyLjE0NyA0My4yNjUyQzI0Mi45NSA0Mi44Njg1IDI0My42NTEgNDIuMjkxMSAyNDQuMTk1IDQxLjU3ODFWNDEuNTc4MUMyNDUuNDU2IDQwLjAzNjkgMjQ2LjEyMSAzOC4wOTMzIDI0Ni4wNjkgMzYuMTAyM1YzNi4xMDIzQzI0Ni4wNTIgMzMuOTA4OCAyNDUuNDU5IDMxLjc1ODMgMjQ0LjM1IDI5Ljg2NThWMjkuODY1OEMyNDMuMjA2IDI3Ljg0MTMgMjQxLjgxOCAyNi44NTcxIDI0MC4xNjggMjYuODU3MUMyMzkuMjA3IDI2Ljg1MjMgMjM4LjI4MyAyNy4yMjA2IDIzNy41ODkgMjcuODg0M1YyNy44ODQzQzIzNi44MDggMjguNjI4MyAyMzYuMjMgMjkuNTU4NiAyMzUuOTA4IDMwLjU4NzhMMjM1LjkxNyAzMC41NDkyWk0yNjMuNjkxIDI4LjY5MjRDMjYzLjQxOSAyOC4wNjE0IDI2Mi45MjMgMjcuNTUzMiAyNjIuMjk5IDI3LjI2NTRWMjcuMjY1NEMyNjEuNDk0IDI2Ljg4MyAyNjAuNjEgMjYuNzAwMiAyNTkuNzIgMjYuNzMyNFYyNi43MzI0QzI1OC42OTkgMjYuNzM2MSAyNTcuNzAzIDI3LjA1MDkgMjU2Ljg2NiAyNy42MzVWMjcuNjM1QzI1Ni40NTIgMjcuODg5NiAyNTYuMTEgMjguMjQ3IDI1NS44NzUgMjguNjcyNkMyNTUuNjQgMjkuMDk4MiAyNTUuNTIgMjkuNTc3MyAyNTUuNTI1IDMwLjA2MzVWMzAuMDYzNUMyNTUuNTEyIDMwLjU0MjQgMjU1LjYyMyAzMS4wMTY2IDI1NS44NDcgMzEuNDQwM0MyNTYuMDcgMzEuODY0MSAyNTYuMzk5IDMyLjIyMzMgMjU2LjgwMSAzMi40ODMzVjMyLjQ4MzNDMjU3LjcyNSAzMy4xMTQ0IDI1OC43NTkgMzMuNTY3NyAyNTkuODQ5IDMzLjgyVjMzLjgyQzI2MS4wMzkgMzQuMTI1MiAyNjIuMjQzIDM0LjQ0NzYgMjYzLjQ1IDM0Ljc5MTRDMjY0LjU5NyAzNS4xMDk5IDI2NS42NDkgMzUuNjk5NiAyNjYuNTE5IDM2LjUxMDdWMzYuNTEwN0MyNjYuOTM2IDM2LjkwMjcgMjY3LjI2NCAzNy4zNzk0IDI2Ny40ODEgMzcuOTA4OEMyNjcuNjk4IDM4LjQzODEgMjY3LjggMzkuMDA3OCAyNjcuNzc5IDM5LjU3OTVDMjY3LjgxMiA0MC40MjA3IDI2Ny42MTcgNDEuMjU1MiAyNjcuMjE1IDQxLjk5NDVDMjY2LjgxMiA0Mi43MzM4IDI2Ni4yMTcgNDMuMzUwNCAyNjUuNDkyIDQzLjc3ODhDMjYzLjgzNiA0NC43ODExIDI2MS45MjUgNDUuMjgyNyAyNTkuOTkxIDQ1LjIyM0MyNTguMjkzIDQ1LjE0MTIgMjU2LjYyIDQ0Ljc5MzEgMjU1LjAzIDQ0LjE5MTRWNDQuMTkxNEMyNTIuOTg1IDQzLjUwMzcgMjUxLjk2MiA0Mi42ODEzIDI1MS45NjIgNDEuNzI0M0MyNTEuOTYyIDQxLjAwNjUgMjUyLjU2OCA0MC42NTQgMjUzLjc3MSA0MC42NTRDMjU0LjI5NCA0MC43MjQ2IDI1NC43ODQgNDAuOTU0MiAyNTUuMTcyIDQxLjMxMTdWNDEuMzExN0MyNTYuNzE4IDQyLjUyMTcgMjU4LjYxNiA0My4xOTQ2IDI2MC41NzkgNDMuMjI4NkMyNjEuNDU2IDQzLjI1MjkgMjYyLjMyOCA0My4wODQyIDI2My4xMzIgNDIuNzM0M1Y0Mi43MzQzQzI2My43MzUgNDIuNDkxIDI2NC4yNDggNDIuMDY4IDI2NC42MDIgNDEuNTIyN0MyNjQuOTU2IDQwLjk3NzUgMjY1LjEzMyA0MC4zMzY1IDI2NS4xMSAzOS42ODdWMzkuNjg3QzI2NS4xMDYgMzkuMjYxOCAyNjQuOTg4IDM4Ljg0NTYgMjY0Ljc2NyAzOC40ODIzQzI2NC41NDYgMzguMTE5MSAyNjQuMjMgMzcuODIyNSAyNjMuODU1IDM3LjYyMzlWMzcuNjIzOUMyNjIuOTA4IDM3LjA1OTcgMjYxLjg4IDM2LjY0MzcgMjYwLjgwNyAzNi4zOTAzVjM2LjM5MDNDMjU5LjYxMiAzNi4wODk0IDI1OC40MTMgMzUuNzYyOCAyNTcuMjAxIDM1LjQwMTdDMjU2LjA0NCAzNS4wNzUyIDI1NC45ODkgMzQuNDYxNiAyNTQuMTMyIDMzLjYxOFYzMy42MThDMjUzLjcxNyAzMy4xOTg4IDI1My4zOTIgMzIuNjk5NCAyNTMuMTc2IDMyLjE1MDRDMjUyLjk2IDMxLjYwMTMgMjUyLjg1OSAzMS4wMTQxIDI1Mi44NzcgMzAuNDI0NUMyNTIuODc1IDI5LjYwNTkgMjUzLjA4NSAyOC44MDA3IDI1My40ODUgMjguMDg2OUMyNTMuODg2IDI3LjM3MyAyNTQuNDY0IDI2Ljc3NDcgMjU1LjE2NCAyNi4zNDk5VjI2LjM0OTlDMjU2LjgyIDI1LjI2NDkgMjU4Ljc3MiAyNC43MTg1IDI2MC43NTEgMjQuNzg1NFYyNC43ODU0QzI2Mi4xOTkgMjQuNzU4NiAyNjMuNjIzIDI1LjE1NiAyNjQuODQ3IDI1LjkyODdWMjUuOTI4N0MyNjUuNDM2IDI2LjI4MTkgMjY1LjkxOCAyNi43ODg0IDI2Ni4yNDEgMjcuMzk0QzI2Ni41NjQgMjcuOTk5NiAyNjYuNzE3IDI4LjY4MTYgMjY2LjY4MyAyOS4zNjcyQzI2Ni42ODMgMzAuMzU1NyAyNjYuMTEgMzAuODUgMjY0Ljk2MyAzMC44NUMyNjQuNjMyIDMwLjg5MDggMjY0LjI5OCAzMC44MDE1IDI2NC4wMzEgMzAuNjAwN1YzMC42MDA3QzI2My44NSAzMC4zNDIyIDI2My43NjQgMzAuMDI5OCAyNjMuNzg2IDI5LjcxNTNWMjkuNzE1M0MyNjMuNzg2IDI5LjM5OCAyNjMuNzQ3IDI5LjA4MTggMjYzLjY3IDI4Ljc3NEwyNjMuNjkxIDI4LjY5MjRaIiBmaWxsPSIjNDY0NjQ2Ii8+CjwvZz4KPGcgaWQ9IlZlY3Rvcl8yIiBmaWx0ZXI9InVybCgjZmlsdGVyMV9kXzEwNDhfOTQzMykiPgo8cGF0aCBkPSJNMTEwLjAzNyA1Mi43NTMzQzEwOS41MzYgNTcuMzM3OSAxMDkuMjg1IDYwLjYwMTYgMTA5LjI4NSA2Mi41NDQ0QzEwOS4yODYgNjQuNTAwOSAxMDkuNDY1IDY2LjQ1MzMgMTA5LjgyMiA2OC4zNzY5QzEwOS42NTEgNjguNTk1MiAxMDkuNDAxIDY4LjczODQgMTA5LjEyNiA2OC43NzY3QzEwOC45NTcgNjguNzgxNSAxMDguNzg4IDY4Ljc1NTIgMTA4LjYyOCA2OC42OTkzQzEwOC4zMzggNjcuNjUwMyAxMDguMTY5IDY2LjU3MTYgMTA4LjEyNSA2NS40ODQzQzEwNy44MDIgNjUuOTg3MiAxMDcuNTUzIDY2LjM0MzkgMTA3LjQxNSA2Ni41Njc0QzEwNy4xNyA2Ni44ODk4IDEwNi45MDggNjcuMjAzNiAxMDYuNjI5IDY3LjUwNDRDMTA2LjM0MyA2Ny44NzI1IDEwNS45NzggNjguMTcxMiAxMDUuNTYgNjguMzc4MUMxMDUuMTQzIDY4LjU4NSAxMDQuNjg0IDY4LjY5NDggMTA0LjIxOCA2OC42OTkzQzEwMy44OTIgNjguNzEyNyAxMDMuNTcxIDY4LjYyNDggMTAzLjI5NyA2OC40NDc4QzEwMy4wMjQgNjguMjcwNyAxMDIuODEzIDY4LjAxMzIgMTAyLjY5MiA2Ny43MTA3QzEwMi4zNDkgNjYuOTEyNCAxMDIuMTg5IDY2LjA0NzQgMTAyLjIyMyA2NS4xNzkxQzEwMi4yMTcgNjQuMTgyOCAxMDIuMzMzIDYzLjE4OTUgMTAyLjU3MiA2Mi4yMjJDMTAyLjc3OSA2MS4zMjg3IDEwMy4xOTEgNjAuNDk1OSAxMDMuNzc1IDU5Ljc4OTNDMTA0LjAyNSA1OS40NjY4IDEwNC4zNDUgNTkuMjA2MyAxMDQuNzEyIDU5LjAyODFDMTA1LjA3OSA1OC44NDk5IDEwNS40ODIgNTguNzU4OSAxMDUuODkgNTguNzYyQzEwNi4zNzUgNTguNzU2OCAxMDYuODU1IDU4Ljg2NTggMTA3LjI5MSA1OS4wODAxQzEwNy42NyA1OS4yNTU5IDEwNy45NzUgNTkuNTYwNSAxMDguMTUgNTkuOTM5N0MxMDguMTUgNTkuNTc4NyAxMDguMjAyIDU5LjAyODUgMTA4LjIzMiA1OC4yODA3QzEwOC4yNTggNTcuNTM3MSAxMDguMjg4IDU2Ljg3NTIgMTA4LjMyMiA1Ni4yOTkyQzEwOC4zNTcgNTUuNzIzMyAxMDguNDEzIDU1LjEzNDQgMTA4LjQ5NCA1NC41MzI3QzEwOC42MzUgNTMuMjU3NiAxMDguOTYgNTIuNjIgMTA5LjQ3IDUyLjYyQzEwOS42NjYgNTIuNjIzMSAxMDkuODYgNTIuNjY4NiAxMTAuMDM3IDUyLjc1MzNaTTEwNy43NTEgNjAuNjU3NUMxMDcuNjAxIDYwLjM3ODkgMTA3LjM2OCA2MC4xNTM2IDEwNy4wODUgNjAuMDEyOEMxMDYuNzM2IDU5Ljg1NzQgMTA2LjM1NyA1OS43ODUzIDEwNS45NzYgNTkuODAyMkMxMDUuNzE1IDU5LjgyMDUgMTA1LjQ2MiA1OS45MDAxIDEwNS4yMzggNjAuMDM0NUMxMDUuMDE0IDYwLjE2OSAxMDQuODI1IDYwLjM1NDUgMTA0LjY4NiA2MC41NzU5QzEwMy45MDEgNjEuNTk4OCAxMDMuNTA4IDYzLjA4MzEgMTAzLjUwOCA2NS4wMjg3QzEwMy41MDggNjUuNjYwOSAxMDMuNjA4IDY2LjI4OTEgMTAzLjgwNSA2Ni44ODk4QzEwNC4wMDcgNjcuNTA4NyAxMDQuMjk1IDY3LjgyMjUgMTA0LjY4NiA2Ny44MjI1QzEwNS4yNTggNjcuODIyNSAxMDUuNzkxIDY3LjQ1NzIgMTA2LjMxOSA2Ni43MjY1QzEwNi44NjkgNjUuOTU5MSAxMDcuMjg2IDY1LjEwNDggMTA3LjU1MyA2NC4xOTkyQzEwNy44MjYgNjMuMzY2MiAxMDcuOTcxIDYyLjQ5NjcgMTA3Ljk4MyA2MS42MjAzQzEwNy45ODcgNjEuMjc4OCAxMDcuOTAxIDYwLjk0MjMgMTA3LjczNCA2MC42NDQ2TDEwNy43NTEgNjAuNjU3NVpNMTEyLjYyOSA2NC43NjY1QzExMi42MjkgNjUuMDI4NyAxMTIuNTg2IDY1LjE5NjMgMTEyLjU4NiA2NS4zMDM4QzExMi41NjcgNjUuNjQ3NyAxMTIuNjIyIDY1Ljk5MTcgMTEyLjc0OCA2Ni4zMTIzQzExMi44NzQgNjYuNjMyOCAxMTMuMDY4IDY2LjkyMjIgMTEzLjMxNyA2Ny4xNjA2QzExMy43ODUgNjcuNTkxMSAxMTQuNCA2Ny44MjYzIDExNS4wMzYgNjcuODE4MkMxMTUuNTkxIDY3LjgzNzggMTE2LjE0NCA2Ny43NDI3IDExNi42NjEgNjcuNTM4OEMxMTcuMDA1IDY3LjQwOTMgMTE3LjMxNSA2Ny4yMDM2IDExNy41NjggNjYuOTM3MUMxMTguMDQ5IDY2LjM2NTQgMTE4LjQ4NyA2Ni4wMzg4IDExOC44ODcgNjYuMDM4OEMxMTkuMDY2IDY2LjA0ODEgMTE5LjI0MiA2Ni4wODg4IDExOS40MDcgNjYuMTU5MUMxMTkuMjkxIDY2LjU0NDQgMTE5LjA5OCA2Ni45MDE5IDExOC44MzggNjcuMjA5NEMxMTguNTc5IDY3LjUxNjkgMTE4LjI1OSA2Ny43NjggMTE3Ljg5OSA2Ny45NDcxQzExNi45MDMgNjguNTE4MyAxMTUuNzY2IDY4Ljc5ODMgMTE0LjYxOSA2OC43NTUyQzExMy43MzIgNjguNzY3MiAxMTIuODczIDY4LjQ0NSAxMTIuMjEyIDY3Ljg1MjZDMTExLjg3NSA2Ny41NDg2IDExMS42MDkgNjcuMTczNCAxMTEuNDM0IDY2Ljc1NDJDMTExLjI2IDY2LjMzNDkgMTExLjE4IDY1Ljg4MjEgMTExLjIwMiA2NS40Mjg0QzExMS4yMDQgNjQuNDAzMyAxMTEuNDExIDYzLjM4ODkgMTExLjgxMiA2Mi40NDU1QzExMi4yMTEgNjEuNTA1IDExMi44MTYgNjAuNjY2MyAxMTMuNTgzIDU5Ljk5MTNDMTE0LjIwMyA1OS4zNjUyIDExNS4wMzcgNTguOTk2NyAxMTUuOTE3IDU4Ljk1OThDMTE2LjU5IDU4LjkyODcgMTE3LjI1NyA1OS4wOTc3IDExNy44MzQgNTkuNDQ1NEMxMTguMDY5IDU5LjYwMDcgMTE4LjI1OSA1OS44MTQyIDExOC4zODYgNjAuMDY1MUMxMTguNTE0IDYwLjMxNiAxMTguNTc0IDYwLjU5NTcgMTE4LjU2MSA2MC44NzY3QzExOC41NTggNjEuNDQyNyAxMTguNDE2IDYxLjk5OTMgMTE4LjE0NyA2Mi40OTcxQzExNy44NzggNjIuOTk1IDExNy40OSA2My40MTg3IDExNy4wMTcgNjMuNzMwN0MxMTYuMDc2IDY0LjQ2MDQgMTE0LjkyMSA2NC44NjE5IDExMy43MjkgNjQuODc0QzExMy4zNjIgNjQuODc0IDExMi45OTYgNjQuODQzOCAxMTIuNjMzIDY0Ljc4MzdMMTEyLjYyOSA2NC43NjY1Wk0xMTQuMTQ2IDY0LjEwODlDMTE0Ljc1OSA2NC4xMTM4IDExNS4zNTMgNjMuOTAwNCAxMTUuODIzIDYzLjUwNzJDMTE2LjI2IDYzLjE3MjIgMTE2LjYxNyA2Mi43NDMzIDExNi44NjcgNjIuMjUyMUMxMTcuMDU3IDYxLjg3OTkgMTE3LjE2MiA2MS40NzA1IDExNy4xNzcgNjEuMDUyOUMxMTcuMTc0IDYwLjg3NDEgMTE3LjEzNSA2MC42OTc3IDExNy4wNjEgNjAuNTM1QzExNi45ODcgNjAuMzcyMiAxMTYuODggNjAuMjI2NiAxMTYuNzQ3IDYwLjEwNzRDMTE2LjYyMSA1OS45NzI5IDExNi40NjkgNTkuODY1NCAxMTYuMzAxIDU5Ljc5MTVDMTE2LjEzMyA1OS43MTc2IDExNS45NTEgNTkuNjc4OCAxMTUuNzY3IDU5LjY3NzVDMTE1LjEwNSA1OS42Nzc1IDExNC40NzcgNjAuMTMzMSAxMTMuOTIzIDYxLjA1MjlDMTEzLjM3MyA2MS45MzYyIDExMi45NjcgNjIuOTAwOSAxMTIuNzE5IDYzLjkxMTJDMTEzLjE4MSA2NC4wMTUzIDExMy42NTIgNjQuMDc0MyAxMTQuMTI1IDY0LjA4NzRMMTE0LjE0NiA2NC4xMDg5WiIgZmlsbD0iIzQ2NDY0NiIvPgo8L2c+CjxnIGlkPSJWZWN0b3JfMyIgZmlsdGVyPSJ1cmwoI2ZpbHRlcjJfZF8xMDQ4Xzk0MzMpIj4KPHBhdGggZD0iTTEzNy4zMzUgNTIuMzMyMUwxNDQuMjM4IDUyLjQ2NTNDMTQ2LjUzIDUyLjQ2NTMgMTQ4LjExNSA1Mi43MzMyIDE0OC45OTEgNTMuMjY5MUMxNDguOTkzIDUzLjYwNDMgMTQ4LjkwNyA1My45MzQgMTQ4Ljc0MiA1NC4yMjU4QzE0OC41NzcgNTQuNTE3NSAxNDguMzM4IDU0Ljc2MTEgMTQ4LjA1IDU0LjkzMjRDMTQ3LjMxMiA1NS4yMzgxIDE0Ni41MTQgNTUuMzc0NyAxNDUuNzE2IDU1LjMzMjJWNTUuMzMyMkwxMzYuMDAyIDU1LjE5ODlDMTMzLjU1MyA1NS4xOTg5IDEzMS40OTEgNTUuMjczNCAxMjkuODE3IDU1LjQyMjRDMTI5LjQzNiA1Ny44MDgyIDEyOS4yNzEgNjAuMjIzNSAxMjkuMzIzIDYyLjYzOVY2Mi42MzlMMTI5LjM3IDY0LjY1OTFDMTI5LjM3IDY1LjUxODcgMTI5LjM3IDY2LjQ1MTQgMTI5LjMyMyA2Ny40NEMxMzEuMTA1IDY3LjcxMDcgMTMyLjkwNyA2Ny44MzE0IDEzNC43MDkgNjcuODAxVjY3LjgwMUwxNDAuMDM4IDY3Ljc1MzdDMTQyLjA3MSA2Ny43NTM3IDE0My4yMzYgNjcuODYxMiAxNDMuNTM3IDY4LjA2NzVDMTQzLjY2MiA2OC4xMzM3IDE0My43NjggNjguMjI5NSAxNDMuODQ2IDY4LjM0NjRDMTQzLjkyNSA2OC40NjMzIDE0My45NzQgNjguNTk3OCAxNDMuOTg4IDY4LjczOFY2OC43MzhDMTQzLjk4OCA2OS44ODQyIDE0Mi41MzggNzAuNDU3MyAxMzkuNjM5IDcwLjQ1NzNMMTI5LjQ4NyA3MC4xMzkyQzEyOS40NTYgNzAuODUyNyAxMjkuNDI2IDcyLjA4MTkgMTI5LjM5NiA3My44MDk4QzEyOS4zMyA3Ny40Mjg4IDEyOS4xOTYgODAuMTYzOSAxMjguOTkyIDgyLjAxNDlDMTMwLjg5OCA4Mi4xNDEgMTMyLjI3MyA4Mi4yMDEyIDEzMy4xMTggODIuMTk1NEMxMzMuOTc4IDgyLjE5NTQgMTM0LjgzOCA4Mi4xOTU0IDEzNS43MTkgODIuMTQ4MkMxMzYuNjEzIDgyLjExNjYgMTM4LjI4NiA4Mi4wMjc4IDE0MC43MzkgODEuODgxN0MxNDMuMTg5IDgxLjczMjcgMTQ1LjAyIDgxLjY1ODIgMTQ2LjIzMiA4MS42NTgyQzE0Ny4wNjkgODEuNjE0NyAxNDcuOTA4IDgxLjY5NzMgMTQ4LjcyMSA4MS45MDMyVjgxLjkwMzJDMTQ4LjkzOSA4MS45ODM3IDE0OS4xMjUgODIuMTM1OCAxNDkuMjQ2IDgyLjMzNDdDMTQ5LjM2OCA4Mi41MzM2IDE0OS40MTkgODIuNzY3NyAxNDkuMzkxIDgyLjk5OTJWODIuOTk5MkMxNDkuNDA2IDgzLjEzNzUgMTQ5LjM4OCA4My4yNzc1IDE0OS4zMzcgODMuNDA3QzE0OS4yODYgODMuNTM2NSAxNDkuMjA0IDgzLjY1MTcgMTQ5LjA5OSA4My43NDI4QzE0OC45MzUgODMuODU3OSAxNDguNzY0IDgzLjk2MjcgMTQ4LjU4NyA4NC4wNTY1Vjg0LjA1NjVDMTQ4LjQwNCA4NC4xNDEgMTQ4LjIxIDg0LjIwMDMgMTQ4LjAxMSA4NC4yMzI3Vjg0LjIzMjdMMTQ3LjQ0NCA4NC4zNDg4QzE0Ny4yMjEgODQuMzgzMiAxNDYuOTkzIDg0LjQwNDcgMTQ2Ljc2OSA4NC40MTc2TDE0Ni4wOTkgODQuNDU2M0gxNDQuODA5QzEzOC45NTUgODQuNzI4NSAxMzUuMjA2IDg0Ljg3MTcgMTMzLjU2MSA4NC44ODYxQzEyOC42MjcgODQuODg2MSAxMjYuMTYgODQuMTk4NCAxMjYuMTYgODIuODIzQzEyNi4xMDUgODAuMDQ2NCAxMjYuMDc1IDc3LjQwMDIgMTI2LjA2OSA3NC44ODQzQzEyNi4wNjkgNjYuNjAzMyAxMjYuMzQgNTkuNzEzNCAxMjYuODgyIDU0LjIxNDZDMTI3LjUwMSA1My4yMzQ3IDEyOS4zMjMgNTIuNjYxNiAxMzIuMzQ5IDUyLjQ5NTRDMTM0LjIzNiA1Mi4zODc5IDEzNS44OTkgNTIuMzMyMSAxMzcuMzM1IDUyLjMzMjFaTTE2NS4zMzMgNjYuNjE5QzE2NS4wNSA2NS45MDY5IDE2NC41MDggNjUuMzI4MSAxNjMuODE2IDY0Ljk5ODZWNjQuOTk4NkMxNjIuOTQ2IDY0LjU4ODMgMTYxLjk5MSA2NC4zOTIzIDE2MS4wMyA2NC40MjdWNjQuNDI3QzE1OS45MTcgNjQuNDM0OCAxNTguODMyIDY0Ljc3OTUgMTU3LjkxOSA2NS40MTU2VjY1LjQxNTZDMTU3LjQ2NiA2NS42OTIxIDE1Ny4wOTQgNjYuMDgxNyAxNTYuODM5IDY2LjU0NkMxNTYuNTgzIDY3LjAxMDQgMTU2LjQ1MyA2Ny41MzMzIDE1Ni40NjIgNjguMDYzMlY2OC4wNjMyQzE1Ni40NDggNjguNTc5OCAxNTYuNTY3IDY5LjA5MTIgMTU2LjgwNSA2OS41NDk3QzE1Ny4wNDMgNzAuMDA4MyAxNTcuMzk0IDcwLjM5ODkgMTU3LjgyNCA3MC42ODUxVjcwLjY4NTFDMTU4LjgzNCA3MS4zNjg1IDE1OS45NiA3MS44NjIzIDE2MS4xNDYgNzIuMTQyMUMxNjIuNDQ1IDcyLjQ2ODggMTYzLjc1MSA3Mi44MTk4IDE2NS4wNjYgNzMuMTk1MkMxNjYuMzEyIDczLjUzMTYgMTY3LjQ1OSA3NC4xNjI1IDE2OC40MSA3NS4wMzQ4Vjc1LjAzNDhDMTY4Ljg2MSA3NS40NjIxIDE2OS4yMTYgNzUuOTgwNiAxNjkuNDUxIDc2LjU1NTdDMTY5LjY4NiA3Ny4xMzA4IDE2OS43OTYgNzcuNzQ5MyAxNjkuNzczIDc4LjM3MDFWNzguMzcwMUMxNjkuODEzIDc5LjI4MzYgMTY5LjYwNSA4MC4xOTA5IDE2OS4xNzEgODAuOTk1OUMxNjguNzM4IDgxLjgwMSAxNjguMDk1IDgyLjQ3MzggMTY3LjMxIDgyLjk0MzNWODIuOTQzM0MxNjUuNDk0IDg0LjAyNTUgMTYzLjQwNSA4NC41NjI3IDE2MS4yOTMgODQuNDkwNlY4NC40OTA2QzE1OS40NDMgODQuMzkxIDE1Ny42MjEgODQuMDA1MyAxNTUuODkgODMuMzQ3M1Y4My4zNDczQzE1My42NjMgODIuNTg4IDE1Mi41NSA4MS42OTExIDE1Mi41NSA4MC42NTY3QzE1Mi41NSA3OS44OTQ1IDE1My4yMDYgNzkuNTEzNCAxNTQuNTE5IDc5LjUxMzRDMTU1LjA4OSA3OS41OTI5IDE1NS42MjIgNzkuODQ0OSAxNTYuMDQ1IDgwLjIzNTVWODAuMjM1NUMxNTcuNzI0IDgxLjU1MzYgMTU5Ljc4NiA4Mi4yOTI1IDE2MS45MiA4Mi4zNDE2VjgyLjM0MTZDMTYyLjg3NSA4Mi4zNjQ0IDE2My44MjMgODIuMTgxMiAxNjQuNzAxIDgxLjgwNDNWODEuODA0M0MxNjUuMzU3IDgxLjUzOTUgMTY1LjkxNiA4MS4wNzg4IDE2Ni4zIDgwLjQ4NUMxNjYuNjg1IDc5Ljg5MTEgMTY2Ljg3NyA3OS4xOTMxIDE2Ni44NSA3OC40ODYyVjc4LjQ4NjJDMTY2Ljg0NCA3OC4wMjUyIDE2Ni43MTQgNzcuNTc0MyAxNjYuNDc1IDc3LjE4MDVDMTY2LjIzNSA3Ni43ODY2IDE2NS44OTQgNzYuNDY0MiAxNjUuNDg4IDc2LjI0NjhWNzYuMjQ2OEMxNjQuNDU2IDc1LjYyODEgMTYzLjMzNiA3NS4xNzI4IDE2Mi4xNjUgNzQuODk3MlY3NC44OTcyQzE2MC44NzYgNzQuNTc0OSAxNTkuNTY1IDc0LjIxMzggMTU4LjI0NSA3My44MjI3QzE1Ni45ODUgNzMuNDY0MyAxNTUuODM1IDcyLjc5NDcgMTU0LjkwMSA3MS44NzU2QzE1NC40NTUgNzEuNDE5NSAxNTQuMTA2IDcwLjg3NzggMTUzLjg3NSA3MC4yODMyQzE1My42NDQgNjkuNjg4NiAxNTMuNTM1IDY5LjA1MzMgMTUzLjU1NiA2OC40MTU3VjY4LjQxNTdDMTUzLjU1MSA2Ny41MjY1IDE1My43NzUgNjYuNjUxIDE1NC4yMDcgNjUuODczNUMxNTQuNjM4IDY1LjA5NTkgMTU1LjI2MiA2NC40NDI0IDE1Ni4wMTkgNjMuOTc1N0MxNTcuODI0IDYyLjc4NjUgMTU5Ljk1MyA2Mi4xODU4IDE2Mi4xMTQgNjIuMjU2NFY2Mi4yNTY0QzE2My42OTYgNjIuMjQwMSAxNjUuMjQ5IDYyLjY4ODQgMTY2LjU3OSA2My41NDU5VjYzLjU0NTlDMTY3LjIxMyA2My45Mjg0IDE2Ny43MzIgNjQuNDc0IDE2OC4wODMgNjUuMTI1N0MxNjguNDM0IDY1Ljc3NzQgMTY4LjYwMyA2Ni41MTEzIDE2OC41NzQgNjcuMjUwOVY2Ny4yNTA5QzE2OC41NzQgNjguMzI1NCAxNjcuOTU5IDY4Ljg2MjcgMTY2LjczOCA2OC44NjI3QzE2Ni4zNzkgNjguOTA1MiAxNjYuMDE4IDY4LjgwODMgMTY1LjcyOCA2OC41OTE5VjY4LjU5MTlDMTY1LjUzMSA2OC4zMDk0IDE2NS40MzYgNjcuOTY4NSAxNjUuNDU4IDY3LjYyNDhWNjcuNjI0OEMxNjUuNDU3IDY3LjI3ODYgMTY1LjQxNSA2Ni45MzM4IDE2NS4zMzMgNjYuNTk3NVY2Ni42MTlaTTE3NS43OTkgODMuMzgxN0MxNzUuODkgODUuODA1OSAxNzYuMTg5IDg5LjIzNDMgMTc2LjY5MyA5My42NjcxQzE3Ni40MzQgOTMuOTQxMyAxNzYuMTIxIDk0LjE1OTIgMTc1Ljc3NSA5NC4zMDcxQzE3NS40MjggOTQuNDU1IDE3NS4wNTQgOTQuNTI5OCAxNzQuNjc3IDk0LjUyNjhWOTQuNTI2OEMxNzQuNTEzIDk0LjUyNTMgMTc0LjM0OSA5NC41MTA5IDE3NC4xODcgOTQuNDgzOFY5NC40ODM4QzE3NC4xNTUgOTMuMzE0NyAxNzMuOTM4IDkwLjY2ODUgMTczLjUzNCA4Ni41NDUxQzE3My4xMyA4Mi40Mjc1IDE3Mi45MjggNzkuMjU5OCAxNzIuOTI4IDc3LjA4OTNDMTcyLjkwOSA3NS4xNzU5IDE3My4wNDUgNzMuMjY0MSAxNzMuMzM2IDcxLjM3MjhDMTczLjU4OSA2OS44MDYxIDE3NC4wNTYgNjguMjgxNyAxNzQuNzI0IDY2Ljg0MjVWNjYuODQyNUMxNzYuMDY1IDYzLjk0MjcgMTc4LjU0MSA2Mi40OTI4IDE4Mi4xNTEgNjIuNDkyOEMxODQuMzk5IDYyLjQ5MjggMTg2LjIzIDYzLjcxNzggMTg3LjY3IDY2LjE2NzdDMTg5LjE0NSA2OC43NzkgMTg5Ljg4NyA3MS43NCAxODkuODE5IDc0LjczODJDMTg5Ljg0MyA3Ny4yMTg4IDE4OC45NDkgNzkuNjIwNyAxODcuMzA5IDgxLjQ4MkMxODUuNjM2IDgzLjQzMDQgMTgzLjMyMSA4NC40MDMyIDE4MC4zNjMgODQuNDAwNEMxNzguNzc1IDg0LjQzNSAxNzcuMjAzIDg0LjA3NzggMTc1Ljc4NiA4My4zNjAyTDE3NS43OTkgODMuMzgxN1pNMTgxLjgxNiA2NC44Njk3QzE3OS4yNzUgNjQuODY5NyAxNzcuNTg1IDY2LjE4MzUgMTc2Ljc0OSA2OC44MTExQzE3Ni4wMzUgNzEuMDU0NyAxNzUuNjc3IDc0LjE0NzkgMTc1LjY3NCA3OC4wOTA3QzE3NS42NzQgNzkuNTI2MyAxNzUuNjc0IDgwLjU4NzkgMTc1LjcyMSA4MS4yNzU2QzE3Ny41IDgxLjcxODQgMTc5LjMxMyA4Mi4wMDYgMTgxLjE0MSA4Mi4xMzUzQzE4MS45NDggODIuMTU4OSAxODIuNzQ4IDgxLjk4MSAxODMuNDY4IDgxLjYxNzhDMTg0LjE4OCA4MS4yNTQ2IDE4NC44MDcgODAuNzE3NCAxODUuMjY4IDgwLjA1NVY4MC4wNTVDMTg2LjMxNSA3OC41Njc1IDE4Ni44NSA3Ni43OCAxODYuNzkzIDc0Ljk2MTdWNzQuOTYxN0MxODYuNzkzIDcyLjAwNDYgMTg2LjM1MiA2OS41ODQ3IDE4NS40NyA2Ny43MDIyQzE4NC41NzYgNjUuNzg1MiAxODMuMzU5IDY0Ljg0ODIgMTgxLjgwOCA2NC44NDgyTDE4MS44MTYgNjQuODY5N1pNMjA4LjE0MiA3MS42MzkyTDIwNy45MTkgNzYuNzk3QzIwNy45MTkgNzkuMzkzMSAyMDguMjE3IDgxLjE0MSAyMDguODEzIDgyLjA0MDdDMjA4Ljk1MyA4Mi4zMTEzIDIwOS4xNjYgODIuNTM4MiAyMDkuNDI2IDgyLjY5NjZDMjA5LjY4NyA4Mi44NTUgMjA5Ljk4NiA4Mi45Mzg4IDIxMC4yOTEgODIuOTM5VjgyLjkzOUMyMTAuNTUxIDgyLjkyNjEgMjEwLjgwOCA4Mi44Nzk4IDIxMS4wNTYgODIuODAxNVY4Mi44MDE1QzIxMS4zMTggODIuNzA0NiAyMTEuNjAxIDgyLjY3ODMgMjExLjg3NiA4Mi43MjVDMjEyLjE1MiA4Mi43NzE4IDIxMi40MSA4Mi44OTAxIDIxMi42MjUgODMuMDY4VjgzLjA2OEMyMTIuNDE5IDg0LjExNjcgMjExLjM3IDg0LjY0MTEgMjA5LjQ4OCA4NC42NDExQzIwOC45MzkgODQuNjk4MSAyMDguMzg3IDg0LjU2OTkgMjA3LjkyIDg0LjI3NzFDMjA3LjQ1MiA4My45ODQyIDIwNy4wOTcgODMuNTQzNSAyMDYuOTA5IDgzLjAyNVY4My4wMjVDMjA2LjU0MyA4Mi4wNTY2IDIwNi4zMDEgODEuMDQ1NiAyMDYuMTkxIDgwLjAxNjNDMjA2LjAzOSA3OC44MDQyIDIwNS45MjEgNzcuOTczMiAyMDUuODM4IDc3LjUyMzRDMjAzLjg5NiA4MS4yMjg0IDIwMi4wMTIgODMuNDg0OSAyMDAuMTg2IDg0LjI5MjlDMTk5LjE3IDg0LjcyOCAxOTguMDczIDg0Ljk0MTkgMTk2Ljk2NyA4NC45MjA1Vjg0LjkyMDVDMTk2LjM3MSA4NC45MjY1IDE5NS43ODYgODQuNzYyOCAxOTUuMjggODQuNDQ4NEMxOTQuNzc0IDg0LjEzNCAxOTQuMzY4IDgzLjY4MjEgMTk0LjEwOSA4My4xNDUzVjgzLjE0NTNDMTkzLjQzMyA4MS45Njc2IDE5My4wOTYgODAuMjQ4NCAxOTMuMDk5IDc3Ljk4NzZDMTkzLjEzIDc1LjU1OTYgMTkzLjUxNCA3My4xNDkgMTk0LjIzOCA3MC44MzEyVjcwLjgzMTJDMTk0Ljg5MSA2OC41MjUyIDE5Ni4wMDUgNjYuMzc1NyAxOTcuNTEzIDY0LjUxM1Y2NC41MTNDMTk4Ljk0NiA2Mi43OTM3IDIwMC41MjIgNjEuOTM0MSAyMDIuMjQxIDYxLjkzNDFDMjA0LjY5MSA2MS45MzQxIDIwNi4zMTggNjIuOTQ5OSAyMDcuMTI0IDY0Ljk4MTRDMjA3Ljg2NiA2Ny4xMDUyIDIwOC4yMTIgNjkuMzQ3NSAyMDguMTQyIDcxLjU5NjNWNzEuNjM5MlpNMTk3LjE0OCA3MC4xMzkyQzE5Ni43NDggNzEuNjYwNyAxOTYuNDM0IDczLjIwMzIgMTk2LjIwNiA3NC43NTk3Vjc0Ljc1OTdDMTk2LjAwOSA3Ni4wMzk5IDE5NS45MDQgNzcuMzMyNyAxOTUuODkzIDc4LjYyOEMxOTUuODYzIDc5LjYzNzggMTk2LjEwMiA4MC42Mzc0IDE5Ni41ODUgODEuNTI0OVY4MS41MjQ5QzE5Ni43NDQgODEuODc2NCAxOTYuOTk5IDgyLjE3NiAxOTcuMzIgODIuMzg5NkMxOTcuNjQyIDgyLjYwMzEgMTk4LjAxNyA4Mi43MjIgMTk4LjQwMyA4Mi43MzI3QzIwMC4wMTYgODIuNzMyNyAyMDEuNTY5IDgxLjIwODMgMjAzLjA2MiA3OC4xNTk1QzIwNC40NTMgNzUuNTI5NSAyMDUuMjIxIDcyLjYxNDcgMjA1LjMwNSA2OS42NDA2VjY5LjY0MDZDMjA1LjM2NSA2OC4xMjIyIDIwNC44ODkgNjYuNjMxMiAyMDMuOTYgNjUuNDI4NFY2NS40Mjg0QzIwMy42NzggNjUuMDc4NCAyMDMuMzE4IDY0Ljc5ODggMjAyLjkxIDY0LjYxMTVDMjAyLjUwMSA2NC40MjQzIDIwMi4wNTQgNjQuMzM0NiAyMDEuNjA1IDY0LjM0OTZWNjQuMzQ5NkMyMDAuNjMzIDY0LjM0OTYgMTk5Ljc1MiA2NC45MTEyIDE5OC45NjEgNjYuMDM0NUMxOTguMTEyIDY3LjI4NjkgMTk3LjQ5NyA2OC42ODM3IDE5Ny4xNDggNzAuMTU2NFY3MC4xMzkyWk0yMzQuMTExIDgzLjU4OEMyMzMuODgzIDgzLjg1MyAyMzMuNjAxIDg0LjA2NjYgMjMzLjI4NCA4NC4yMTQ3QzIzMi45NjcgODQuMzYyOSAyMzIuNjIyIDg0LjQ0MjMgMjMyLjI3MiA4NC40NDc3Vjg0LjQ0NzdDMjMwLjk4MiA4NC40NDc3IDIzMC4wMzMgODMuNzU1NyAyMjkuNDE0IDgyLjM4NDZDMjI4LjczOCA4MC43OTQ0IDIyOC4zNjYgNzkuMDkxNiAyMjguMzE4IDc3LjM2NDNWNzcuMzY0M0MyMjguMjE0IDc1LjM5MDEgMjI4LjE0NyA3My40MTU4IDIyOC4xMTYgNzEuNDQxNUMyMjguMTExIDY5Ljc1NzIgMjI3Ljk1MyA2OC4wNzY5IDIyNy42NDMgNjYuNDIxM1Y2Ni40MjEzQzIyNy4zNjMgNjUuMDUwMiAyMjYuODMgNjQuMzU4MiAyMjYuMDUyIDY0LjM1ODJDMjI1LjAwOSA2NC4zNTgyIDIyNC4xMiA2NS4zMDA5IDIyMy4zODMgNjcuMTg2NEMyMjIuNjE4IDY5LjIxMTUgMjIyLjA5OCA3MS4zMjEyIDIyMS44MzYgNzMuNDcwMlY3My40NzAyQzIyMS4wMDIgNzkuOTAwMiAyMjAuMTk3IDgzLjUwMjEgMjE5LjQyIDg0LjI3NTdDMjE4Ljk5MyA4NC41MjI4IDIxOC41MTYgODQuNjY5OCAyMTguMDI0IDg0LjcwNTVWODQuNzA1NUMyMTcuNjkyIDg0LjcxMzYgMjE3LjM2MSA4NC42NjcxIDIxNy4wNDQgODQuNTY4Vjg0LjU2OEMyMTYuNDEzIDgxLjgyMDEgMjE2LjAwOSA3Ny4wODIxIDIxNS44MzIgNzAuMzU0MUMyMTUuNzY3IDY3LjAwNTkgMjE1LjcxMSA2NC44Mzk2IDIxNS42NDcgNjMuODUxQzIxNi4xMTYgNjMuNDkzOCAyMTYuNjc2IDYzLjI3NjMgMjE3LjI2MyA2My4yMjM1VjYzLjIyMzVDMjE3LjYyNiA2My4yMTMgMjE3Ljk4OSA2My4yNTk0IDIxOC4zMzcgNjMuMzYxMVY2My4zNjExQzIxOC40ODYgNjQuNjUwNSAyMTguNTY5IDY3LjI4MDkgMjE4LjU4NyA3MS4yNTI0QzIxOC41ODcgNzUuMjI5NiAyMTguNjEgNzcuNTIxOSAyMTguNjU1IDc4LjEyOTRDMjE4LjgwMiA3Ny41MDQ3IDIxOC45OTEgNzYuNDg5IDIxOS4yMjMgNzUuMDgyQzIxOS40NDYgNzMuNjc2NiAyMTkuNjUzIDcyLjUwMzIgMjE5LjgyOSA3MS42MDkyQzIyMC4wNTcgNzAuNTI1NiAyMjAuMzQ0IDY5LjQ1NTIgMjIwLjY4OCA2OC40MDI4VjY4LjQwMjhDMjIwLjk4MiA2Ny4zNjg0IDIyMS40MTYgNjYuMzc5MiAyMjEuOTc4IDY1LjQ2MjhDMjIyLjQ4NiA2NC42OTcgMjIzLjE1OSA2NC4wNTM5IDIyMy45NDYgNjMuNTgwM1Y2My41ODAzQzIyNC43OTQgNjMuMDU2IDIyNS43NzQgNjIuNzg0NiAyMjYuNzcgNjIuNzk4QzIyNy40MTUgNjIuNzcxIDIyOC4wNTMgNjIuOTM4NiAyMjguNjAxIDYzLjI3ODlDMjI5LjE0OSA2My42MTkzIDIyOS41ODIgNjQuMTE2NyAyMjkuODQzIDY0LjcwNjRWNjQuNzA2NEMyMzAuNTM1IDY2LjE4NjggMjMwLjg5NCA2Ny44MDA0IDIzMC44OTYgNjkuNDM0M1Y2OS40MzQzQzIzMC45NjIgNzEuMzIyNiAyMzEgNzMuMjM2NyAyMzEuMDA4IDc1LjE3NjZDMjMxLjAwNCA3Ni45NzkgMjMxLjI0NSA3OC43NzM2IDIzMS43MjYgODAuNTEwNlY4MC41MTA2QzIzMi4xNzMgODIuMTIzOCAyMzIuOTY1IDgzLjE3MTEgMjM0LjEwMyA4My42NTI1TDIzNC4xMTEgODMuNTg4Wk0yMTkuMDY4IDU5LjE0ODlDMjE4LjgyNyA1OS4zNjYzIDIxOC41NDMgNTkuNTI5OCAyMTguMjM0IDU5LjYyODRDMjE3LjkyNSA1OS43MjcgMjE3LjU5OCA1OS43NTg0IDIxNy4yNzYgNTkuNzIwNVY1OS43MjA1QzIxNi40MTYgNTkuNzIwNSAyMTUuOTg2IDU5LjUzMTQgMjE1Ljk4NiA1OS4xNDg5QzIxNS45OTYgNTguOTcxMiAyMTYuMDU5IDU4LjgwMDUgMjE2LjE2NyA1OC42NTg5VjU4LjY1ODlDMjE4LjA3MiA1Ni4zNjY2IDIxOS44NjUgNTUuMjIwNCAyMjEuNTQ0IDU1LjIyMDRDMjIyLjc0OCA1NS4yOTM1IDIyMy45MSA1NS42ODgzIDIyNC45MDkgNTYuMzYzN1Y1Ni4zNjM3QzIyNi4xOTkgNTcuMTQxNyAyMjYuOTg1IDU3LjUwNyAyMjcuMjg2IDU3LjUwN0MyMjcuNTU4IDU3LjUxNjYgMjI3LjgyNCA1Ny40MTk1IDIyOC4wMjUgNTcuMjM2MlY1Ny4yMzYyQzIyOC4yMDQgNTcuMDc2MiAyMjguMzYxIDU2Ljg5NDMgMjI4LjQ5NCA1Ni42OTQ3VjU2LjY5NDdDMjI4LjgxIDU2LjIwNSAyMjkuMDk3IDU1LjY5NjkgMjI5LjM1MyA1NS4xNzMxVjU1LjE3MzFDMjI5LjYyNCA1NC42OTYgMjMwLjE4NyA1NC40NTUzIDIzMS4wNzMgNTQuNDU1M0gyMzEuMjQ5QzIzMi4xMDkgNTQuNDg1NCAyMzIuNDc4IDU0Ljc2OTEgMjMyLjM5MiA1NS4zMTVMMjMyLjI2MyA1NS43MTlDMjMwLjk0MiA1OC40MDk2IDIyOS4xMzMgNTkuNzU0OSAyMjYuODM1IDU5Ljc1NDlDMjI1Ljc1MSA1OS42Mzc1IDIyNC43MTUgNTkuMjQzOCAyMjMuODI2IDU4LjYxMTZWNTguNjExNkMyMjIuNTg0IDU3Ljg2MzcgMjIxLjc3MiA1Ny40NjgzIDIyMS4zOCA1Ny40NjgzQzIyMC43MzYgNTcuNTkzIDIxOS45NzEgNTguMTM4OCAyMTkuMTA3IDU5LjE2MThMMjE5LjA2OCA1OS4xNDg5Wk0yMzkuNTE5IDY1LjkwNTVDMjQwLjIwMyA2NC43OSAyNDEuMTczIDYzLjg3NzYgMjQyLjMyOSA2My4yNjI1QzI0My40ODQgNjIuNjQ3NCAyNDQuNzgzIDYyLjM1MjEgMjQ2LjA5IDYyLjQwNjlWNjIuNDA2OUMyNDcuNDM3IDYyLjM3MzUgMjQ4Ljc3MSA2Mi42NzU4IDI0OS45NzEgNjMuMjg2NkMyNTEuMTcyIDYzLjg5NzQgMjUyLjIwMSA2NC43OTc0IDI1Mi45NjcgNjUuOTA1NVY2NS45MDU1QzI1NC42NzcgNjguMjAyNyAyNTUuNTgzIDcwLjk5ODMgMjU1LjU0NiA3My44NjE0VjczLjg2MTRDMjU1LjYxNiA3Ni42NTAyIDI1NC42MDQgNzkuMzU4IDI1Mi43MjIgODEuNDE3NVY4MS40MTc1QzI1MS44MiA4Mi40MjE0IDI1MC43MDkgODMuMjE2NCAyNDkuNDY4IDgzLjc0NzJDMjQ4LjIyNyA4NC4yNzc5IDI0Ni44ODUgODQuNTMxNiAyNDUuNTM2IDg0LjQ5MDZWODQuNDkwNkMyNDIuNjMgODQuNDkwNiAyNDAuNTIxIDgzLjY3ODMgMjM5LjIwOSA4Mi4wNTM2QzIzNy44OTQgODAuNDE0NiAyMzcuMjM2IDc4LjEyMjIgMjM3LjIzNiA3NS4xNzY2QzIzNy4yNTMgNzEuMzA4MyAyMzguMDE2IDY4LjIwOTMgMjM5LjUyMyA2NS44Nzk4TDIzOS41MTkgNjUuOTA1NVpNMjQxLjQ5NiA2OC4yNTY2QzI0MS4xIDY5LjQwMzQgMjQwLjggNzAuNTgwOCAyNDAuNTk3IDcxLjc3NjhWNzEuNzc2OEMyNDAuNDExIDcyLjg1MTUgMjQwLjMxNSA3My45Mzk4IDI0MC4zMDkgNzUuMDMwNVY3NS4wMzA1QzI0MC4zMDEgNzUuOTQ1IDI0MC4zNzQgNzYuODU4NCAyNDAuNTI5IDc3Ljc1OThDMjQwLjY3OSA3OC41OTg1IDI0MC45MzEgNzkuNDE1NSAyNDEuMjgxIDgwLjE5MjVWODAuMTkyNUMyNDEuNjI1IDgwLjk2NDggMjQyLjE4NyA4MS42MjAzIDI0Mi44OTcgODIuMDc5NFY4Mi4wNzk0QzI0My42NjIgODIuNTU3MyAyNDQuNTUyIDgyLjc5NjcgMjQ1LjQ1NCA4Mi43NjcxQzI0Ni40MjggODIuNzczIDI0Ny4zOSA4Mi41NTM4IDI0OC4yNjYgODIuMTI2NkMyNDkuMTQxIDgxLjY5OTQgMjQ5LjkwNiA4MS4wNzU3IDI1MC41IDgwLjMwNDNWODAuMzA0M0MyNTEuODcxIDc4LjYyMzUgMjUyLjU5NCA3Ni41MDY4IDI1Mi41MzggNzQuMzM4NVY3NC4zMzg1QzI1Mi41MjEgNzEuOTUxMiAyNTEuODc5IDY5LjYwOTkgMjUwLjY3NiA2Ny41NDc0VjY3LjU0NzRDMjQ5LjQzOSA2NS4zNDk3IDI0Ny45MTQgNjQuMjUyMiAyNDYuMTAzIDY0LjI1NTFDMjQ1LjAzNyA2NC4yNDMxIDI0NC4wMDkgNjQuNjU0MiAyNDMuMjQ1IDY1LjM5ODRWNjUuMzk4NEMyNDIuNDIgNjYuMTkzOSAyNDEuODA4IDY3LjE4NDIgMjQxLjQ2NiA2OC4yNzgxTDI0MS40OTYgNjguMjU2NlpNMjU5LjkxMyA1OC4wMjI4QzI1OS45MTMgNTUuMDY1NyAyNTkuNTEzIDU0LjI0NDcgMjU4LjcwMSA1My4yMzA0QzI1OC45MzggNTIuOTI5NSAyNTkuMjQ3IDUyLjY5MyAyNTkuNTk5IDUyLjU0MjhDMjU5Ljk1MSA1Mi4zOTI2IDI2MC4zMzYgNTIuMzMzNCAyNjAuNzE3IDUyLjM3MDdWNTIuMzcwN0MyNjAuOTA4IDUyLjM3MjEgMjYxLjA5OSA1Mi4zODY0IDI2MS4yODkgNTIuNDEzN1Y1Mi40MTM3QzI2Mi4wMzYgNTMuMTYxNiAyNjIuNDMyIDU0LjE1ODggMjYyLjQzMiA1Ny43NDc3QzI2Mi40MzIgNTkuNjkwNSAyNjIuMzQzIDYxLjk0NyAyNjIuMTY1IDY0LjUxNzJDMjYxLjgwNCA2OC45OTU5IDI2MS42MTQgNzIuMjg0IDI2MS41OTQgNzQuMzgxNEMyNjEuNTk0IDgwLjAyMzUgMjYyLjY4NSA4Mi44NDczIDI2NC44NjkgODIuODUzMUwyNjYuNTI0IDgyLjUzOTNDMjY2LjY1NyA4Mi41MzkzIDI2Ni43ODggODIuNTcxOCAyNjYuOTA1IDgyLjYzNEMyNjcuMDIzIDgyLjY5NjEgMjY3LjEyNCA4Mi43ODYxIDI2Ny4xOTggODIuODk2VjgyLjg5NkMyNjcuMTA4IDgzLjk3MDYgMjY2LjIzMSA4NC41MTIxIDI2NC41NzcgODQuNTEyMUMyNjMuODY3IDg0LjU1NDkgMjYzLjE1NiA4NC40NDI1IDI2Mi40OTQgODQuMTgyN0MyNjEuODMyIDgzLjkyMjkgMjYxLjIzNCA4My41MjIgMjYwLjc0MyA4My4wMDc4VjgzLjAwNzhDMjU5LjgxOCA4MS45NDkxIDI1OS4yMzMgODAuNjM3NiAyNTkuMDYyIDc5LjI0MjZWNzkuMjQyNkMyNTguODYxIDc4LjAwNDMgMjU4Ljc0NyA3Ni43NTMzIDI1OC43MjMgNzUuNDk5Vjc1LjQ5OUMyNTguNzIzIDc0LjUxMDQgMjU4LjcyMyA3My40MzE2IDI1OC43NyA3Mi4yNDk2QzI1OC43NyA3MS4wNjc2IDI1OC45MzcgNjkuMzkxMyAyNTkuMTc0IDY3LjE2NDlDMjU5LjY2NCA2Mi42ODYyIDI1OS45MSA1OS42NDAzIDI1OS45MTMgNTguMDI3MVY1OC4wMjI4WiIgZmlsbD0iIzQ2NDY0NiIvPgo8L2c+CjwvZz4KPGcgaWQ9ImxvZ28tZ3JheS1ib3JkZXIiPgo8ZyBpZD0iVmVjdG9yXzQiIGZpbHRlcj0idXJsKCNmaWx0ZXIzX2RfMTA0OF85NDMzKSI+CjxwYXRoIGQ9Ik02Ny42NDc5IDkuNzc4NzdDNjcuNTU3NiAxMy42OTI3IDY2LjAxNyAxNy40MzM2IDYzLjMyNDkgMjAuMjc2QzYwLjYzMjggMjMuMTE4MyA1Ni45ODEgMjQuODU5NyA1My4wNzc3IDI1LjE2MjJWMjUuNDM2NkM1My4wNzUyIDI4LjEwNTYgNTIuMzk2NCAzMC43MzA0IDUxLjEwNDcgMzMuMDY2QzQ5LjgxMjkgMzUuNDAxNiA0Ny45NTA0IDM3LjM3MTggNDUuNjkxIDM4Ljc5MjZDNDMuNDMxNiA0MC4yMTM0IDQwLjg0OSA0MS4wMzg1IDM4LjE4NDQgNDEuMTkwOEMzNS41MTk3IDQxLjM0MzIgMzIuODU5OSA0MC44MTc4IDMwLjQ1MzMgMzkuNjYzOEMyOC45OTY2IDQxLjc0MTkgMjcuMDYwNiA0My40Mzg0IDI0LjgwOTIgNDQuNjA5N0MyMi41NTc4IDQ1Ljc4MSAyMC4wNTczIDQ2LjM5MjUgMTcuNTE5NSA0Ni4zOTI1QzE0Ljk4MTYgNDYuMzkyNSAxMi40ODEyIDQ1Ljc4MSAxMC4yMjk4IDQ0LjYwOTdDNy45NzgzNiA0My40Mzg0IDYuMDQyMzMgNDEuNzQxOSA0LjU4NTYyIDM5LjY2MzhDNC4yMzE0OCA0MS44ODY3IDQuMDU3ODEgNDQuMTM0NiA0LjA2NjMxIDQ2LjM4NTVDNC4wNjcxOCA1My44MTYxIDYuMDIzMTggNjEuMTE1NyA5LjczNzg2IDY3LjU1MTJDMTMuNDUyNiA3My45ODY2IDE4Ljc5NTIgNzkuMzMxNCAyNS4yMjkxIDgzLjA0ODhDMzEuNjYzMSA4Ni43NjYxIDM4Ljk2MTggODguNzI1MSA0Ni4zOTI1IDg4LjcyOUM1My44MjMxIDg4LjczMjkgNjEuMTI0IDg2Ljc4MTYgNjcuNTYxOSA4My4wNzExQzczLjk5OTcgNzkuMzYwNiA3OS4zNDggNzQuMDIxNCA4My4wNjk1IDY3LjU4OTlDODYuNzkwOSA2MS4xNTgzIDg4Ljc1NDYgNTMuODYwOCA4OC43NjM0IDQ2LjQzMDJDODguNzcyMSAzOC45OTk1IDg2LjgyNTUgMzEuNjk3NCA4My4xMTkxIDI1LjI1NzJDNzkuNDEyOCAxOC44MTY5IDc0LjA3NzEgMTMuNDY1MiA2Ny42NDc5IDkuNzM5NThWOS43Nzg3N1pNNDYuNDE0OCA4MC4yNjgyQzI5LjM5NTEgODAuMjY4MiAxNy40MDE5IDcwLjYxNjggMTUuNTg5MiA1NS44ODAxQzE1LjU4OTIgNTUuNDI5NCAyMS41MTcyIDU1LjQyOTQgMjEuNTE3MiA1NS44ODAxQzI0LjEwNCA2Ni42NTgzIDMyLjY3NzUgNzQuMjgxNCA0Ni40MjQ3IDc0LjI4MTRDNTMuMDY3OSA3NC4yMzc0IDU5LjQyMjIgNzEuNTU4NyA2NC4wOTIxIDY2LjgzMzZDNjguNzYyMSA2Mi4xMDg2IDcxLjM2NiA1NS43MjMzIDcxLjMzMjEgNDkuMDhDNzEuMzMyMSA0OC42MjkzIDc3LjIxMTEgNDguNjI5MyA3Ny4yMTExIDQ5LjA4Qzc3LjI1MDMgNTcuMjk1OCA3NC4wMzA3IDY1LjE5MjEgNjguMjU4IDcxLjAzODJDNjIuNDg1NCA3Ni44ODQzIDU0LjYzMDUgODAuMjAzNSA0Ni40MTQ4IDgwLjI2ODJaIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZmlsbD0iIzQ2NDY0NiIvPgo8L2c+CjwvZz4KPC9nPgo8L2c+CjwvZz4KPGRlZnM+CjxmaWx0ZXIgaWQ9ImZpbHRlcjBfZF8xMDQ4Xzk0MzMiIHg9Ijk4IiB5PSIxNSIgd2lkdGg9IjE2OS43ODIiIGhlaWdodD0iMzMuODAwNiIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgo8ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPgo8ZmVDb2xvck1hdHJpeCBpbj0iU291cmNlQWxwaGEiIHR5cGU9Im1hdHJpeCIgdmFsdWVzPSIwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAxMjcgMCIgcmVzdWx0PSJoYXJkQWxwaGEiLz4KPGZlT2Zmc2V0IGR4PSItMiIgZHk9IjEiLz4KPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMSIvPgo8ZmVDb21wb3NpdGUgaW4yPSJoYXJkQWxwaGEiIG9wZXJhdG9yPSJvdXQiLz4KPGZlQ29sb3JNYXRyaXggdHlwZT0ibWF0cml4IiB2YWx1ZXM9IjAgMCAwIDAgMSAwIDAgMCAwIDEgMCAwIDAgMCAxIDAgMCAwIDAuNyAwIi8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW4yPSJCYWNrZ3JvdW5kSW1hZ2VGaXgiIHJlc3VsdD0iZWZmZWN0MV9kcm9wU2hhZG93XzEwNDhfOTQzMyIvPgo8ZmVCbGVuZCBtb2RlPSJub3JtYWwiIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9ImVmZmVjdDFfZHJvcFNoYWRvd18xMDQ4Xzk0MzMiIHJlc3VsdD0ic2hhcGUiLz4KPC9maWx0ZXI+CjxmaWx0ZXIgaWQ9ImZpbHRlcjFfZF8xMDQ4Xzk0MzMiIHg9Ijk5LjIxODciIHk9IjUyLjYyIiB3aWR0aD0iMjAuMTg4NiIgaGVpZ2h0PSIxOC4xNTcyIiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUNvbG9yTWF0cml4IGluPSJTb3VyY2VBbHBoYSIgdHlwZT0ibWF0cml4IiB2YWx1ZXM9IjAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDEyNyAwIiByZXN1bHQ9ImhhcmRBbHBoYSIvPgo8ZmVPZmZzZXQgZHg9Ii0yIiBkeT0iMSIvPgo8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIwLjUiLz4KPGZlQ29tcG9zaXRlIGluMj0iaGFyZEFscGhhIiBvcGVyYXRvcj0ib3V0Ii8+CjxmZUNvbG9yTWF0cml4IHR5cGU9Im1hdHJpeCIgdmFsdWVzPSIwIDAgMCAwIDEgMCAwIDAgMCAxIDAgMCAwIDAgMSAwIDAgMCAwLjcgMCIvPgo8ZmVCbGVuZCBtb2RlPSJub3JtYWwiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9ImVmZmVjdDFfZHJvcFNoYWRvd18xMDQ4Xzk0MzMiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJlZmZlY3QxX2Ryb3BTaGFkb3dfMTA0OF85NDMzIiByZXN1bHQ9InNoYXBlIi8+CjwvZmlsdGVyPgo8ZmlsdGVyIGlkPSJmaWx0ZXIyX2RfMTA0OF85NDMzIiB4PSIxMjIuMDY5IiB5PSI1MS4zMzIxIiB3aWR0aD0iMTQ1LjEyOSIgaGVpZ2h0PSI0Ni4xOTQ4IiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUNvbG9yTWF0cml4IGluPSJTb3VyY2VBbHBoYSIgdHlwZT0ibWF0cml4IiB2YWx1ZXM9IjAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDEyNyAwIiByZXN1bHQ9ImhhcmRBbHBoYSIvPgo8ZmVPZmZzZXQgZHg9Ii0yIiBkeT0iMSIvPgo8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxIi8+CjxmZUNvbXBvc2l0ZSBpbjI9ImhhcmRBbHBoYSIgb3BlcmF0b3I9Im91dCIvPgo8ZmVDb2xvck1hdHJpeCB0eXBlPSJtYXRyaXgiIHZhbHVlcz0iMCAwIDAgMCAxIDAgMCAwIDAgMSAwIDAgMCAwIDEgMCAwIDAgMC43IDAiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJlZmZlY3QxX2Ryb3BTaGFkb3dfMTA0OF85NDMzIi8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iZWZmZWN0MV9kcm9wU2hhZG93XzEwNDhfOTQzMyIgcmVzdWx0PSJzaGFwZSIvPgo8L2ZpbHRlcj4KPGZpbHRlciBpZD0iZmlsdGVyM19kXzEwNDhfOTQzMyIgeD0iMC4wNjYwMDk1IiB5PSI4LjczOTU4IiB3aWR0aD0iODguNjk3NCIgaGVpZ2h0PSI4Mi45ODk0IiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUNvbG9yTWF0cml4IGluPSJTb3VyY2VBbHBoYSIgdHlwZT0ibWF0cml4IiB2YWx1ZXM9IjAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDEyNyAwIiByZXN1bHQ9ImhhcmRBbHBoYSIvPgo8ZmVPZmZzZXQgZHg9Ii0yIiBkeT0iMSIvPgo8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxIi8+CjxmZUNvbXBvc2l0ZSBpbjI9ImhhcmRBbHBoYSIgb3BlcmF0b3I9Im91dCIvPgo8ZmVDb2xvck1hdHJpeCB0eXBlPSJtYXRyaXgiIHZhbHVlcz0iMCAwIDAgMCAxIDAgMCAwIDAgMSAwIDAgMCAwIDEgMCAwIDAgMC43IDAiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJlZmZlY3QxX2Ryb3BTaGFkb3dfMTA0OF85NDMzIi8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iZWZmZWN0MV9kcm9wU2hhZG93XzEwNDhfOTQzMyIgcmVzdWx0PSJzaGFwZSIvPgo8L2ZpbHRlcj4KPC9kZWZzPgo8L3N2Zz4K&quot; alt=&quot;Bocaditos de Español&quot;&gt;&lt;span&gt;Songs&lt;/span&gt;&lt;/header&gt;
+&lt;div class=&quot;media&quot; id=&quot;full-video&quot;&gt;&lt;span class=&quot;media-title&quot;&gt;Un paseo por la tarde&lt;/span&gt;&lt;button class=&quot;play cursor-interaction&quot; aria-label=&quot;Video preview placeholder&quot;&gt;▷&lt;/button&gt;&lt;span class=&quot;media-note&quot;&gt;YouTube · preview&lt;/span&gt;&lt;/div&gt;
+&lt;div class=&quot;toggles&quot; aria-label=&quot;View settings&quot;&gt;&lt;button data-part=&quot;video&quot; aria-controls=&quot;full-video&quot; aria-pressed=&quot;true&quot; class=&quot;cursor-interaction&quot;&gt;&lt;span class=&quot;switch&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;Video&lt;/button&gt;&lt;button data-part=&quot;translation&quot; aria-controls=&quot;full-translation&quot; aria-pressed=&quot;true&quot; class=&quot;cursor-interaction&quot;&gt;&lt;span class=&quot;switch&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;Translation&lt;/button&gt;&lt;button data-part=&quot;literal&quot; aria-controls=&quot;full-literal&quot; aria-pressed=&quot;true&quot; class=&quot;cursor-interaction&quot;&gt;&lt;span class=&quot;switch&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;Literal&lt;/button&gt;&lt;button data-part=&quot;context&quot; aria-controls=&quot;full-context&quot; aria-pressed=&quot;true&quot; class=&quot;cursor-interaction&quot;&gt;&lt;span class=&quot;switch&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;Context&lt;/button&gt;&lt;/div&gt;
+&lt;main&gt;&lt;p class=&quot;lyric&quot; lang=&quot;es&quot; data-lyric&gt;&lt;/p&gt;&lt;p class=&quot;translation&quot; id=&quot;full-translation&quot;&gt;&lt;/p&gt;&lt;div class=&quot;literal&quot; id=&quot;full-literal&quot;&gt;&lt;small&gt;Literal&lt;/small&gt;&lt;p&gt;&lt;/p&gt;&lt;/div&gt;&lt;aside class=&quot;context&quot; id=&quot;full-context&quot;&gt;&lt;/aside&gt;&lt;/main&gt;
+&lt;footer&gt;&lt;button data-prev aria-label=&quot;Previous excerpt&quot; class=&quot;cursor-interaction&quot;&gt;←&lt;/button&gt;&lt;span data-page&gt;1 / 2&lt;/span&gt;&lt;button data-next aria-label=&quot;Next excerpt&quot; class=&quot;cursor-interaction&quot;&gt;→&lt;/button&gt;&lt;/footer&gt;
+&lt;section class=&quot;notice&quot; hidden role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-label=&quot;Video preview&quot;&gt;&lt;button data-close class=&quot;cursor-interaction&quot;&gt;Close&lt;/button&gt;&lt;p&gt;This is a video placeholder. In the activity, the video plays independently of the excerpt you’re reading.&lt;/p&gt;&lt;/section&gt;
+&lt;/article&gt;&lt;/div&gt;
+&lt;script&gt;
+(()=&gt;{const root=document.getElementById(&#x27;song-full&#x27;);const samples=[{es:&#x27;Se nos fue la tarde\nsin mirar el reloj.\nLa ciudad seguía despierta,\ny yo no quería decir adiós.&#x27;,en:&#x27;The afternoon slipped away without us checking the time. The city was still awake, and I didn’t want to say goodbye.&#x27;,literal:&#x27;The afternoon went from us without looking at the clock. The city continued awake, and I did not want to say goodbye.&#x27;,note:&#x27;&lt;strong&gt;Time slipping away.&lt;/strong&gt; “Se nos fue” suggests it happened before we noticed. The city being “awake” is personification.&#x27;},{es:&#x27;Guardé tu risa en el bolsillo\ny salí a buscar el sol.&#x27;,en:&#x27;I carried your laughter with me and went out in search of sunshine.&#x27;,literal:&#x27;I kept your laughter in my pocket and went out to look for the sun.&#x27;,note:&#x27;&lt;strong&gt;A keepsake.&lt;/strong&gt; Laughter in a pocket is an image of carrying a happy memory with you.&#x27;}];let state={index:0,video:true,translation:true,literal:true,context:true};const prior=window.openai?.widgetState?.privateContent?.fullSong;if(prior)Object.assign(state,prior);function render(){state.index=state.index===1?1:0;const s=samples[state.index];root.querySelector(&#x27;[data-lyric]&#x27;).innerText=s.es;root.querySelector(&#x27;#full-translation&#x27;).textContent=s.en;root.querySelector(&#x27;#full-literal p&#x27;).textContent=s.literal;root.querySelector(&#x27;#full-context&#x27;).innerHTML=s.note;root.querySelectorAll(&#x27;[data-part]&#x27;).forEach(b=&gt;{b.setAttribute(&#x27;aria-pressed&#x27;,String(state[b.dataset.part]));root.querySelector(&#x27;#full-&#x27;+b.dataset.part).hidden=!state[b.dataset.part];});root.querySelector(&#x27;[data-prev]&#x27;).disabled=state.index===0;root.querySelector(&#x27;[data-next]&#x27;).disabled=state.index===1;root.querySelector(&#x27;[data-page]&#x27;).textContent=(state.index+1)+&#x27; / 2&#x27;;}function save(){window.openai?.setWidgetState?.({modelContent:{fullSong:state},privateContent:{fullSong:state}}).catch(()=&gt;{});}function close(){root.querySelector(&#x27;.notice&#x27;).hidden=true;root.querySelectorAll(&#x27;.phone &gt; :not(.notice)&#x27;).forEach(el=&gt;el.inert=false);root.querySelector(&#x27;.play&#x27;).focus();}root.addEventListener(&#x27;click&#x27;,e=&gt;{const b=e.target.closest(&#x27;button&#x27;);if(!b)return;if(b.dataset.part){state[b.dataset.part]=!state[b.dataset.part];render();save();}if(b.hasAttribute(&#x27;data-next&#x27;)||b.hasAttribute(&#x27;data-prev&#x27;)){state.index=b.hasAttribute(&#x27;data-next&#x27;)?1:0;render();save();}if(b.classList.contains(&#x27;play&#x27;)){root.querySelector(&#x27;.notice&#x27;).hidden=false;root.querySelectorAll(&#x27;.phone &gt; :not(.notice)&#x27;).forEach(el=&gt;el.inert=true);root.querySelector(&#x27;[data-close]&#x27;).focus();}if(b.hasAttribute(&#x27;data-close&#x27;))close();});root.addEventListener(&#x27;keydown&#x27;,e=&gt;{if(!root.querySelector(&#x27;.notice&#x27;).hidden){if(e.key===&#x27;Escape&#x27;)close();if(e.key===&#x27;Tab&#x27;){e.preventDefault();root.querySelector(&#x27;[data-close]&#x27;).focus();}}});window.addEventListener(&#x27;openai:set_globals&#x27;,e=&gt;{const x=e.detail?.globals?.widgetState?.privateContent?.fullSong;if(x){Object.assign(state,x);render();}});render();})();
+&lt;/script&gt;
+
+&lt;script src=&quot;https://unpkg.com/@floating-ui/core@1.7.3/dist/floating-ui.core.umd.min.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;https://unpkg.com/@floating-ui/dom@1.7.4/dist/floating-ui.dom.umd.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+(() =&gt; {
+  if (window.FloatingUIDOM == null) {
+    return;
+  }
+  const { autoUpdate, computePosition, flip, offset, shift, size } =
+    window.FloatingUIDOM;
+  const tooltipPlacements = new Set([&quot;top&quot;, &quot;right&quot;, &quot;bottom&quot;, &quot;left&quot;]);
+  const tooltipId = `codex-visualization-tooltip-${
+    window.crypto?.randomUUID?.() ?? Date.now().toString(36)
+  }`;
+  const tooltipGap = 5;
+  const hoverDelay = 700;
+  const skipDelay = 300;
+  let activeTrigger = null;
+  let pendingTrigger = null;
+  let tooltip = null;
+  let openTimeout = null;
+  let autoUpdateCleanup = null;
+  let positionRequest = 0;
+  let skipDelayUntil = 0;
+  let lastPointerWasTouch = false;
+  let pinnedByTouch = false;
+
+  const getTrigger = (event) =&gt; {
+    for (const target of event.composedPath()) {
+      if (target?.nodeType === Node.ELEMENT_NODE) {
+        const trigger = target.closest(&quot;[data-tooltip]&quot;);
+        if (trigger) return trigger;
+      }
+    }
+    return null;
+  };
+  const containsTarget = (trigger, target) =&gt;
+    target?.nodeType != null &amp;&amp; trigger.contains(target);
+  const getContent = (trigger) =&gt;
+    trigger.getAttribute(&quot;data-tooltip&quot;)?.trim() ?? &quot;&quot;;
+  const getPlacement = (trigger) =&gt; {
+    const placement = trigger.getAttribute(&quot;data-tooltip-placement&quot;);
+    return tooltipPlacements.has(placement) ? placement : &quot;top&quot;;
+  };
+  const getTooltip = () =&gt; {
+    if (tooltip == null) {
+      tooltip = document.createElement(&quot;div&quot;);
+      tooltip.id = tooltipId;
+      tooltip.className = &quot;tooltip&quot;;
+      tooltip.setAttribute(&quot;role&quot;, &quot;tooltip&quot;);
+    }
+    return tooltip;
+  };
+  const setDescribedBy = (trigger, described) =&gt; {
+    const ids = new Set(
+      (trigger.getAttribute(&quot;aria-describedby&quot;) ?? &quot;&quot;)
+        .split(/\s+/)
+        .filter(Boolean),
+    );
+    if (described) {
+      ids.add(tooltipId);
+    } else {
+      ids.delete(tooltipId);
+    }
+    if (ids.size === 0) {
+      trigger.removeAttribute(&quot;aria-describedby&quot;);
+    } else {
+      trigger.setAttribute(&quot;aria-describedby&quot;, [...ids].join(&quot; &quot;));
+    }
+  };
+  const clearOpenTimeout = () =&gt; {
+    if (openTimeout != null) {
+      window.clearTimeout(openTimeout);
+      openTimeout = null;
+    }
+    pendingTrigger = null;
+  };
+  const closeTooltip = (activateSkipDelay = true) =&gt; {
+    clearOpenTimeout();
+    pinnedByTouch = false;
+    positionRequest += 1;
+    autoUpdateCleanup?.();
+    autoUpdateCleanup = null;
+    if (activeTrigger == null) {
+      return;
+    }
+    setDescribedBy(activeTrigger, false);
+    activeTrigger = null;
+    tooltip?.remove();
+    if (activateSkipDelay) {
+      skipDelayUntil = Date.now() + skipDelay;
+    }
+  };
+  const updatePosition = (trigger, floating) =&gt; {
+    const request = ++positionRequest;
+    void computePosition(trigger, floating, {
+      middleware: [
+        offset(tooltipGap),
+        flip({ padding: tooltipGap }),
+        shift({ padding: tooltipGap }),
+        size({
+          padding: tooltipGap,
+          apply({ availableHeight, availableWidth, elements }) {
+            elements.floating.style.setProperty(
+              &quot;--tooltip-available-width&quot;,
+              `${Math.max(0, availableWidth)}px`,
+            );
+            elements.floating.style.setProperty(
+              &quot;--tooltip-available-height&quot;,
+              `${Math.max(0, availableHeight)}px`,
+            );
+          },
+        }),
+      ],
+      placement: getPlacement(trigger),
+      strategy: &quot;fixed&quot;,
+    })
+      .then(({ x, y }) =&gt; {
+        if (activeTrigger !== trigger || request !== positionRequest) {
+          return;
+        }
+        const scale = window.devicePixelRatio || 1;
+        floating.style.transform = `translate(${Math.round(x * scale) / scale}px, ${Math.round(y * scale) / scale}px)`;
+        floating.style.visibility = &quot;visible&quot;;
+      })
+      .catch(() =&gt; {
+        if (activeTrigger === trigger &amp;&amp; request === positionRequest) {
+          closeTooltip(false);
+        }
+      });
+  };
+  const openTooltip = (trigger) =&gt; {
+    const content = getContent(trigger);
+    if (!trigger.isConnected || content.length === 0) {
+      return;
+    }
+    clearOpenTimeout();
+    if (activeTrigger === trigger) {
+      return;
+    }
+    closeTooltip();
+    const floating = getTooltip();
+    floating.textContent = content;
+    floating.style.visibility = &quot;hidden&quot;;
+    floating.style.transform = &quot;translate(0, 0)&quot;;
+    document.body.appendChild(floating);
+    activeTrigger = trigger;
+    setDescribedBy(trigger, true);
+    autoUpdateCleanup = autoUpdate(trigger, floating, () =&gt; {
+      updatePosition(trigger, floating);
+    });
+  };
+  const requestOpen = (trigger, immediate = false) =&gt; {
+    if (
+      getContent(trigger).length === 0 ||
+      activeTrigger === trigger ||
+      pendingTrigger === trigger
+    ) {
+      return;
+    }
+    clearOpenTimeout();
+    pendingTrigger = trigger;
+    const delay =
+      immediate || activeTrigger != null || Date.now() &lt; skipDelayUntil
+        ? 0
+        : hoverDelay;
+    if (delay === 0) {
+      openTooltip(trigger);
+      return;
+    }
+    openTimeout = window.setTimeout(() =&gt; {
+      openTimeout = null;
+      pendingTrigger = null;
+      openTooltip(trigger);
+    }, delay);
+  };
+  const handlePointerOpen = (event) =&gt; {
+    if (event.pointerType === &quot;touch&quot;) {
+      return;
+    }
+    const trigger = getTrigger(event);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    requestOpen(trigger);
+  };
+  const handlePointer = (event) =&gt; {
+    lastPointerWasTouch =
+      event.type === &quot;pointerdown&quot; &amp;&amp; event.pointerType === &quot;touch&quot;;
+  };
+  const handleTouchClick = (event) =&gt; {
+    const isTouch = event.pointerType === &quot;touch&quot; || lastPointerWasTouch;
+    lastPointerWasTouch = false;
+    if (!isTouch || event.detail === 0) {
+      return;
+    }
+    const trigger = getTrigger(event);
+    if (
+      trigger == null ||
+      !trigger.isConnected ||
+      getContent(trigger).length === 0 ||
+      (pinnedByTouch &amp;&amp; activeTrigger === trigger)
+    ) {
+      if (pinnedByTouch) {
+        closeTooltip();
+      }
+      return;
+    }
+    openTooltip(trigger);
+    pinnedByTouch = activeTrigger === trigger;
+    window.setTimeout(() =&gt; {
+      if (activeTrigger === trigger &amp;&amp; !trigger.isConnected) {
+        closeTooltip(false);
+      }
+    }, 0);
+  };
+  const handleLeave = (event) =&gt; {
+    if (pinnedByTouch) {
+      return;
+    }
+    const trigger = getTrigger(event);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const handleFocusIn = (event) =&gt; {
+    const trigger = getTrigger(event);
+    if (trigger?.matches(&quot;:focus-visible&quot;)) {
+      requestOpen(trigger, true);
+    }
+  };
+  const handleKeyDown = (event) =&gt; {
+    if (event.key === &quot;Escape&quot;) {
+      closeTooltip();
+    }
+  };
+  const handleContextMenu = (event) =&gt; {
+    lastPointerWasTouch = false;
+    const trigger = getTrigger(event);
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const handlers = {
+    pointerover: handlePointerOpen,
+    pointerdown: handlePointer,
+    pointercancel: handlePointer,
+    click: handleTouchClick,
+    pointerout: handleLeave,
+    focusin: handleFocusIn,
+    focusout: handleLeave,
+    keydown: handleKeyDown,
+    contextmenu: handleContextMenu,
+  };
+  const roots = new Map();
+  const handledEvents = new WeakSet();
+  const handleEvent = (event) =&gt; {
+    if (handledEvents.has(event)) return;
+    handledEvents.add(event);
+    handlers[event.type](event);
+  };
+  const discoverRoots = (node) =&gt; {
+    if (node.shadowRoot) listen(node.shadowRoot);
+    for (const element of node.querySelectorAll(&quot;*&quot;)) {
+      if (element.shadowRoot) listen(element.shadowRoot);
+    }
+  };
+  const listen = (root) =&gt; {
+    if (roots.has(root)) return;
+    for (const type of Object.keys(handlers)) root.addEventListener(type, handleEvent);
+    const observer = new window.MutationObserver((records) =&gt; {
+      for (const { addedNodes } of records) {
+        for (const node of addedNodes) {
+          if (node.nodeType === Node.ELEMENT_NODE) discoverRoots(node);
+        }
+      }
+      for (const [root, cleanup] of roots) {
+        if (root.host &amp;&amp; !root.host.isConnected) {
+          cleanup();
+          roots.delete(root);
+        }
+      }
+      if (activeTrigger &amp;&amp; !activeTrigger.isConnected) closeTooltip(false);
+    });
+    observer.observe(root, { childList: true, subtree: true });
+    roots.set(root, () =&gt; {
+      observer.disconnect();
+      for (const type of Object.keys(handlers)) root.removeEventListener(type, handleEvent);
+    });
+    discoverRoots(root);
+  };
+  const destroy = () =&gt; {
+    closeTooltip(false);
+    lastPointerWasTouch = false;
+    for (const cleanup of roots.values()) cleanup();
+    roots.clear();
+    tooltip = null;
+  };
+
+  // Events between children of one shadow root never reach the document.
+  listen(document);
+  window.addEventListener(&quot;pagehide&quot;, destroy, { once: true });
+})();
+&lt;/script&gt;
+&lt;script id=&quot;codex-visualization-tabs&quot;&gt;
+(() =&gt; {
+  const selector = &#x27;.nav[role=&quot;tablist&quot;] [role=&quot;tab&quot;]&#x27;;
+  const disabled = &#x27;:disabled,[aria-disabled=&quot;true&quot;]&#x27;;
+  const selectTab = (selected) =&gt; {
+    const panelId = selected.getAttribute(&quot;aria-controls&quot;);
+    for (const tab of selected.closest(&#x27;[role=&quot;tablist&quot;]&#x27;).querySelectorAll(&#x27;[role=&quot;tab&quot;]&#x27;)) {
+      const active = tab === selected;
+      tab.classList.toggle(&quot;active&quot;, active);
+      tab.setAttribute(&quot;aria-selected&quot;, String(active));
+      const id = tab.getAttribute(&quot;aria-controls&quot;);
+      const panel = id &amp;&amp; document.getElementById(id);
+      if (panel != null) {
+        panel.hidden = id !== panelId;
+        if (!panel.hidden &amp;&amp; selected.id) {
+          panel.setAttribute(&quot;aria-labelledby&quot;, selected.id);
+        }
+      }
+    }
+  };
+  const interact = (event) =&gt; {
+    const tab = event.target?.closest?.(selector);
+    if (event.defaultPrevented || tab == null || tab.matches(disabled)) {
+      return;
+    }
+    if (event.type === &quot;click&quot;) {
+      selectTab(tab);
+      return;
+    }
+    const tabs = Array.from(
+      tab.closest(&#x27;[role=&quot;tablist&quot;]&#x27;).querySelectorAll(&#x27;[role=&quot;tab&quot;]&#x27;),
+    ).filter((candidate) =&gt; !candidate.matches(disabled));
+    const current = tabs.indexOf(tab);
+    let next;
+    if (event.key === &quot;ArrowRight&quot; || event.key === &quot;ArrowDown&quot;) {
+      next = (current + 1) % tabs.length;
+    } else if (event.key === &quot;ArrowLeft&quot; || event.key === &quot;ArrowUp&quot;) {
+      next = (current + tabs.length - 1) % tabs.length;
+    } else if (event.key === &quot;Home&quot;) {
+      next = 0;
+    } else if (event.key === &quot;End&quot;) {
+      next = tabs.length - 1;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    tabs[next].focus();
+    selectTab(tabs[next]);
+  };
+
+  for (const list of document.querySelectorAll(&#x27;.nav[role=&quot;tablist&quot;]&#x27;)) {
+    const selected =
+      list.querySelector(&#x27;[role=&quot;tab&quot;][aria-selected=&quot;true&quot;]&#x27;) ??
+      list.querySelector(&#x27;[role=&quot;tab&quot;].active&#x27;) ??
+      list.querySelector(&#x27;[role=&quot;tab&quot;]&#x27;);
+    if (selected != null) {
+      selectTab(selected);
+    }
+  }
+  document.addEventListener(&quot;click&quot;, interact);
+  document.addEventListener(&quot;keydown&quot;, interact);
+  window.addEventListener(&quot;pagehide&quot;, () =&gt; {
+    document.removeEventListener(&quot;click&quot;, interact);
+    document.removeEventListener(&quot;keydown&quot;, interact);
+  }, { once: true });
+})();
+&lt;/script&gt;
+&lt;script id=&quot;codex-visualization-carousel&quot;&gt;
+  (() =&gt; {
+    for (const root of document.querySelectorAll(&quot;.viz-carousel&quot;)) {
+      const panels = Array.from(
+        root.querySelectorAll(&quot;:scope &gt; [data-variant]&quot;),
+      );
+      if (panels.length === 0) {
+        continue;
+      }
+      root.setAttribute(&quot;role&quot;, &quot;group&quot;);
+      panels.forEach((panel, index) =&gt; {
+        panel.hidden = index !== 0;
+        panel.setAttribute(&quot;role&quot;, &quot;group&quot;);
+        if (!panel.hasAttribute(&quot;aria-label&quot;)) {
+          panel.setAttribute(&quot;aria-label&quot;, panel.dataset.variant);
+        }
+      });
+      root.dataset.activeVariant = panels[0].dataset.variant;
+      if (panels.length === 1) {
+        continue;
+      }
+
+      const controls = document.createElement(&quot;div&quot;);
+      controls.className = &quot;viz-carousel-controls&quot;;
+      // Portable copy of the settings dropdown&#x27;s legacy glyph; no 14px icon-package preset matches it.
+      // https://github.com/openai/openai/blob/master/codex/codex-apps/webview/src/icons/chevron.svg
+      controls.innerHTML = `
+      &lt;button type=&quot;button&quot; class=&quot;viz-carousel-previous cursor-interaction&quot;&gt;&lt;i data-lucide=&quot;chevron-left&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;/button&gt;
+      &lt;details class=&quot;viz-carousel-picker&quot;&gt;
+        &lt;summary class=&quot;cursor-interaction&quot;&gt;
+          &lt;span class=&quot;viz-carousel-count tabular-nums&quot;&gt;&lt;/span&gt;
+          &lt;span class=&quot;viz-carousel-name&quot;&gt;&lt;/span&gt;
+          &lt;svg class=&quot;viz-carousel-caret&quot; width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 20 21&quot; fill=&quot;none&quot; aria-hidden=&quot;true&quot; focusable=&quot;false&quot;&gt;
+            &lt;path d=&quot;M15.2793 7.71101C15.539 7.45131 15.961 7.45131 16.2207 7.71101C16.4804 7.97071 16.4804 8.39272 16.2207 8.65242L10.4707 14.4024C10.211 14.6621 9.78902 14.6621 9.52932 14.4024L3.77932 8.65242L3.69436 8.54792C3.52385 8.28979 3.55205 7.93828 3.77932 7.71101C4.00659 7.48374 4.3581 7.45554 4.61623 7.62605L4.72073 7.71101L10 12.9903L15.2793 7.71101Z&quot; fill=&quot;currentColor&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;0.6&quot; /&gt;
+          &lt;/svg&gt;
+        &lt;/summary&gt;
+        &lt;div class=&quot;viz-carousel-options&quot;&gt;&lt;/div&gt;
+      &lt;/details&gt;
+      &lt;button type=&quot;button&quot; class=&quot;viz-carousel-next cursor-interaction&quot;&gt;&lt;i data-lucide=&quot;chevron-right&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;/button&gt;`;
+      const previous = controls.querySelector(&quot;.viz-carousel-previous&quot;);
+      const next = controls.querySelector(&quot;.viz-carousel-next&quot;);
+      const picker = controls.querySelector(&quot;.viz-carousel-picker&quot;);
+      const summary = picker.querySelector(&quot;summary&quot;);
+      const count = controls.querySelector(&quot;.viz-carousel-count&quot;);
+      const name = controls.querySelector(&quot;.viz-carousel-name&quot;);
+      const options = controls.querySelector(&quot;.viz-carousel-options&quot;);
+      const status = document.createElement(&quot;span&quot;);
+      status.className = &quot;sr-only&quot;;
+      status.setAttribute(&quot;role&quot;, &quot;status&quot;);
+      status.setAttribute(&quot;aria-live&quot;, &quot;polite&quot;);
+      status.setAttribute(&quot;aria-atomic&quot;, &quot;true&quot;);
+      previous.setAttribute(
+        &quot;aria-label&quot;,
+        root.dataset.previousLabel ?? &quot;Previous variant&quot;,
+      );
+      next.setAttribute(&quot;aria-label&quot;, root.dataset.nextLabel ?? &quot;Next variant&quot;);
+
+      let active = 0;
+      let mousePointerId = null;
+      let summaryPointerHandled = false;
+      summary.addEventListener(&quot;pointerdown&quot;, (event) =&gt; {
+        summaryPointerHandled =
+          event.pointerType === &quot;mouse&quot; &amp;&amp; event.button === 0 &amp;&amp; !event.ctrlKey;
+        if (!summaryPointerHandled) {
+          return;
+        }
+        event.preventDefault();
+        summary.focus({ preventScroll: true });
+        picker.open = !picker.open;
+        mousePointerId = picker.open ? event.pointerId : null;
+      });
+      summary.addEventListener(&quot;click&quot;, (event) =&gt; {
+        if (summaryPointerHandled &amp;&amp; event.detail &gt; 0) {
+          event.preventDefault();
+        }
+      });
+      const choices = panels.map((panel, index) =&gt; {
+        const choice = document.createElement(&quot;button&quot;);
+        choice.type = &quot;button&quot;;
+        choice.className = &quot;cursor-interaction&quot;;
+        choice.textContent = panel.dataset.variant;
+        choice.addEventListener(&quot;click&quot;, () =&gt; {
+          select(index);
+          summary.focus();
+        });
+        choice.addEventListener(&quot;pointerup&quot;, (event) =&gt; {
+          if (
+            picker.open &amp;&amp;
+            event.pointerType === &quot;mouse&quot; &amp;&amp;
+            event.button === 0 &amp;&amp;
+            event.pointerId === mousePointerId
+          ) {
+            choice.click();
+          }
+        });
+        options.appendChild(choice);
+        return choice;
+      });
+      const select = (index) =&gt; {
+        const changed = active !== index;
+        active = index;
+        panels.forEach((panel, position) =&gt; {
+          panel.hidden = position !== active;
+          choices[position].setAttribute(
+            &quot;aria-current&quot;,
+            String(position === active),
+          );
+        });
+        root.dataset.activeVariant = panels[active].dataset.variant;
+        count.textContent = `${active + 1} / ${panels.length}`;
+        name.textContent = panels[active].dataset.variant;
+        picker.open = false;
+        mousePointerId = null;
+        if (changed) {
+          status.textContent = `${count.textContent}: ${name.textContent}`;
+        }
+      };
+      previous.addEventListener(&quot;click&quot;, () =&gt;
+        select((active + panels.length - 1) % panels.length),
+      );
+      next.addEventListener(&quot;click&quot;, () =&gt;
+        select((active + 1) % panels.length),
+      );
+      picker.addEventListener(&quot;keydown&quot;, (event) =&gt; {
+        if (event.key === &quot;Escape&quot; &amp;&amp; picker.open) {
+          event.preventDefault();
+          picker.open = false;
+          mousePointerId = null;
+          summary.focus();
+          return;
+        }
+        if (event.altKey || event.ctrlKey || event.metaKey) {
+          return;
+        }
+        const index = choices.indexOf(document.activeElement);
+        let nextIndex;
+        if (event.key === &quot;ArrowDown&quot;) {
+          nextIndex = index &lt; 0 ? active : (index + 1) % choices.length;
+        } else if (event.key === &quot;ArrowUp&quot;) {
+          nextIndex = index &lt; 0 ? active : (index + choices.length - 1) % choices.length;
+        } else if (picker.open &amp;&amp; event.key === &quot;Home&quot;) {
+          nextIndex = 0;
+        } else if (picker.open &amp;&amp; event.key === &quot;End&quot;) {
+          nextIndex = choices.length - 1;
+        } else {
+          return;
+        }
+        event.preventDefault();
+        picker.open = true;
+        choices[nextIndex].focus();
+      });
+      picker.addEventListener(&quot;focusout&quot;, (event) =&gt; {
+        if (!picker.contains(event.relatedTarget)) {
+          picker.open = false;
+          mousePointerId = null;
+        }
+      });
+      const dismiss = (event) =&gt; {
+        if (!summary.contains(event.target)) {
+          mousePointerId = null;
+        }
+        if (!picker.contains(event.target)) {
+          picker.open = false;
+        }
+      };
+      const endPointerSelection = () =&gt; {
+        mousePointerId = null;
+      };
+      const sizePicker = () =&gt; {
+        root.style.setProperty(
+          &quot;--viz-carousel-picker-height&quot;,
+          `${picker.open ? options.offsetHeight : 0}px`,
+        );
+      };
+      picker.addEventListener(&quot;toggle&quot;, sizePicker);
+      window.addEventListener(&quot;resize&quot;, sizePicker);
+      document.addEventListener(&quot;pointerdown&quot;, dismiss);
+      document.addEventListener(&quot;pointerup&quot;, endPointerSelection);
+      document.addEventListener(&quot;pointercancel&quot;, endPointerSelection);
+      window.addEventListener(&quot;blur&quot;, endPointerSelection);
+      window.addEventListener(
+        &quot;pagehide&quot;,
+        () =&gt; {
+          document.removeEventListener(&quot;pointerdown&quot;, dismiss);
+          document.removeEventListener(&quot;pointerup&quot;, endPointerSelection);
+          document.removeEventListener(&quot;pointercancel&quot;, endPointerSelection);
+          window.removeEventListener(&quot;blur&quot;, endPointerSelection);
+          window.removeEventListener(&quot;resize&quot;, sizePicker);
+        },
+        { once: true },
+      );
+      root.append(controls, status);
+      select(0);
+    }
+  })();
+&lt;/script&gt;
+&lt;script id=&quot;codex-visualization-lucide&quot; async src=&quot;https://unpkg.com/lucide@1.17.0/dist/umd/lucide.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+(() =&gt; {
+  const initialize = () =&gt; {
+    globalThis.lucide?.createIcons({ attrs: { width: 16, height: 16 } });
+  };
+  if (globalThis.lucide != null) {
+    initialize();
+    return;
+  }
+  document
+    .getElementById(&quot;codex-visualization-lucide&quot;)
+    ?.addEventListener(&quot;load&quot;, initialize, { once: true });
+})();
+&lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
+
+<script>(() => {
+  const frame = document.getElementById("codex-visualization");
+  if (!(frame instanceof HTMLIFrameElement)) {
+    return;
+  }
+  const isShare = document.documentElement.classList.contains(
+    "visualization-share-root",
+  );
+  let viewportHeight = globalThis.innerHeight;
+  let sizeFingerprint = null;
+  let sizeWriteTimeout;
+  let lastSize = null;
+  let pendingSize = null;
+  const storageKey = `codex:visualization-widget-state-v2:${JSON.stringify([
+    globalThis.location.pathname,
+    globalThis.location.search,
+  ])}`;
+  const sizeStorageKey = `${storageKey}:share-size-v1`;
+  const parseState = (serializedState) => {
+    if (
+      typeof serializedState !== "string" ||
+      new TextEncoder().encode(serializedState).length > 16 * 1024
+    ) {
+      throw new TypeError(
+        "Widget state must be a JSON object of at most 16 KiB",
+      );
+    }
+    /** @type {unknown} */
+    const state = JSON.parse(serializedState);
+    if (
+      state == null ||
+      typeof state !== "object" ||
+      Array.isArray(state) ||
+      ("imageIds" in state &&
+        (!Array.isArray(state.imageIds) || state.imageIds.length > 0))
+    ) {
+      throw new TypeError("Widget state must be a JSON object");
+    }
+    const storedState = { modelContent: null, privateContent: null, ...state };
+    const canonicalState = JSON.stringify(
+      storedState,
+      (_key, /** @type {unknown} */ value) => {
+        if (typeof value === "number" && !Number.isFinite(value)) {
+          throw new TypeError("Widget state must contain finite numbers");
+        }
+        return value;
+      },
+    );
+    if (new TextEncoder().encode(canonicalState).length > 16 * 1024) {
+      throw new TypeError(
+        "Widget state must be a JSON object of at most 16 KiB",
+      );
+    }
+    return storedState;
+  };
+  let storage = null;
+  let state = null;
+  try {
+    const localStorage = globalThis.localStorage;
+    const probeKey = `${storageKey}:probe`;
+    localStorage.setItem(probeKey, "1");
+    localStorage.removeItem(probeKey);
+    storage = localStorage;
+    const savedState = storage.getItem(storageKey);
+    if (savedState != null) {
+      try {
+        state = parseState(savedState);
+      } catch {
+        // Invalid saved state does not disable future writes.
+      }
+    }
+  } catch {
+    storage = null;
+  }
+  const persistSize = () => {
+    globalThis.clearTimeout(sizeWriteTimeout);
+    if (pendingSize == null) {
+      return;
+    }
+    try {
+      storage?.setItem(sizeStorageKey, pendingSize);
+    } catch {
+      // A denied or full cache must not affect the visualization.
+    }
+    pendingSize = null;
+  };
+  if (isShare) {
+    globalThis.addEventListener("pagehide", persistSize);
+  }
+  const initialGlobals = {
+    widgetState: state,
+    statePersistence: storage == null ? "none" : "local",
+  };
+
+  const channel = new MessageChannel();
+  channel.port1.addEventListener("message", (event) => {
+    const data = event.data;
+    if (typeof data !== "object" || data == null) {
+      return;
+    }
+    if (data.type === "widget-state-write") {
+      if (!Number.isSafeInteger(data.id) || data.id <= 0) {
+        return;
+      }
+      let ok = false;
+      try {
+        if (storage != null) {
+          const state = parseState(data.state);
+          storage.setItem(storageKey, JSON.stringify(state));
+          ok = true;
+        }
+      } catch {
+        // Storage denial, quota limits, and invalid state return a failed receipt.
+      }
+      channel.port1.postMessage({
+        type: "widget-state-result",
+        id: data.id,
+        ok,
+      });
+      return;
+    }
+    if (data.type === "height") {
+      const height = data.height;
+      if (
+        typeof height !== "number" ||
+        !Number.isFinite(height) ||
+        height < 0
+      ) {
+        return;
+      }
+      if (height <= 10_000) {
+        const width = isShare && storage != null ? frame.clientWidth : null;
+        frame.style.height = Math.ceil(height) + "px";
+        if (isShare && storage != null) {
+          const size = JSON.stringify({
+            fingerprint: sizeFingerprint,
+            width,
+            viewportHeight: globalThis.innerHeight,
+            dark: globalThis.matchMedia("(prefers-color-scheme: dark)").matches,
+            scale: globalThis.devicePixelRatio,
+            height: Math.ceil(height),
+          });
+          if (size !== lastSize) {
+            lastSize = size;
+            pendingSize = size;
+            globalThis.clearTimeout(sizeWriteTimeout);
+            sizeWriteTimeout = globalThis.setTimeout(persistSize, 100);
+          }
+        }
+      }
+      if (isShare) {
+        // Keep unusually tall content accessible without accepting an unbounded height.
+        if (height > 10_000 && Number.parseFloat(frame.style.height) === 0) {
+          frame.style.removeProperty("height");
+        }
+        frame.scrolling = height > 10_000 ? "auto" : "no";
+        document.documentElement.classList.add("visualization-share-ready");
+      }
+      return;
+    }
+    if (data.type === "scroll-to") {
+      const top = data.top;
+      if (
+        typeof top === "number" &&
+        Number.isFinite(top) &&
+        top >= 0 &&
+        globalThis.navigator.userActivation?.isActive === true
+      ) {
+        globalThis.scrollTo({
+          top: Math.ceil(
+            globalThis.scrollY + frame.getBoundingClientRect().top + top,
+          ),
+        });
+      }
+      return;
+    }
+    if (data.type === "open-external") {
+      const rawHref = data.href;
+      if (typeof rawHref !== "string") {
+        return;
+      }
+      let href;
+      try {
+        const url = new URL(rawHref, document.baseURI);
+        if (url.protocol !== "https:") {
+          return;
+        }
+        href = url.href;
+      } catch {
+        return;
+      }
+      if (globalThis.navigator.userActivation?.isActive === true) {
+        const anchor = document.createElement("a");
+        anchor.href = href;
+        anchor.rel = "noopener noreferrer";
+        anchor.target = "_blank";
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+      }
+      return;
+    }
+    if (data.type === "follow-up") {
+      const prompt = data.prompt;
+      if (
+        typeof prompt !== "string" ||
+        globalThis.navigator.userActivation?.isActive !== true
+      ) {
+        return;
+      }
+      const title = data.title;
+      globalThis.prompt(typeof title === "string" ? title : prompt, prompt);
+    }
+  });
+  channel.port1.start();
+  const srcdoc = frame.dataset.srcdoc;
+  if (srcdoc == null) {
+    return;
+  }
+  globalThis.addEventListener("resize", () => {
+    const height = Number.parseFloat(frame.style.height);
+    if (!isShare && (!Number.isFinite(height) || height <= viewportHeight)) {
+      frame.style.removeProperty("height");
+    }
+    viewportHeight = globalThis.innerHeight;
+    channel.port1.postMessage({ type: "measure" });
+  });
+  frame.addEventListener(
+    "load",
+    () => {
+      frame.contentWindow?.postMessage(
+        { type: "codex-visualization-initialize" },
+        "*",
+        [channel.port2],
+      );
+    },
+    { once: true },
+  );
+  // Match the trusted bootstrap element, not the same text in an authored title.
+  const frameHtml = srcdoc.replace(
+    '<script type="application/json" id="codex-visualization-widget-state">__CODEX_VISUALIZATION_WIDGET_STATE__<\/script>',
+    () =>
+      '<script type="application/json" id="codex-visualization-widget-state">' +
+      JSON.stringify(initialGlobals).replaceAll("<", "\\u003c") +
+      "<\/script>",
+  );
+  if (isShare && storage != null) {
+    // Fingerprint the rendered document, including restored widget state, without
+    // storing its content. This is a layout cache, not a security identity.
+    let hash = 5381;
+    for (let index = 0; index < frameHtml.length; index += 1) {
+      hash = (hash * 33 + frameHtml.charCodeAt(index)) % 4_294_967_296;
+    }
+    sizeFingerprint = hash.toString(36);
+    try {
+      const size = JSON.parse(storage.getItem(sizeStorageKey) ?? "null");
+      if (
+        size?.fingerprint === sizeFingerprint &&
+        size.width === frame.clientWidth &&
+        size.viewportHeight === globalThis.innerHeight &&
+        size.dark ===
+          globalThis.matchMedia("(prefers-color-scheme: dark)").matches &&
+        size.scale === globalThis.devicePixelRatio &&
+        typeof size.height === "number" &&
+        Number.isFinite(size.height) &&
+        size.height >= 0 &&
+        size.height <= 10_000
+      ) {
+        frame.style.height = size.height + "px";
+      }
+    } catch {
+      // Ignore missing or invalid cache entries and measure the live frame.
+    }
+  }
+  frame.srcdoc = frameHtml;
+  delete frame.dataset.srcdoc;
+})();
+</script>
+</body>
+</html>
