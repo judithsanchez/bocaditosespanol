@@ -100,3 +100,5 @@ The standalone previews depend on the visualization runtime/CDNs. Source snapsho
 - [Design principles](../../../.ai/knowledge-base/design-principles.md) record current direction and remaining decisions.
 
 Next: continue mock exploration from these references, using original assets and realistic phone measures. No commit, publication or production implementation is implied.
+
+- [One sentence per view](2026-12-05/song-one-sentence.html) · [editable source](2026-12-05/song-one-sentence.fragment.html). Six synthetic sentences with matching translations and context, one per view. Shared centered word bubble uses consistent padding and stacks each Spanish lemma beneath its English meaning. Single bubble and outside-tap dismissal retained. Checked all six views with all layers visible at 320 and 390 px; inspected the single-entry bubble at 320 px.
