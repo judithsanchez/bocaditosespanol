@@ -34,6 +34,10 @@ Webby is the internet witch and Wifi is her lizard sidekick; they are the main s
 
 The owner selected the **Short accent** song-activity mock with excerpt arrows on 2026-12-05; see the [selected song activity direction](../../docs/design/references/README.md#selected-song-activity-direction). Use its symbol-only logo, compact song credit, right-aligned excerpt navigation, short accent separators and bottom visibility switches as the next design baseline. Word-detail surfaces, final tokens and behavior beyond the demonstrated mock remain open under [product intent](product-intent.md). These principles do not change learning scope, excerpt rules or persistence decisions.
 
+## Song word emphasis
+
+Owner clarification, 2026-12-05: contextual translation starts off. While it is off, emphasize selected Spanish words according to the learner's level. Turning contextual translation on hides those highlights; turning it off restores them. Literal translation and context remain independent. The [word-highlight proposals](../../docs/design/references/README.md) demonstrate the interaction with fixed sample words; visual treatment and level-based selection rules remain unresolved.
+
 ## Evidence
 
 - Source: direct owner instructions in the design discussion on 2026-12-05; summarized here rather than stored as a transcript.
