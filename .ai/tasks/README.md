@@ -4,7 +4,7 @@ Task files are the source of truth for work status. This board is a small naviga
 
 | Task | Status | Purpose |
 | --- | --- | --- |
-| [Code and documentation cleanup](code-docs-cleanup.md) | in-progress | Current docs, consistent formatting, canonical paths and repeatable checks; commit/push |
+| [Code and documentation cleanup](code-docs-cleanup.md) | done | Current docs, consistent formatting, canonical paths and repeatable checks; commit/push |
 | [Uniform external provider contracts](provider-contracts.md) | done | Official schema sources and consistent raw provider validation |
 | [Separate contract schemas](split-contract-schemas.md) | done | One focused schema per file with direct imports and a browsable index |
 | [Remove obsolete project remnants](remove-obsolete-project.md) | done | Retire disconnected old code, snapshots and documentation; publish cleanup |
