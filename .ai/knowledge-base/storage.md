@@ -12,7 +12,9 @@ The public pinned UniMorph/ELELex datasets, compiled inspector code and content-
 
 ## Product retention boundary
 
-The persistent product asset is an independent word dictionary, alongside catalogue metadata, selected vocabulary links and grammar aggregates. Sentence translations, learning insights, prepared lessons and reconstructable lyric occurrence indexes are not durable records. Reuse accepted dictionary enrichment and permitted in-memory analysis. The narrowly scoped source-excerpt browser exception is defined by the [lyric retention decision](decisions/lyric-retention.md); it does not authorize saved translated activities and is not implemented by the inspector.
+The [separate translation workflows decision](decisions/translation-workflows.md), accepted 2026-12-05, governs the revised target: user API translations are cached in browser localStorage (duration undecided), while admin-only database records may retain full lyrics and contextual/literal translations with separate run history. Admin content must never serve user requests. User display remains excerpt-based; translation processing scope is undecided.
+
+Independent dictionary, catalogue metadata and grammar aggregates remain separate persistent assets. The older blanket memory-only translation rule is superseded to the extent defined in that decision. Current tools still implement only transient results; neither browser translation caching nor admin persistence exists yet.
 
 The [PostgreSQL/Prisma design](../../docs/design/database/README.md) remains the target. No runtime Prisma client or accepted-dictionary writer is present. Old testing data and IDs need no migration; they remain recoverable from Git history if needed for historical inspection.
 

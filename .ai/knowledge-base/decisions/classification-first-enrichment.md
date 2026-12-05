@@ -67,6 +67,8 @@ For `he pensado en ti`, retain normal processing of all tokens, including `en` a
 
 ## Translation and persistence boundary
 
+**Superseded in part on 2026-12-05:** the [separate workflow decision](translation-workflows.md) now permits user browser translation caching and isolated admin lyric/translation history. The D16 wording below is historical. Translation is independently triggered, not a mandatory next step of every lexical-enrichment run.
+
 D16 confirms both literal and natural English sentence translations are delivered to the learner and **not durably stored**. Retain them only in permitted process/activity memory for reuse; no server database, durable queue, browser persistent translation cache, logs, backups or dictionary revision payload may retain them. Literal output is a clearly labeled structural aid, not a claim of idiomatic English. Natural translation reflects the supplied context.
 
 The prior owner-selected browser cache exception for source excerpts remains unchanged; it does not itself authorize persistent sentence-translation caching. Sentence input and contextual outputs remain governed by D13 and the [retention decision](lyric-retention.md). Persist independent dictionary translations/senses, grammar and accepted relations, not sentence translations or reconstructed source occurrences.

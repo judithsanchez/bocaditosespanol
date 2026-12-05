@@ -1,5 +1,7 @@
 # Core product intent
 
+**Current translation/storage revision (2026-12-05):** [Separate user/admin translation workflows](decisions/translation-workflows.md) supersede earlier blanket no-persistence statements below. Users see excerpts for now and cache API translations in localStorage; admin can view full songs and persist lyrics plus both translations in isolated, versioned admin records. Processing scope and user cache duration remain undecided.
+
 **Implementation follow-up — 2026-12-02:** TypeScript/Zod contracts are now canonical in `lib/contracts`; the [non-AI orchestrator](../../lib/pipelines/song/README.md) uses them for preparation, planning and validation. Prisma/database and AI/provider integration remain unimplemented. Earlier isolated-draft statements below describe the preceding checkpoint.
 
 Confirmed 2026-12-02 from the owner's [review answers](product-review.md) and follow-up clarifications. Future product requirements, not implemented behavior. This page records the current learner experience; detailed storage and analysis decisions remain in their linked notes.

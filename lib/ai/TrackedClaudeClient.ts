@@ -50,7 +50,7 @@ export class TrackedClaudeClient {
 		params: MessageCreateParamsNonStreaming,
 		metaInput: unknown,
 		validate: (message: Message) => T | Promise<T>,
-		options: { signal?: AbortSignal } = {},
+		options: { signal?: AbortSignal; timeoutMs?: number } = {},
 	): Promise<{ value: T; attemptId: string }> {
 		const meta = checked(requestMetaSchema, metaInput),
 			attemptId = randomUUID();
@@ -73,7 +73,7 @@ export class TrackedClaudeClient {
 		try {
 			response = await this.client.messages.create(
 				{ ...params, stream: false, service_tier: params.service_tier ?? 'standard_only' },
-				{ signal: options.signal, maxRetries: 0 },
+				{ signal: options.signal, maxRetries: 0, timeout: options.timeoutMs ?? 60_000 },
 			);
 		} catch (error) {
 			const status = error instanceof Anthropic.APIError ? (error.status ?? null) : null;

@@ -12,6 +12,6 @@
     "isolatedModules": true,
     "types": ["node"]
   },
-  "include": ["lib/**/*.ts", "tools/song-inspector/**/*.ts"],
+  "include": ["lib/**/*.ts", "tools/**/*.ts"],
   "exclude": ["node_modules"]
 }

@@ -5,6 +5,10 @@ date: 2026-12-01
 
 # Excerpt lessons; browser-local excerpt cache and independent vocabulary
 
+## Supersession — 2026-12-05
+
+The [separate translation workflows decision](translation-workflows.md) overrides the historical no-translation-cache rule and permits admin-only persistence of full lyrics and both translations with run history. Normal users must never receive those admin records. The remaining text records earlier decisions and rationale; conflicting blanket retention statements are historical, not the current rule.
+
 ## Context
 
 Bocaditos needs interactive song exercises without retaining a lyric collection. The user confirmed this direction on 2026-12-01. This records a product decision, not completed implementation or legal clearance.

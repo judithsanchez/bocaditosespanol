@@ -190,14 +190,15 @@ enum GrammarTopicCode {
 }
 
 model Song {
-  id             String              @id @default(uuid()) @db.Uuid
-  youtubeVideoId String              @unique
-  title          String
-  createdAt      DateTime            @default(now())
-  updatedAt      DateTime            @updatedAt
-  artists        SongArtist[]
-  grammarProfile SongGrammarProfile?
-  vocabulary     SongWord[]
+  id                  String               @id @default(uuid()) @db.Uuid
+  youtubeVideoId      String               @unique
+  title               String
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  artists             SongArtist[]
+  grammarProfile      SongGrammarProfile?
+  vocabulary          SongWord[]
+  adminLyricRevisions AdminLyricRevision[]
 }
 
 model Artist {
@@ -522,4 +523,32 @@ model EntryRelation {
   evidence      SourceEvidence[]  @relation("RelationEvidence")
 
   @@unique([sourceEntryId, targetEntryId, kind])
+}
+
+// Admin-only design. Never include these relations in learner responses.
+// Access control and append-only enforcement belong to the future writer/DB roles.
+model AdminLyricRevision {
+  id        String                @id @db.Uuid
+  songId    String                @db.Uuid
+  createdAt DateTime
+  lyrics    String
+  // adminLyricRevisionSchema.sentences: ordered IDs and exact UTF-16 source spans.
+  sentences Json
+  song      Song                  @relation(fields: [songId], references: [id], onDelete: Restrict)
+  runs      AdminTranslationRun[]
+
+  @@index([songId, createdAt])
+}
+
+model AdminTranslationRun {
+  id               String             @id @db.Uuid
+  sourceRevisionId String             @db.Uuid
+  createdAt        DateTime
+  targetLanguage   String
+  // Validated adminTranslationRunSchema; contains requested IDs, metadata and result.
+  // Immutable per-run snapshot; no arbitrary provider response or transcript.
+  snapshot         Json
+  source           AdminLyricRevision @relation(fields: [sourceRevisionId], references: [id], onDelete: Restrict)
+
+  @@index([sourceRevisionId, createdAt])
 }

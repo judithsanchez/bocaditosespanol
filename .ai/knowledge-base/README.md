@@ -15,6 +15,9 @@ Use this folder for durable project facts, decisions, constraints, and focused t
 - [Word mapping review decisions](word-mapping-decisions.md): accepted canonical-word, sense, definition and grammar rules; implementation status kept explicit.
 - [Word-level estimates](word-level-estimates.md): ELELex Spanish evidence integrated; typed AI commonness/learner-level enums, English proxies and calibration remain pending.
 - [Dictionary evolution](dictionary-evolution.md): initial enrichment, owner comments, expressions, regional meanings, song references, and relationship analysis.
+- [Separate translation workflows](decisions/translation-workflows.md): user API/browser cache and admin headless/full-lyrics database history; accepted 2026-12-05, implementation pending.
+- [Local AI admin previews](local-ai-preview.md): accepted local CLI review path, working commands, and pending panel integration.
+- [Translation model selection](translation-model-selection.md): Sonnet 5.5 preferred after owner review; Haiku full-song refusal and single-run timing/cost evidence.
 - [Learning insights](learning-insights.md): meaningful units, contextual translations, mixed-level explanations, and intended AI context.
 
 - [Hosting](hosting.md): production paused and automatic Git deployments disconnected on 2026-11-30, with recovery guidance.

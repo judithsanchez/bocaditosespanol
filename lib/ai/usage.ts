@@ -45,7 +45,7 @@ export function tokenUsage(input: unknown): TokenUsage | null {
 	return parsed.success ? parsed.data : null;
 }
 
-export const PRICE_VERSION = '2026-12-02';
+export const PRICE_VERSION = '2026-12-05';
 // USD / million tokens, standard direct Messages API. Recheck before changing models.
 // https://platform.claude.com/docs/en/about-claude/pricing
 const prices: Record<string, [number, number, number, number, number]> = {

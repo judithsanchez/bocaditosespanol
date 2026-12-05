@@ -44,3 +44,7 @@ Folder `index.ts` files only re-export definitions. Internal modules import leaf
 The [Prisma design](../../docs/design/song-model/schema.prisma) describes future database records. It has no generated Prisma client or deployed migration. Zod types describe validated application data, including transient source, provider and lesson payloads that must never be persisted. Runtime types and validation live only in this directory; the old design TypeScript re-exports have been removed.
 
 Verified 2026-12-04: split from the eight former contract modules and embedded provider/pipeline/accounting schemas without changing validation behavior. See [task evidence](../../.ai/tasks/split-contract-schemas.md).
+
+## Translation storage — 2026-12-05
+
+[Translation contracts](translation/README.md) separate user API/browser-cache payloads from admin-only lyric revisions and append-only run records. Only the explicit admin projection permits source persistence. Cache duration and actual database/browser adapters remain pending.

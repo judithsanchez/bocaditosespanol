@@ -4,6 +4,9 @@ Task files are the source of truth for work status. This board is a small naviga
 
 | Task | Status | Purpose |
 | --- | --- | --- |
+| [Translation storage contracts](translation-storage-contracts.md) | done | Separate user cache and admin-only source/run history |
+| [Claude Code translation comparison](claude-code-translation-comparison.md) | done | Compared authorized Codex alternative with preserved Sonnet API output |
+| [Translation model comparison](translation-model-comparison.md) | done | Compare API-structured translations, timing and costs |
 | [Clean mapped word inspection](inspector-data-cleanup.md) | done | Compact readable UI, dictionary failure recovery and persistence-boundary verification |
 | [Vocabulary evidence integration](vocabulary-evidence-integration.md) | done | Add validated ELELex lemma/POS evidence to shared enrichment and inspector |
 | [Documented grammar tag mappings](grammar-tag-audit.md) | done | Audit provider tags, extend Zod grammar and validate deterministic mappings |

@@ -24,3 +24,11 @@ Contextual topic recognition, natural/literal sentence translations, learning in
 The [tool-first decision](decisions/classification-first-enrichment.md), [translation/insight guidance](learning-insights.md), [Prisma design](../../docs/design/database/README.md) and [retention policy](storage.md) define the future adapters. Source adoption does not choose a contextual sense, certify exhaustive coverage or convert explanatory glosses into accepted translation equivalents.
 
 Verification: [morphology boundaries](../tasks/morphology-contract-boundaries.md), [Kaikki integration](../tasks/kaikki-flow-integration.md) and [obsolete-project cleanup](../tasks/remove-obsolete-project.md).
+
+## Local admin preview route — decision 2026-12-05
+
+[Local AI previews](local-ai-preview.md) provide a separate owner-triggered development/review path. Current CLI comparisons reuse translation contracts but do not execute through SongOrchestrator. Future admin wiring should inject a local-runner adapter with the same validated translation result, preserving transient storage and explicit retry boundaries. No deployed local bridge, admin Run button or dictionary publication is implied.
+
+## Separate workflow decision — 2026-12-05
+
+Non-AI enrichment and AI translation are separately triggered paths, not a required serial pipeline. [User/admin translation workflows](decisions/translation-workflows.md) define API plus browser-cache user execution versus headless subscription plus isolated database admin history. Prior memory-only target statements are superseded for those paths; current runtime remains unchanged.

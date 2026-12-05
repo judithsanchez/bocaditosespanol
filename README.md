@@ -42,6 +42,10 @@ Open [Song lab](http://127.0.0.1:4318/). Source preparation, morphology, Kaikki 
 
 Only the Claude client requires the private API key described in [.env.example](.env.example). The inspector does not use that key. `npm run ai:stats` reads the content-free local usage ledger; logs and public morphology downloads remain ignored by Git.
 
+## Local AI translation previews
+
+The [temporary comparison guide](tools/translation-comparison/README.md) describes direct API and ChatGPT-authenticated Codex runs. See the [admin preview decision](.ai/knowledge-base/local-ai-preview.md) for the intended panel workflow. The comparison works locally; an admin Run button and song-orchestrator integration are not implemented. Starting a runner consumes model usage; viewing existing results does not.
+
 ## Validation
 
 The [obsolete-project cleanup](.ai/tasks/remove-obsolete-project.md) records current checks and the recovery anchor. The old Gemini steps, JSON services/data, token models and memory-bank diagrams have been removed. They were disconnected from the new processing flow. Current contracts, Prisma design, Claude client, source adapters and inspector remain.

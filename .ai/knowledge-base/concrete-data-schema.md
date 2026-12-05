@@ -175,3 +175,7 @@ Prisma 7.10.1 formatting and validation passed using a temporary npm-exec cache;
 No database was contacted, generated client created, migration applied, AI invoked or application dataset read/written. The existing application suite was not rerun for isolated design files; the README's known failures remain a historical baseline. Prisma validates schema structure, not SQL CHECK enforcement, retention, provider accuracy or full-song recognition.
 
 Primary references checked 2026-12-02: [Prisma validation](https://www.prisma.io/docs/cli/v7/validate), [Prisma configuration](https://www.prisma.io/docs/orm/v7/reference/prisma-config-reference), [Prisma schema reference](https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference) and [system requirements](https://www.prisma.io/docs/orm/v7/reference/system-requirements). Local execution establishes the draft's validation result. Related [workshop task](../tasks/database-model-design.md) records publication separately from integration.
+
+## Translation retention split — 2026-12-05
+
+[Translation contracts](../../lib/contracts/translation/README.md) and [boundary helpers](../../lib/translation/boundaries.ts) implement separate user/browser-cache and admin/history shapes. Prisma adds AdminLyricRevision and AdminTranslationRun; these are an explicit exception to prior blanket memory-only statements. Validated projections allowlist the retained fields. No generated client, migration, authentication middleware or DB writer exists yet.
