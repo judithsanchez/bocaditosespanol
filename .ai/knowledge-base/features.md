@@ -1,12 +1,14 @@
 # Feature inventory
 
-Evidence: source inspected on 2026-11-30 during [frontend removal](../tasks/remove-frontend.md). Source presence does not establish successful execution.
+Source/dependency review: 2026-12-04. Executed validation is recorded in the [cleanup task](../tasks/remove-obsolete-project.md).
 
-| Capability | Retained implementation | Limits |
+| Capability | Current implementation | Limit |
 | --- | --- | --- |
-| Content enrichment | [Pipeline](../../lib/pipelines/ContentProcessingPipeline.ts) and steps for sentences, senses, cognates, slang, grammar | Existing type and test failures; live AI not exercised |
-| JSON reading and persistence | [Services](../../lib/services/) | Configured local/remote sources; writes not exercised |
-| Content models | [Types](../../lib/types/) for songs, book excerpts, video transcripts, tokens and sentences | Models do not establish finished user experiences |
-| Saved data | [JSON files](../../docs/data/) | Preserved unchanged; no migration |
+| Source preparation | LRCLIB plain/LRC adapter, source-preserving tokenization, reviewed display-only routing | Mechanical segmentation; no automatic language detection |
+| Lexical evidence | Apertium, UniMorph and adopted Kaikki enrichment | Source alternatives, not exhaustive coverage or contextual selection |
+| Song planning | Catalogue/lesson workflows, grammar aggregates, excerpt selection and batch validation | Topic recognition and AI results must still be supplied |
+| Developer UI | Single searchable word list with inline source/grammar/dictionary/form details | Local temporary inspector, not the learner interface |
+| Claude usage | Direct client and ignored content-free accounting | Not connected to the song pipeline |
+| Data contracts | Zod/inferred types and current Prisma design | No accepted dictionary writer or deployed database |
 
-The song catalogue, video player, sentence modes, token UI, answer comparison UI, and API routes have been removed. They remain historical features in Git history. There is no current user-facing application or replacement command-line interface. Public hosting remains [paused](hosting.md).
+The old frontend, Gemini enrichment stack, JSON services, test snapshots and legacy token models are removed. No retained old module supplies translations or persistence implicitly. Current [product intent](product-intent.md) describes the future learner experience. Hosting remains [paused](hosting.md).

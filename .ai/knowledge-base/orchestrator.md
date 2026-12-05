@@ -1,75 +1,26 @@
-# Content orchestrator: product flow
+# Content orchestrator: current product flow
 
-## Current implementation — 2026-12-01
+Reviewed 2026-12-04. [`SongOrchestrator`](../../lib/pipelines/song/README.md) is the current coordinator. The old content pipeline, Gemini stages and JSON services have been removed; they do not provide fallback processing.
 
-Verified on `codex/orchestrator-efficiency` by source inspection and network-blocked stored-data replay. This update supersedes the persistence/finalization claims in the historical inspection below; it does not establish live AI quality.
+## Non-AI preparation
 
-The eight enrichments remain in sequence. The orchestrator now separates batching, session checkpoints, vocabulary membership, validation and content assembly. Repeated eligible work is reused in bounded process memory (eight checkpoints / 16 MiB serialized snapshots), with an explicit fresh-run option. Tokenization processes distinct sentence content once; membership uses a set refreshed once per run. Batch defaults, prompts, AI configuration, provider calls, retries and timeouts are unchanged. Parallelism remains deferred because existing request/limiter behavior cannot safely support it without calling-layer changes.
+1. Prepare source text and preserve exact occurrence spans, spelling marks and reviewed foreign/vocal routing.
+2. Analyze eligible written forms with Apertium, expand every discovered lemma/POS through UniMorph and use reverse lookup for forms without a mapped reading.
+3. Collect Kaikki source meanings for eligible forms and discovered lemmas. The inspector always supplies this adopted provider; morphology-only callers may omit it explicitly.
+4. Validate source correspondence, coverage and projected fields through the shared Zod contracts. Keep alternative readings and unknown/failed states explicit.
 
-Default processing writes nothing. Sentence/content payloads are never persisted by the orchestrator; optional vocabulary mode currently withholds nonempty words whose final stages cannot certify success. Historical data and separate legacy write-service methods remain intact. Sentences finalize only after translation and insight validation, and word errors are no longer blanket-finalized.
+`prepareLexicon` returns the source, morphology report, conservative lexical candidates and dictionary evidence. Provider caches reuse independent lexical work in memory. Source-bearing outputs and occurrence links are never written to the independent dictionary by this flow.
 
-Only validated consecutive stages enter cache. Nonempty cognate/slang/grammar stages remain unverified and rerun, since default flags and swallowed errors cannot establish success. Their preexisting grammar schema/consumer mismatch is unresolved. All outputs still return; inspect metrics rather than assume completeness. Known-vocabulary replay reused eight stages; four-new-word replay reused five. Real AI quality, billing and latency were not measured.
+## Catalogue and lessons
 
-See the [implementation guide](../../lib/pipelines/ContentProcessingPipeline.md) for options, limits and verification, and the [task](../tasks/orchestrator-efficiency.md) for delivery status.
+The coordinator separates advance catalogue analysis from on-demand lessons. Catalogue plans request contextual topic recognition without full-song translations/insights. Validated evaluations yield independent topic statuses and source-free aggregates. Lesson plans select bounded complete sentences from supported focus matches or report that topic recognition is still needed. The [product decisions](product-intent.md) govern topic filters, level and excerpt selection.
 
-## Historical inspection — 2026-11-30
+`LessonAnalysisAccumulator` accepts validated batches, retains successful work and exposes missing work. Completed activity projection applies independent word readiness and supports bounded in-memory reuse. A plan or a dictionary source lookup does not by itself make a lesson ready.
 
-Verified by source inspection on 2026-11-30. No end-to-end AI job was run for this note; the flow below describes implementation, not verified output quality. Consult [development](development.md) for validation status.
+## Remaining integration
 
-## Purpose and boundaries
+Contextual topic recognition, natural/literal sentence translations, learning insights and accepted dictionary publication remain unimplemented. The [Claude client](../../lib/ai/README.md) supplies direct API/usage infrastructure but is not connected to these steps. No separate legacy AI grammar pass remains.
 
-The orchestrator turns supplied Spanish text into structured learning material: translated sentences, learning insights, and reusable vocabulary with meanings and grammar. It accepts songs, book excerpts, and video transcripts with their metadata. It starts with text already supplied; it does not fetch YouTube captions, transcribe audio, or generate a personalized course. A YouTube reference in song metadata does not establish video ingestion.
+The [tool-first decision](decisions/classification-first-enrichment.md), [translation/insight guidance](learning-insights.md), [Prisma design](../../docs/design/database/README.md) and [retention policy](storage.md) define the future adapters. Source adoption does not choose a contextual sense, certify exhaustive coverage or convert explanatory glosses into accepted translation equivalents.
 
-The [ContentProcessingPipeline](../../lib/pipelines/ContentProcessingPipeline.ts) validates input, runs eight ordered steps, then assembles and saves content. The [Pipeline runner](../../lib/pipelines/Pipeline.ts) executes steps sequentially with stop-on-error enabled. Errors caught within an individual step do not necessarily stop the runner.
-
-## Steps and AI use
-
-| Stage | Product behavior | AI call? Why? |
-| --- | --- | --- |
-| Input validation | Check the supplied text and content metadata against the request schema. | No; schema validation. |
-| 1. [Prepare sentences](../../lib/pipelines/steps/SentenceFormatterStep.ts) | Normalize whitespace and case, split on sentence endings, assign IDs, and deduplicate repeated sentences while retaining the ordered references. | No; deterministic text processing. |
-| 2. [Identify vocabulary](../../lib/pipelines/steps/TokenIdentificationStep.ts) | Separate words, punctuation, and emojis, link tokens to sentences, and check stored vocabulary so new words can be enriched. | No; tokenization and storage lookup. |
-| 3. [Translate sentences](../../lib/pipelines/steps/SentenceAIEnricherSteps.ts) | Produce literal and contextual English translations using instructions for the content type. | Yes; interpret meaning and generate translations. |
-| 4. [Learning insights](../../lib/pipelines/steps/SentenceLearningInsightsEnricherStep.ts) | Add selected useful explanations and difficulty information. Instructions encourage meaningful grammar, idiom, and cultural insights rather than an explanation for every sentence. | Yes; select and explain learning opportunities. |
-| 5. [Word meanings](../../lib/pipelines/steps/SensesEnrichmentStep.ts) | Enrich new words with distinct senses, English translations, and parts of speech. | Yes; generate lexical meaning information. |
-| 6. [Cognates](../../lib/pipelines/steps/CognateAnalysisStep.ts) | Analyze similarities with English and false friends. | Yes; compare form and meaning. |
-| 7. [Slang](../../lib/pipelines/steps/SlangDetectionStep.ts) | Flag vocabulary identified as slang. | Yes; classify informal usage. |
-| 8. [Grammar](../../lib/pipelines/steps/GrammaticalEnricherStep.ts) | Add grammatical information by part of speech. | Yes; generate category-specific details. |
-| Finalize and save | Assemble the content record and save sentences, content, and new tokens through the JSON write service. | No; state updates and persistence. |
-
-Steps 3–8 use the AI provider through enrichment helpers and batching; six AI stages does not mean exactly six requests. Input size and batching affect the call count, and stages may skip empty inputs. See [AI configuration](../../lib/config/AIConfig.ts) and the [write service](../../lib/services/WriteDatabaseService.ts). Provider configuration is source evidence only, not evidence of current external model availability.
-
-AI use here is an implementation choice. Dictionaries or linguistic tools could replace parts of meanings, cognates, slang, and grammar analysis; that alternative has not been implemented by documenting it.
-
-## Intended reuse and retention behavior
-
-Confirmed on 2026-12-01; this is product intent, not implemented behavior.
-
-- The service does not maintain a song-processing history to decide whether a song can be skipped.
-- Reuse sentence translations and insights while they remain available in the user’s current session. Once unavailable, process supplied lyrics again and regenerate sentence translations and learning insights with AI.
-- Splitting text into sentences and words and looking up dictionary entries require no AI.
-- Persist a shared dictionary of independent words and their enrichment. Reuse existing entries; request vocabulary AI enrichment only for missing words. If every word exists, there are no vocabulary AI calls, although sentence AI calls are still needed when sentence results are unavailable.
-- Do not persist lyrics, sentence translations, insights tied to those sentences, or ordered word relationships that reconstruct songs on the service. Follow the [lyric retention decision](decisions/lyric-retention.md): page-memory reuse is allowed; persistent browser lyric caching is deferred.
-- No human approval gate is required. Dictionary existence is a reuse rule, not proof that an entry is complete; the completion gap below remains a separate follow-up.
-
-The current code still saves content and sentences and can append duplicate content records. The intended retention and reuse behavior requires future implementation; this note changes no runtime behavior.
-
-## Product decision: automatic processing
-
-On 2026-11-30, the user confirmed that processing should not require human approval. The existing flow has no editorial approval gate. Future completeness checks should be automatic rather than require a reviewer. Structural completeness cannot guarantee linguistic accuracy.
-
-## Flagged follow-up: completion can overstate success
-
-Status: flagged for later on 2026-11-30; no implementation requested or made in this documentation update.
-
-Observed evidence:
-
-- Senses enrichment can retain a token with an error state when enrichment is missing or fails.
-- Slang detection can catch an AI batch error and return the original, unenriched batch.
-- Finalization in `ContentProcessingPipeline.processText()` assigns `FINALIZED` to enriched sentences and tokens without a comprehensive check that all required enrichment succeeded. It spreads prior processing state, so an error may remain alongside the finalized stage.
-
-Consequence: reaching finalization does not establish that the learning material is complete. Do not equate a finalized record with content ready for learners.
-
-Proposed direction, not implemented: distinguish complete, partial, and failed results; define required output for each stage; validate coverage, identifiers, and expected structure before marking completion; preserve failure details and support retrying missing work. Optional learning insights should not automatically count as missing required output merely because a sentence has no selected insight.
-
-Revisit when reliability work on the processing pipeline is scheduled. Agree the required-versus-optional enrichment contract before implementing completion checks. No human approval gate is required.
+Verification: [morphology boundaries](../tasks/morphology-contract-boundaries.md), [Kaikki integration](../tasks/kaikki-flow-integration.md) and [obsolete-project cleanup](../tasks/remove-obsolete-project.md).

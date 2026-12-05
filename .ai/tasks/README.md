@@ -4,6 +4,36 @@ Task files are the source of truth for work status. This board is a small naviga
 
 | Task | Status | Purpose |
 | --- | --- | --- |
+| [Clean mapped word inspection](inspector-data-cleanup.md) | done | Compact readable UI, dictionary failure recovery and persistence-boundary verification |
+| [Vocabulary evidence integration](vocabulary-evidence-integration.md) | done | Add validated ELELex lemma/POS evidence to shared enrichment and inspector |
+| [Documented grammar tag mappings](grammar-tag-audit.md) | done | Audit provider tags, extend Zod grammar and validate deterministic mappings |
+| [Kaikki cache reliability](kaikki-cache-reliability.md) | backlog | Retry transient failures and retain independent source lookups across restarts |
+| [Sentence and token inspector](sentence-token-inspector.md) | done | Whole-song sentence reading, hover meanings and full token modal |
+| [Code and documentation cleanup](code-docs-cleanup.md) | done | Current docs, consistent formatting, canonical paths and repeatable checks; commit/push |
+| [Uniform external provider contracts](provider-contracts.md) | done | Official schema sources and consistent raw provider validation |
+| [Separate contract schemas](split-contract-schemas.md) | done | One focused schema per file with direct imports and a browsable index |
+| [Remove obsolete project remnants](remove-obsolete-project.md) | done | Retire disconnected old code, snapshots and documentation; publish cleanup |
+| [Kaikki flow integration](kaikki-flow-integration.md) | done | Adopt dictionary enrichment in shared orchestration and automatic inspector loading |
+| [Unified word inspector](unified-word-inspector.md) | done | One searchable list with inline meanings, grammar, occurrences and forms |
+| [Kaikki dictionary trial](kaikki-dictionary-trial.md) | done | Inspect dictionary meanings and source evidence before adopting the integration |
+| [Morphology contract boundaries](morphology-contract-boundaries.md) | done | Validate tool data, orchestrate morphology and project only lexical candidates |
+| [Lemma paradigm expansion](lemma-paradigm-expansion.md) | done | Analyze observed forms first and inspect every discovered lemma’s available forms |
+| [Non-AI morphology integration](non-ai-morphology-integration.md) | done | Analyze actual forms with Apertium/UniMorph and inspect candidates |
+| [Temporary song inspector](song-inspector.md) | done | Inspect transient preparation results and compare database viewers |
+| [Remaining core checks](remaining-core-checks.md) | done | Fix full tests/types and remove unused legacy definitions |
+| [Legacy cleanup and unit tests](legacy-cleanup-unit-tests.md) | done | Retire superseded processing and add repeatable offline coverage |
+| [Pedro Navajas preparation](pedro-navajas-preparation.md) | done | Verify LRCLIB source preparation and preserve unusual forms before AI |
+| [Claude SDK and local usage](claude-usage-tracking.md) | done | Install the direct API client and track usage/cost estimates without retaining content |
+| [Non-AI song orchestration](non-ai-orchestrator.md) | done | Separate catalogue/lesson workflows and implement deterministic preparation and reuse while AI integration is deferred |
+| [Align backend design contracts](backend-contract-alignment.md) | done | Bring Prisma, validation, activity contracts and diagrams into line with D39–D44 |
+| [Clarify backend product rules](backend-product-rules.md) | done | Minimum word readiness, isolated failures and catalogue-to-excerpt preparation |
+| [Reconcile product review answers](product-answer-reconciliation.md) | done | Apply confirmed product choices and retain deliberately deferred UI decisions |
+| [Core product documentation review](core-product-documentation-review.md) | done | Find product contradictions and concise clarification questions before the refactor |
+| [Database atlas worked examples](database-atlas-examples.md) | done | Pair technical charts with concrete records and narrated scenarios |
+| [Database design atlas and final review](database-design-atlas.md) | done | Formal database/interaction diagrams and remaining-decision audit |
+| [Database model design workshop](database-model-design.md) | done | Diagrams and agreed semantics for Prisma, AI/Zod outputs and frontend contracts |
+| [Tool-first classification and enrichment](classification-first-enrichment.md) | backlog | Replace separate AI grammar generation with programmatic analysis and contextual AI for coverage gaps |
+| [Free Spanish grammar tools](grammar-tool-investigation.md) | done | Seven candidate investigations, bounded probes and canonicalization/storage recommendations |
 | [Orchestrator batching and session reuse](orchestrator-efficiency.md) | done | Offline refactor of batching, orchestration, lookup, and memory reuse; prompts and AI calls unchanged |
 | [Remove frontend and API frameworks](remove-frontend.md) | done | Retain processing core, types, data, and tests |
 | [Shared AI setup](shared-ai-setup.md) | done | Shared instructions, knowledge, and milestone-based task records |

@@ -6,6 +6,8 @@ last_checked: 2026-12-01
 
 # Dutch legal exposure: public lyric-based teaching
 
+Product-scope update 2026-12-02: [D38](../knowledge-base/product-intent.md) now allows different excerpt lessons to cumulatively cover a song. Older cumulative-coverage restrictions below describe the previous design. Research evidence and `last_checked` are unchanged; this update is not a reassessment of permissions or legal conclusions.
+
 ## Purpose and scope
 
 Assess a Netherlands-based operator offering free Spanish lessons to anyone on a public website, using YouTube embeds and LRCLIB lyrics. The latest selected design caches lesson excerpts in browser localStorage and persists independent vocabulary linked to song IDs; full lyric payloads remain transient. This is sourced preliminary research, not legal clearance or a prediction of enforcement. No lawyer reviewed the proposed screens.

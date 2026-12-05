@@ -1,0 +1,12 @@
+{
+  "provider": "ELELex / CEFRLex (CENTAL, UCLouvain)",
+  "format": "Quoted tab-separated values; locally maintained contract, not OpenAPI",
+  "sourceUrl": "https://cental.uclouvain.be/cefrlex/static/resources/es/ELELex.tsv",
+  "documentationUrl": "https://cental.uclouvain.be/cefrlex/elelex/download/",
+  "tagDocumentationUrl": "https://freeling-user-manual.readthedocs.io/en/v4.0/tagsets/tagset-es/",
+  "license": "CC-BY-NC-SA-4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+  "sha256": "87a28dc6d3c5c2344883698f7bc77e259bd42212446ac2b52761a3fc8f5f26cf",
+  "checkedAt": "2026-12-04",
+  "adapterVersion": "elelex-v1"
+}

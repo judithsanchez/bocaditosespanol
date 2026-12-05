@@ -34,4 +34,4 @@ Verify each client's installed hook support and trust requirements before enabli
 
 ## Evidence
 
-Agreed on 2026-11-30. Sources and existing repository documentation were inspected; the setup task records filesystem and skill validation. The historical `memory-bank/` remains intact. Client behavior and application runtime checks are separate from Markdown and symlink validation.
+Agreed on 2026-11-30. Sources and existing repository documentation were inspected; the setup task records filesystem and skill validation. The old `memory-bank/` was retained initially, then removed on 2026-12-04 once current product/implementation knowledge lived under `.ai/`; Git history retains it. Client behavior and application runtime checks are separate from Markdown and symlink validation.

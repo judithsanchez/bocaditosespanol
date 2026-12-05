@@ -1,9 +1,7 @@
 # Development and verification
 
-Verified configuration on 2026-11-30. See the [README](../../README.md) for setup and [cleanup task](../tasks/remove-frontend.md) for executed checks.
+Owner decision, 2026-12-05: remove all tests and Jest tooling for now. Do not create or run tests unless explicitly requested again. Earlier test results in task records are historical.
 
-Use [.nvmrc](../../.nvmrc), npm and the lockfile. Commands are `npm ci`, `npm test`, and `npm run typecheck`. Jest/ts-jest is retained in [jest.config.js](../../jest.config.js); TypeScript checks `lib/**/*.ts`, including existing tests, using Node and Jest types. No web build, lint framework, dev server or replacement test framework remains.
+Use Node 20.19.0, npm and the lockfile. Available checks: `npm run typecheck`, `npm run typecheck:song`, `npm run format:check` and `npm run check:structure`. The temporary inspector runs through `npm run inspect:song`; live provider requests are separate from these checks.
 
-Review [.env.example](../../.env.example) and [database configuration](../../lib/config/DatabaseConfig.ts) before data-dependent flows. Local paths need review; remote reads and AI enrichment access external services. Mocked tests do not verify live AI or persistence.
-
-Historical test failures are documented in the README. Removed web build/lint failures no longer apply; retained core failures must be assessed separately. Do not interpret removal of the web adapter as repair of core schema drift. Keep actual outcomes in task checkpoints and distinguish historical evidence from new runs.
+The owner creates and merges the PR. After that merge, verify the remote default branch and continue directly there (the owner calls it master). Do not switch before the merge or discard local changes.

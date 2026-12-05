@@ -26,6 +26,7 @@
 # !.env.example # You might want to commit an example env file
 
 # Logs
+# Includes local Claude usage, credit snapshots and report build output. Never commit.
 logs
 *.log
 npm-debug.log*

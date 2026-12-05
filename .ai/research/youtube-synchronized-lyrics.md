@@ -1,10 +1,14 @@
 ---
 status: complete
 created: 2026-11-30
-last_checked: 2026-12-01
+last_checked: 2026-12-03
 ---
 
 # YouTube links, transcripts, and synchronized lyrics
+
+Latest check, 2026-12-03: intended LRCLIB client workflow and audio matching only, documented in the final section. Earlier rights, YouTube and prototype observations retain their individual evidence dates.
+
+Product-scope update 2026-12-02: [D38](../knowledge-base/product-intent.md) now allows different excerpt lessons to cumulatively cover a song. Older cumulative-coverage restrictions below describe the previous design. Research evidence and `last_checked` are unchanged; this update is not a reassessment of permissions or legal conclusions.
 
 ## Purpose and scope
 Can a learner paste a YouTube song URL and receive synchronized lyrics, with no persisted lyrics, free educational access, and only embeddable videos? Documentation research only: no lyric payloads fetched or stored, no API credentials used, no implementation, and no legal clearance established. Complete means the feasibility investigation is complete; coverage, rights and runtime behavior remain unverified.
@@ -106,3 +110,19 @@ The official video is [ROSALÍA — SAOKO](https://www.youtube.com/watch?v=6o7bC
 Created a separate local listening-lab HTML artifact outside the project: official embed plus on-demand client-side LRCLIB requests, selectable words, hide/reveal practice, cue navigation, manual timing offset, record selector and session clearing. No lyric text is bundled or written to disk; no server-side lyric proxy or browser persistence is used. The demo uses line timing, not word-level karaoke timing. User authorization to assume rights for exploration is not a verified rights grant.
 
 Browser verification: live API load produced 53 cues; word selection enabled hiding, hide/reveal changed the selected word state, next-line navigation advanced the selector, and session clearing removed all lyric buttons. Official YouTube embed returned error 150 in this environment. No bypass attempted. Actual playback synchronization and vocal alignment remain unverified; the demo reports playback failure and supports manual lyric inspection. Do not mark SAOKO embed eligibility or lyric/video alignment verified based on this experiment.
+
+## How LRCLIB is intended to match audio — 2026-12-03
+
+Question: without a source-audio URL, how can synchronized lyrics be useful? Reviewed official documentation, release notes and client source; no audio or additional lyrics downloaded, no software installed or executed.
+
+- The [official LRCGET client](https://github.com/tranxuanthang/lrcget) targets an existing offline music library. The user already supplies the audio; LRCLIB supplies matching lyric data. The README's automatic sidecar-export description is older than the [2.0.0 release](https://github.com/tranxuanthang/lrcget/releases/tag/2.0.0), which makes export optional and documents choosing a local reference audio file while editing timings. Do not assume current LRCGET leaves lyrics only in memory; its release describes internal storage.
+- The inspected [lookup implementation](https://github.com/tranxuanthang/lrcget/blob/main/src-tauri/src/lrclib/get.rs), blob `2cac4f98360b66c10eeff98a9e6e3e8a4dc19a4f`, sends title and artist, optional album, and valid rounded duration. This lookup sends neither audio nor an acoustic fingerprint. The [API contract](https://lrclib.net/docs.txt) describes a duration tolerance of two seconds. This is a metadata-based candidate match, not measured vocal alignment.
+- The [publication implementation](https://github.com/tranxuanthang/lrcget/blob/main/src-tauri/src/lrclib/publish.rs), blob `51166cc95a36b7e22a0c424bb883e9e6b70912b7`, sends song metadata and lyric/timing data, with no dedicated reference-audio upload or URL field. The editor supports contributors listening to their own file and adjusting timings. This establishes a supported contribution workflow, not the provenance of every database record.
+- The client classifies a response as synced when `synced_lyrics` is present; it does not verify playback alignment in that classification. Optional `isrc` and `spotify_id` fields occur in its response struct, but they are absent from the documented current response contract and the inspected DtMF record. Their presence in a client type does not establish populated identifiers or an available lookup mechanism.
+- The release's local file fingerprinting detects changed/moved files during library scans. It is not evidence that LRCLIB recognizes audio to select lyrics. [Issue 303](https://github.com/tranxuanthang/lrcget/issues/303) contains user reports requesting timing offsets; those reports illustrate mismatches, not a measured error rate or maintainer guarantee.
+
+Inference: timestamps can be reused across files containing the same recording with the same timeline, regardless of hosting location or encoding. An exact download URL is therefore unnecessary for that workflow. Matching metadata still cannot distinguish every edit, intro, remaster or performance. Identical duration does not prove alignment.
+
+For Bocaditos, recommendation only: choose a specific video, find a candidate lyric record, and validate cues near the beginning, middle and end before approving the pair. A constant delay can use an offset; changing drift, cuts or a different performance require another record/video or separate alignment work. Keep lyric availability distinct from verified video alignment. A proposed durable pairing contains provider/video IDs and review status (and an offset if compatible with the accepted storage model), never excerpt text. No product/schema change made here.
+
+Conclusion: LRCLIB makes sense as metadata-matched timed lyrics for audio the client already has. It does not establish an automatic, verified YouTube-to-lyrics pairing. No coverage/success rate or alignment for the currently browsed song was tested. Revisit when implementing source selection or approving a new video/record pairing.

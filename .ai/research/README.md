@@ -6,8 +6,21 @@ Save reusable investigations here: external APIs, platform behavior, technical o
 
 | Investigation | Status | Last checked |
 | --- | --- | --- |
+| [Grammar tag mappings](grammar-tag-mappings.md): official Spanish tag inventory, canonical fields and unresolved source combinations | implemented and verified against pinned dataset | 2026-12-04 |
+| [Vocabulary-level resources](vocabulary-level-resources.md): ELELex sample inspection, English proxy candidates and AI estimate proposal | ELELex evidence integrated; English proxies and calibration pending | 2026-12-04 |
+| [External provider contracts](provider-contract-sources.md): OpenAPI availability, source formats and runtime validation | researched; uniform provider contracts implemented locally | 2026-12-04 |
+| [Kaikki Spanish dictionary](kaikki-spanish-dictionary.md): keyless access, sample probes, meaning-contract fit, raw import and licensing | scoped research complete; source adopted in automatic flow; raw-dump evaluation pending | 2026-12-04 |
+| [Database viewers](database-viewers.md): transient inspection versus row/SQL/schema exploration | local inspector implemented; database viewers recommended, not installed | 2026-12-04 |
+| [Lyric preparation](lyric-preparation.md): Pedro Navajas source comparison, unusual forms and pre-AI routing | conservative preparation implemented; automatic linguistic interpretation pending | 2026-12-03 |
+| [Claude API accounting](claude-api-accounting.md): direct requests, local estimates and credit uncertainty | scoped setup complete; live billing and output quality unverified | 2026-12-02 |
+| [Challenging grammar shortlist](spanish-grammar-topic-shortlist.md): curriculum-informed candidates without commands | scoped review complete; owner selection and analyzer coverage pending | 2026-12-02 |
+| [Pronominal forms and accents](pronominal-forms-and-accents.md): lexical identity, reflexivity and `se`/`sé` lookup | linguistic/model assessment complete; resolver unverified | 2026-12-01 |
+| [Participles and compound tenses](participles-compound-tenses.md): adjective/participle alternatives and temporary multi-token grammatical groups | linguistic/model assessment complete; grouping contract proposed | 2026-12-01 |
+| [Spelling variants](spelling-variants.md): orthographic aliases, sound loss, diminutives and contextual lookup | model recommendation complete; sentence context accepted; resolver unverified | 2026-12-01 |
+| [Spanish morphology tools](spanish-morphology-tools.md): seven individual investigations, free access, executed probes and storage implications | Apertium/UniMorph development integration verified; snapshot gaps documented | 2026-12-04 |
+| [Database model choice](database-model-choice.md): PostgreSQL versus document storage, dictionary relationships and AI/frontend contracts | recommendation complete; design discussion underway | 2026-12-01 |
 | [Dutch public lyrics teaching](netherlands-public-lyrics-teaching.md): educational exceptions, fragments, financial exposure and proposed word/grammar indexing | complete to preliminary scope; legal clearance unresolved | 2026-12-01 |
-| [YouTube links and synchronized lyrics](youtube-synchronized-lyrics.md): transcript access, free lyric APIs, exact-video timing and no-persistence design | complete; LRCLIB lyric permission not established; runtime validation unresolved | 2026-12-01 |
+| [YouTube links and synchronized lyrics](youtube-synchronized-lyrics.md): transcript access, LRCLIB client/audio matching and exact-video timing | scoped research complete; metadata matching verified in client source, video alignment unresolved; earlier rights evidence dated separately | 2026-12-03 |
 
 ## Save an investigation
 
