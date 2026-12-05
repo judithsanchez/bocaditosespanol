@@ -2,6 +2,8 @@
 
 Decision and scaffold verified 2026-12-05.
 
+Round-1 identity recovery is admin-only preprocessing; learners never trigger it. Prefer Sonnet 5.5 through an available local tool, otherwise another configured local AI tool; see [model/execution selection](identity-model-selection.md). Selection and admin access enforcement remain implementation work.
+
 Owner requested two independent token AI stages, separate from song translation:
 - Identity recovery for forms non-AI tools cannot identify, including proper names and colloquial spellings.
 - Ordinary provider enrichment of proposed forms and lemmas.

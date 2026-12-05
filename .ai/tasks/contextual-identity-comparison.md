@@ -29,3 +29,7 @@ Typecheck, formatting, structural and staged-diff checks passed before commit. N
 
 ## Delivery
 Execution revision a8dec59 was committed and pushed to origin/master before POST /run. Comparison content remains transient and is never committed. Post-run documentation and stable completed-view polling follow separately.
+
+## Owner review — 2026-12-05
+
+Owner selected Sonnet 5.5, specifically valuing retention of name and ordinary lexical possibilities. Recorded [model and execution policy](../knowledge-base/identity-model-selection.md): admin-only preprocessing, prefer local Sonnet, otherwise a configured compatible local AI tool. No new run or automatic selection implemented by recording this decision.

@@ -32,3 +32,7 @@ The future local runner must bind to loopback, restrict browser origins, expose 
 Reuse [translation schemas](../../lib/contracts/translation/README.md) and the [versioned prompt](../../lib/ai/translation/prompt.ts). Provider execution details must not produce competing application translation shapes. Record route, model, effort, prompt/schema version, duration, validation/completeness status and available usage separately from linguistic output. Unknown cost stays unknown; subscription usage must not reduce the Anthropic API credit ledger.
 
 Codex's current experiment receives the translation instructions as user input under its agent instructions. The direct API uses them as its system prompt. Record that distinction when comparing results. Schema enforcement guarantees shape, not correctness; admin review remains necessary.
+
+## Admin identity preprocessing preference — 2026-12-05
+
+[Round-1 identity recovery](identity-model-selection.md) also uses the local headless route: prefer Sonnet 5.5 when available, otherwise another configured compatible local AI tool. This is admin-only preprocessing, never learner-triggered. This fallback preference applies to identity recovery; it does not replace the separate translation policy above. Codex round-1 execution is verified, local Sonnet execution and automatic selection are not.

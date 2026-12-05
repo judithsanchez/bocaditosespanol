@@ -17,6 +17,7 @@ Use this folder for durable project facts, decisions, constraints, and focused t
 - [Dictionary evolution](dictionary-evolution.md): initial enrichment, owner comments, expressions, regional meanings, song references, and relationship analysis.
 - [Separate translation workflows](decisions/translation-workflows.md): user API/browser cache and admin headless/full-lyrics database history; accepted 2026-12-05, implementation pending.
 - [Local AI admin previews](local-ai-preview.md): accepted local CLI review path, working commands, and pending panel integration.
+- [Identity recovery model selection](identity-model-selection.md): owner-selected Sonnet 5.5; admin-only preprocessing with preferred local execution and configured local fallback.
 - [Translation model selection](translation-model-selection.md): Sonnet 5.5 preferred after owner review; Haiku full-song refusal and single-run timing/cost evidence.
 - [Learning insights](learning-insights.md): meaningful units, contextual translations, mixed-level explanations, and intended AI context.
 
