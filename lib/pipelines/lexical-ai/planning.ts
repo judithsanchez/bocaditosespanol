@@ -12,7 +12,7 @@ export function planIdentityRecovery(value: unknown, source: PreparedSource) {
 		.filter(
 			(f) =>
 				!f.reasons.includes('PROVIDER_RETRY') &&
-				!f.reasons.includes('NOT_CHECKED') &&
+				(!f.reasons.includes('NOT_CHECKED') || f.reasons.includes('MARKED_FORM')) &&
 				((!f.candidates.length && !f.decompositions.length) || f.reasons.includes('MARKED_FORM')),
 		)
 		.map((f, i) => ({
@@ -72,7 +72,13 @@ export function planLexicalReview(
 	const seen = new Map<string, LexicalReviewItem>();
 	for (const item of items) {
 		const key = lexicalIdentityKey(item);
-		if (completedIdentities.has(key)) continue;
+		if (
+			completedIdentities.has(key) ||
+			item.target.kind === 'PROPER_NAME' ||
+			item.existingMeanings.length ||
+			!['AVAILABLE', 'NOT_FOUND'].includes(item.evidenceStatus)
+		)
+			continue;
 		const old = seen.get(key);
 		if (!old) {
 			seen.set(key, item);
@@ -102,7 +108,7 @@ export function planLexicalReview(
 	}));
 	return Array.from({ length: Math.ceil(unique.length / 20) }, (_, i) =>
 		lexicalReviewInputSchema.parse({
-			version: 'lexical-review-v2',
+			version: 'lexical-review-v3',
 			language: 'es',
 			items: unique.slice(i * 20, i * 20 + 20),
 		}),

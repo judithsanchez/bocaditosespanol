@@ -5,6 +5,8 @@ Task files are the source of truth for work status. This board is a small naviga
 | Task | Status | Purpose |
 | --- | --- | --- |
 | [Design reference consolidation](design-reference-consolidation.md) | done | Save accepted themes, retire superseded mocks and compare song activity themes |
+| [One-run token coordinator](token-run-coordinator.md) | done | Automatic recovery, required gaps and reusable checkpoints |
+| [Whole-song workflow audit](whole-song-workflow-audit.md) | done | Whole-song gaps and unattended processing readiness |
 | [Recovered-word followup](recovered-word-followup.md) | done | Non-AI recovery enrichment, targeted AI gaps and broad review preview |
 | [Contextual identity comparison](contextual-identity-comparison.md) | done | Contextual contracts and three-model round-1 comparison |
 | [Identity routing correction](identity-routing-fix.md) | done | Preserve compound analyses and exclude reviewed English occurrences |

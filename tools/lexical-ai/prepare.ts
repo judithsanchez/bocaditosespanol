@@ -88,7 +88,7 @@ export async function prepareExperiment(root: string, runAi: boolean) {
 				validateIdentityRecovery(input, value),
 			),
 		reviewLexicon: (input) =>
-			call(lexicalReviewRequest(input, model), 'lexical-review-v2', input.items.length, (value) =>
+			call(lexicalReviewRequest(input, model), 'lexical-review-v3', input.items.length, (value) =>
 				validateLexicalReview(input, value),
 			),
 		enrich: (extra) => enrich(extra),

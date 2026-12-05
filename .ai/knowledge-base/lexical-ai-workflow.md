@@ -33,3 +33,11 @@ Lexical review v2 separates targeted required-meaning gaps from broad optional e
 Executed: 18 recovered forms, 19 lookup strings, two targeted gaps reviewed with local Codex fallback in 15.9 seconds. Both returned validated proposals; no new lookup targets were requested. Two source failures remain retry work. Prepared, not executed: 393 ordinary lemma/POS identities in 20 broad-review batches. Counts are snapshot-specific. No accepted dictionary writes or durable review completion occurred.
 
 Owner review (2026-12-05): leave Avelino and Pedro as proper names and mmm as a nonlexical vocalization. Lack of an ordinary dictionary meaning alone is not a reason to retry these accepted classifications. This records review intent; no production acceptance writer exists yet.
+
+## Current automatic path — verified 2026-12-05
+
+Owner decision: no broad enrichment or AI frequency estimation. Missing measured frequency is acceptable. The v3 lexical prompt fills essential missing meanings only; identity recovery remains contextual and separate. The [automatic coordinator](../../lib/pipelines/token-run/README.md) replaces manual chaining for new songs, with bounded source retries, validated per-item AI reuse and final reconciliation. Prior experiment counts and broad-review proposals are historical. [Verification](../tasks/token-run-coordinator.md) records two genuinely unresolved truncations rather than claiming exhaustive correctness.
+
+## Token model default — owner decision 2026-12-05
+
+The automatic local token runner uses Codex `gpt-6.2-astra` with low effort for both identity recovery and essential lexical gaps. Earlier Sonnet preference and Sol fallback descriptions are historical for this runner. Existing validated responses remain reusable across models; changing the default does not erase completed work. Astra recovered the two remaining truncations, then ordinary sources supplied meanings without another AI call. Final local report: 252 ready, 8 names, 3 vocalizations, zero review/retry. This is coverage readiness, not a guarantee of exhaustive meanings or contextual correctness.

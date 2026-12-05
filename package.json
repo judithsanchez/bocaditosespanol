@@ -13,10 +13,12 @@
     "format": "prettier --write \"{lib,tools,scripts}/**/*.{ts,js,cjs}\" \"*.{js,json}\"",
     "format:check": "prettier --check \"{lib,tools,scripts}/**/*.{ts,js,cjs}\" \"*.{js,json}\"",
     "check:structure": "node scripts/check-structure.cjs",
-    "audit:morphology": "node scripts/audit-morphology.cjs"
+    "audit:morphology": "node scripts/audit-morphology.cjs",
+    "process:song": "node tools/token-run/server.cjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.16.0",
+    "franc-min": "^6.2.0",
     "zod": "^3.24.2"
   },
   "devDependencies": {

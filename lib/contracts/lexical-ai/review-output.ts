@@ -1,5 +1,5 @@
 import { z } from 'zod/v4';
-import { lexicalText, learnerEstimateSchema, commonnessEstimateSchema } from './primitives';
+import { lexicalText } from './primitives';
 import { lexicalTargetSchema } from './lexical-target';
 import { lexicalSenseProposalSchema } from './sense-proposal';
 export const lexicalReviewOutputSchema = z
@@ -11,14 +11,6 @@ export const lexicalReviewOutputSchema = z
 						targetId: lexicalText,
 						outcome: z.enum(['PROPOSALS', 'NO_ADDITIONS', 'UNRESOLVED']),
 						senses: z.array(lexicalSenseProposalSchema).max(12),
-						estimates: z
-							.object({
-								learnerLevel: learnerEstimateSchema,
-								commonness: commonnessEstimateSchema,
-								rationale: lexicalText,
-							})
-							.strict()
-							.nullable(),
 						flags: z
 							.array(
 								z

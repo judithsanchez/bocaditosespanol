@@ -31,8 +31,8 @@ export const lexicalReviewItemSchema = z
 	.strict();
 export const lexicalReviewInputSchema = z
 	.object({
-		version: z.literal('lexical-review-v2'),
-		purpose: z.enum(['FILL_REQUIRED_GAPS', 'BROAD_REVIEW']).default('BROAD_REVIEW'),
+		version: z.literal('lexical-review-v3'),
+		purpose: z.literal('FILL_REQUIRED_GAPS').default('FILL_REQUIRED_GAPS'),
 		language: z.literal('es'),
 		items: z.array(lexicalReviewItemSchema).max(20),
 	})

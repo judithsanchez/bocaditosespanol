@@ -125,7 +125,7 @@ export async function prepareFollowup(root: string) {
 	);
 	const targetedBatches = Array.from({ length: Math.ceil(targeted.length / 20) }, (_, i) =>
 		lexicalReviewInputSchema.parse({
-			version: 'lexical-review-v2',
+			version: 'lexical-review-v3',
 			purpose: 'FILL_REQUIRED_GAPS',
 			language: 'es',
 			items: targeted.slice(i * 20, i * 20 + 20),

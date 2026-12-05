@@ -76,8 +76,7 @@ createServer((req, res) => {
 	};
 	if (req.headers.host !== '127.0.0.1:4324') return send(403, { error: 'LOCAL_ONLY' });
 	if (req.method === 'POST') {
-		const kind =
-			req.url === '/run-targeted' ? 'targeted' : req.url === '/run-broad' ? 'broad' : null;
+		const kind = req.url === '/run-targeted' ? 'targeted' : null;
 		if (
 			!kind ||
 			req.headers.origin !== 'http://127.0.0.1:4324' ||

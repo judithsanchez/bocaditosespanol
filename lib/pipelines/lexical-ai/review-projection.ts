@@ -1,3 +1,4 @@
+import { sourceMeanings } from '../../linguistics/reference-meanings';
 import type { VocabularyReport } from '../../contracts/vocabulary/report';
 import type { ClarificationReport } from '../../contracts/clarification/report';
 import type { DictionaryEvidence } from '../../contracts/providers/kaikki/report';
@@ -36,10 +37,10 @@ export function projectReviewItems(
 		);
 		const means = entries.flatMap((e) =>
 			e.senses
-				.filter((s) => s.kind === 'LEXICAL_GLOSS')
+				.filter((s) => sourceMeanings(s, pos).length > 0)
 				.map((s) => ({
 					meaningId: s.key,
-					englishMeanings: s.englishGlosses,
+					englishMeanings: sourceMeanings(s, pos),
 					registers: [],
 					sourceLabels: [...s.tags, ...s.rawTags],
 					regions: [],

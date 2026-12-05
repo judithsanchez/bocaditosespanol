@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { parse, requireCondition } from './errors';
 import { TOKENIZER_VERSION, writtenTokens, type WrittenToken } from './tokenization';
 
@@ -68,6 +68,13 @@ export function passageKey(text: string): string {
 
 export function prepareSource(input: unknown): PreparedSource {
 	const source = parse(sourceInputSchema, input, 'INVALID_SOURCE');
+	let sequence = 0;
+	const nextId = () => {
+		const h = createHash('sha256')
+			.update(JSON.stringify(source) + ':' + sequence++)
+			.digest('hex');
+		return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
+	};
 	checkRanges(source.text, source.passages);
 	const sentenceRanges =
 		source.sentences ??
@@ -78,7 +85,7 @@ export function prepareSource(input: unknown): PreparedSource {
 	checkRanges(source.text, sentenceRanges);
 	const sentences = sentenceRanges.map((range) => ({
 		...range,
-		sentenceId: randomUUID(),
+		sentenceId: nextId(),
 		content: source.text.slice(range.start, range.end),
 	}));
 	const seen = new Set<string>();
@@ -86,7 +93,7 @@ export function prepareSource(input: unknown): PreparedSource {
 		const key = passageKey(source.text.slice(range.start, range.end));
 		const retained = !seen.has(key);
 		seen.add(key);
-		return { ...range, passageId: randomUUID(), retained, wordCount: 0 };
+		return { ...range, passageId: nextId(), retained, wordCount: 0 };
 	});
 	const originalWords = writtenTokens(source.text);
 	const occurrences: PreparedOccurrence[] = [];
@@ -116,7 +123,7 @@ export function prepareSource(input: unknown): PreparedSource {
 			passage.wordCount++;
 			occurrences.push({
 				...word,
-				occurrenceId: randomUUID(),
+				occurrenceId: nextId(),
 				sentenceId: sentence.sentenceId,
 				sourceStart,
 				sourceEnd,

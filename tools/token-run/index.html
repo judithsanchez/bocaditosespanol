@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+	<meta charset="utf-8" /><meta
+		name="viewport"
+		content="width=device-width,initial-scale=1"
+	/><title>Song token processing</title
+	><link rel="stylesheet" href="/style.css" />
+	<main>
+		<p class="eyebrow">BOCADITOS · ADMIN</p>
+		<h1>Process a song</h1>
+		<p>Identity recovery and essential meanings. No translations or broad enrichment.</p>
+		<form id="run">
+			<label
+				>LRCLIB record ID<input id="record" inputmode="numeric" placeholder="e.g. 25101990"
+			/></label>
+			<details>
+				<summary>Or paste lyrics</summary>
+				<textarea id="lyrics" rows="8" placeholder="Original lyrics"></textarea>
+			</details>
+			<button id="start">Run processing</button>
+		</form>
+		<p id="status" role="status">Ready</p>
+		<section id="summary"></section>
+		<nav><button id="attention">Needs attention</button><button id="all">All words</button></nav>
+		<input id="search" placeholder="Search words" aria-label="Search words" />
+		<section id="words"></section>
+		<details>
+			<summary>Run details</summary>
+			<div id="details"></div>
+		</details>
+	</main>
+	<script src="/app.js"></script>
+</html>

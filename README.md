@@ -42,6 +42,12 @@ Open [Song lab](http://127.0.0.1:4318/). Source preparation, morphology, Kaikki 
 
 Only the Claude client requires the private API key described in [.env.example](.env.example). The inspector does not use that key. `npm run ai:stats` reads the content-free local usage ledger; logs and public morphology downloads remain ignored by Git.
 
+## Automatic admin token processing
+
+Run `npm run process:song` and open [Process a song](http://127.0.0.1:4325/). Enter an LRCLIB ID or paste lyrics. The independent coordinator runs ordinary enrichment, contextual identity recovery, ordinary enrichment again and essential missing-meaning review as needed. No broad AI enrichment, AI frequency or translation runs here.
+
+Validated AI checkpoints and successful dictionary lookups are reused privately under ignored `.local/token-runs/`. Results distinguish ready words, names, vocalizations, review and provider retries. See the [runner guide](tools/token-run/README.md) and [verification record](.ai/tasks/token-run-coordinator.md). This local runner does not publish accepted dictionary records to a production database.
+
 ## Local AI translation previews
 
 The [temporary comparison guide](tools/translation-comparison/README.md) describes direct API and ChatGPT-authenticated Codex runs. See the [admin preview decision](.ai/knowledge-base/local-ai-preview.md) for the intended panel workflow. The comparison works locally; an admin Run button and song-orchestrator integration are not implemented. Starting a runner consumes model usage; viewing existing results does not.

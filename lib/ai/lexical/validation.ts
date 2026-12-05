@@ -116,25 +116,12 @@ export function validateLexicalReview(inputValue: unknown, outputValue: unknown)
 	);
 	const targetIds = new Set(input.items.map((i) => i.target.targetId));
 	output.items.forEach((row, index) => {
-		const hasAdditions = !!(
-			row.senses.length ||
-			row.additionalLookupTargets.length ||
-			row.estimates !== null
-		);
+		const hasAdditions = !!(row.senses.length || row.additionalLookupTargets.length);
 		assert((row.outcome === 'PROPOSALS') === hasAdditions, 'Review outcome mismatch');
 		assert(
 			row.outcome !== 'UNRESOLVED' || row.flags.length > 0,
 			'Unresolved review requires a flag',
 		);
-		if (input.purpose === 'FILL_REQUIRED_GAPS') {
-			assert(row.estimates === null, 'Unexpected optional estimates');
-			assert(
-				row.senses.every(
-					(s) => s.learnerLevelEstimate === 'UNKNOWN' && s.commonnessEstimate === 'UNKNOWN',
-				),
-				'Unexpected sense estimates',
-			);
-		}
 		const meaningIds = new Set(input.items[index].existingMeanings.map((m) => m.meaningId));
 		for (const sense of row.senses)
 			assert(

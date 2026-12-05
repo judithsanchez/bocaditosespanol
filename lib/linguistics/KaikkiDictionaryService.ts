@@ -156,6 +156,21 @@ export class KaikkiDictionaryService {
 		private fetcher: typeof fetch = fetch,
 		private now: () => number = Date.now,
 	) {}
+
+	restore(value: unknown) {
+		const rows = z.array(dictionaryEvidenceLookupSchema).max(1200).parse(value);
+		for (const row of rows)
+			if (
+				row.state === 'FOUND' &&
+				row.provenance &&
+				this.now() - Date.parse(row.provenance.retrievedAt) < 7 * 86400000
+			)
+				this.cache.set(row.word, row);
+	}
+	snapshot() {
+		return [...this.cache.values()].filter((r) => r.state === 'FOUND');
+	}
+
 	clear() {
 		this.generation++;
 		this.cache.clear();

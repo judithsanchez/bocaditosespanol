@@ -2,7 +2,7 @@ const { spawn } = require('node:child_process');
 const { mkdtempSync, writeFileSync, rmSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
-exports.runCodex = (input, prompt, schema, validate) =>
+exports.runCodex = (input, prompt, schema, validate, model = 'gpt-6.1-sol') =>
 	new Promise((resolve) => {
 		const dir = mkdtempSync(join(tmpdir(), 'bocaditos-identity-'));
 		const schemaPath = join(dir, 'schema.json');
@@ -23,7 +23,7 @@ exports.runCodex = (input, prompt, schema, validate) =>
 				'-s',
 				'read-only',
 				'-m',
-				'gpt-6.1-sol',
+				model,
 				'-c',
 				'model_reasoning_effort="low"',
 				'-c',

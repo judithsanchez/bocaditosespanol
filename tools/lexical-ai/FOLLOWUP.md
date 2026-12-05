@@ -1,3 +1,5 @@
+> Historical experiment. The independent [one-run tool](../token-run/README.md) supersedes this harness. Existing in-memory views may still show the earlier v2 broad-review proposal; broad review is no longer an active workflow.
+
 # Recovered-word followup
 
 Run `node tools/lexical-ai/followup-server.cjs`, then open http://127.0.0.1:4324/.

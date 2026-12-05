@@ -21,3 +21,7 @@ The [PostgreSQL/Prisma design](../../docs/design/database/README.md) remains the
 ## Inspector versus dictionary — 2026-12-05
 
 [Inspection cleanup](../tasks/inspector-data-cleanup.md) verifies that statuses, source-native payloads, source offsets and occurrence IDs are transient reports. Strict dictionary-write/form-analysis contracts reject those fields. Canonical dictionary identity and written spelling now reject uppercase or non-NFC values; lyric occurrences preserve original spelling. Provider attribution remains independent evidence, not duplicated source payload. No database tables were removed or migrated because there is still no runtime writer. UI presentation now omits JSON, routing controls and unsupported/empty paradigms; this does not discard supported backend grammar evidence.
+
+## Local token runner retention — verified 2026-12-05
+
+The new [admin token runner](../../tools/token-run/README.md) supersedes memory-only statements for this tool: ignored `.local/token-runs/` holds validated contextual AI checkpoints, successful dictionary evidence and the last reconciled report. Writes are atomic and owner-only. Successful dictionary lookups expire after seven days; AI checkpoints remain until locally removed or invalidated by prompt/input changes. The last report omits full lyric source, but contextual identity checkpoints contain sentence context. Never commit this directory. No accepted dictionary or production Prisma writes occur.

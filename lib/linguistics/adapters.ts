@@ -56,12 +56,12 @@ export function parseApertium(forms: string[], payload: unknown): Map<string, To
 			const components: MorphComponent[] = [];
 			for (const unit of native.split('+')) {
 				const match = unit.match(/^([^<>]+)((?:<[^<>]+>)+)$/u);
-				if (!match) {
+				if (!match || match[1].startsWith('_prefix_')) {
 					components.length = 0;
 					break;
 				}
 				const validatedUnit = apertiumLexicalUnitSchema.safeParse({
-					lemma: match[1],
+					lemma: match[1].replaceAll('_', ' '),
 					tags: Array.from(match[2].matchAll(/<([^<>]+)>/gu), (m) => m[1]),
 				});
 				const component = validatedUnit.success

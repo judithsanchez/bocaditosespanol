@@ -65,3 +65,5 @@ Use a descriptive Markdown filename and add it to this index. Keep notes focused
 Update an existing note when it covers the same subject. Do not store credentials, private data, transcripts, or raw tool logs. Notes are context, not permission to access systems or perform actions.
 
 - [Context-free lexical AI workflow](lexical-ai-workflow.md): two-stage scaffold and remaining production integration.
+
+- [Whole-song workflow audit](workflow-audit.md): verified coverage limitations, discarded reference evidence and blockers to unattended processing (2026-12-05).

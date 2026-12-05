@@ -89,3 +89,6 @@ $RECYCLE.BIN/
 
 # If you are using Turborepo
 .turbo
+
+# Private admin token checkpoints and reusable validated AI responses
+/.local/token-runs/

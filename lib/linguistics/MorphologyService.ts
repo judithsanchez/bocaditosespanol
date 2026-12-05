@@ -88,6 +88,10 @@ export class MorphologyService {
 			.filter((r) => r.state === 'UNKNOWN')
 			.map((r) => r.form)
 			.sort();
+		for (const f of eligible)
+			if (this.cache.get(f)?.some((s) => s.state === 'FAILED')) this.cache.delete(f);
+		for (const [key, value] of this.lemmaCache)
+			if (value.state === 'FAILED') this.lemmaCache.delete(key);
 		const missing = eligible.filter((f) => !this.cache.has(f));
 		const requests = {
 			apertiumBatches: 0,

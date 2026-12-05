@@ -36,3 +36,7 @@ Non-AI enrichment and AI translation are separately triggered paths, not a requi
 ## Clarification planning — verified 2026-12-05
 
 `prepareLexicon` reconciles accepted dictionary records and transient morphology/Kaikki evidence into [clarification contracts](../../lib/contracts/clarification/README.md). Plans on that prepared source use reconciled missing/context/review reasons; provider failures and unchecked sources are separate. The inspector exposes clickable category counts. Evidence does not become accepted dictionary data or guarantee contextual correctness.
+
+## Automatic local token workflow — verified 2026-12-05
+
+The [one-run coordinator](../../lib/pipelines/token-run/README.md) now provides an independent admin Run entry point. Ordinary sources, bounded retries, contextual identity recovery, recovered-form sources, essential lexical gap filling and final source lookup are automatic. Translation remains separate. Broad review and AI frequency/level estimates are removed from the active v3 lexical workflow. See [verification](../tasks/token-run-coordinator.md). Earlier missing-runner statements above concern historical tools or translation, not this token runner.

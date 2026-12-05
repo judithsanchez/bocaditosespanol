@@ -1,3 +1,4 @@
+import { sourceMeanings } from '../../linguistics/reference-meanings';
 import { clarificationReportSchema } from '../../contracts/clarification/report';
 import type { ClarificationForm } from '../../contracts/clarification/form';
 import type { MorphologyReport } from '../../contracts/morphology/report';
@@ -88,9 +89,7 @@ export function reconcileClarification(
 													e.partOfSpeech === c.grammar.partOfSpeech,
 											)
 											.flatMap((e) =>
-												e.senses
-													.filter((s) => s.kind === 'LEXICAL_GLOSS')
-													.flatMap((s) => s.englishGlosses),
+												e.senses.flatMap((s) => sourceMeanings(s, e.partOfSpeech ?? '')),
 											),
 									]),
 								],
@@ -107,18 +106,14 @@ export function reconcileClarification(
 		const direct = lookups.get(form);
 		for (const e of direct?.entries ?? []) {
 			if (lexicalKey(e.word) !== form || !e.partOfSpeech) continue;
-			const meanings = e.senses
-				.filter((s) => s.kind === 'LEXICAL_GLOSS')
-				.flatMap((s) => s.englishGlosses);
+			const meanings = e.senses.flatMap((s) => sourceMeanings(s, e.partOfSpeech ?? ''));
 			if (meanings.length) add(form, e.partOfSpeech, 'KAIKKI', meanings);
 		}
 		// Attach lexical glosses only to the matching lemma and POS, not every meaning of a surface.
 		for (const c of candidates.values())
 			for (const e of lookups.get(c.lemma)?.entries ?? []) {
 				if (lexicalKey(e.word) !== c.lemma || e.partOfSpeech !== c.partOfSpeech) continue;
-				const meanings = e.senses
-					.filter((s) => s.kind === 'LEXICAL_GLOSS')
-					.flatMap((s) => s.englishGlosses);
+				const meanings = e.senses.flatMap((s) => sourceMeanings(s, e.partOfSpeech ?? ''));
 				if (meanings.length) add(c.lemma, c.partOfSpeech, 'KAIKKI', meanings);
 			}
 		const rows = [...candidates.values()];
@@ -138,8 +133,8 @@ export function reconcileClarification(
 		if (!hasIdentity) missing.push('PART_OF_SPEECH');
 		if (
 			!hasIdentity ||
-			rows.some((c) => !c.englishMeanings.length) ||
-			decompositions.some((d) => d.components.some((c) => !c.englishMeanings.length))
+			(!rows.some((c) => c.englishMeanings.length) &&
+				!decompositions.some((d) => d.components.every((c) => c.englishMeanings.length)))
 		)
 			missing.push('ENGLISH_MEANING');
 		const unchecked =
