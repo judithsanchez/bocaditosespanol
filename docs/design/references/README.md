@@ -27,6 +27,8 @@ Current palette values in the mock: background `#272220`, text `#FAEFDC`, keys `
 
 ## Further explorations — not yet selected
 
+- [Song view controls revision](2026-12-05/song-view-controls.html) · [editable source](2026-12-05/song-view-controls.fragment.html). Revised after owner feedback: compact song title, no editorial filler headings, independent translation/literal/context visibility toggles, simultaneous comparison, optional inline context and video on demand. Synthetic example; no backend integration. Checked at 320 × 700 and 390 × 700, including all three toggles and absence of a context box when no note exists. This supersedes the earlier comparison-link interaction as the working exploration; final layout remains under review.
+
 - [Song activity: Listen & read / Reading room](2026-12-05/song-editorial.html) · [editable source](2026-12-05/song-editorial.fragment.html). Original logo, warm editorial palette, invented sample text, natural/literal translation comparison and tap-to-open word details. YouTube is a placeholder. Listen & read keeps media visible; Reading room opens media on demand. Checked at 390 × 700 and 320 × 700 with local word-detail and translation interactions. These are proposals, not integrated song features or a selected layout.
 - [Character-selection exploration](2026-12-05/character-selection.html) · [editable source](2026-12-05/character-selection.fragment.html). Earlier exploration preserved for comparison; its embedded game view predates the selected Wifi baseline above.
 - [Earlier lesson directions](2026-12-05/lesson-directions.html) · [editable source](2026-12-05/lesson-directions.fragment.html). Historical Open reading / One bite at a time exploration; not the accepted brand or lesson design.
