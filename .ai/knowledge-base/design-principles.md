@@ -6,14 +6,18 @@ Status: initial owner-confirmed direction, 2026-12-05. These are product design 
 
 1. **Mobile first, throughout.** The phone is the primary place people will use Bocaditos. Design every screen and interaction for phones first, then adapt it to desktop.
 2. **Minimal and straightforward.** Use the least convoluted design that supports the task. Keep navigation, controls and interaction flows simple.
-3. **Dark theme first, light theme considered from the start.** Begin visual design in dark mode while keeping a future light appearance viable.
+3. **Dark and light defaults are selected.** Warm charcoal `#272220` for dark mode; Cream `#F1E8DA` for light mode (not pure white).
 4. **Comfortable reading is central.** Learners will encounter substantial text. Keep it clear, legible and comfortably spaced; avoid cramped layouts.
 5. **Taps are the primary interaction.** Design for fingers and a phone screen. Essential actions and information must be usable through tapping.
 6. **Game screens fit one viewport.** Character selection and active game screens must not scroll. Balance content within the available phone viewport while preserving readable type and useful tap targets; do not compress everything or hide essential game state.
-7. **Preserve original brand artwork.** Use the original Figma logo with its lettering and proportions, and original SVG character shapes. Generated mood-board approximations do not authorize redrawing the logo. Muted color treatments can be explored in copies.
+7. **Preserve original brand artwork.** Use original Figma logo geometry and proportions; the song activity uses the symbol without lettering. Preserve original SVG character shapes. Generated mood-board approximations do not authorize redrawing the logo. Muted color treatments can be explored in copies.
 
 
 8. **Interface language is English.** Navigation, controls, translations and explanatory context are in English; song excerpts remain in Spanish (owner clarification, 2026-12-05).
+
+## Accepted color defaults
+
+Owner accepted on 2026-12-05: dark background `#272220`, light background `#F1E8DA`, mascot body `#686462` with detail lines `#8C8581`. Keep original eyes and other character colors. The logo uses creamy ivory on dark and dark ink on cream. Brand rose `#DF9B96` remains the selected word-marker accent. The [background comparison](../../docs/design/references/README.md) is evidence of the selection; other background and mascot-layout proposals are not accepted.
 
 ## Working implications
 
@@ -36,7 +40,7 @@ The owner selected the **Short accent** song-activity mock with excerpt arrows o
 
 ## Song word emphasis
 
-Owner clarification, 2026-12-05: contextual translation starts off. While it is off, emphasize selected Spanish words according to the learner's level. Turning contextual translation on hides those highlights; turning it off restores them. Literal translation and context remain independent. The [word-highlight proposals](../../docs/design/references/README.md) demonstrate the interaction with fixed sample words; owner subsequently selected Pink edge geometry in brand rose `#DF9B96`; level-based selection rules remain unresolved. Song title and artist belong in the top bar beside the original logo symbol. See the latest selected refinement in the design reference index.
+Owner clarification, 2026-12-05: contextual translation starts off. When both translations are off, emphasize selected Spanish words according to the learner's level. Turning either translation on hides those highlights; turning it off restores them. Translation, Literal and Context are mutually exclusive: enabling one switches the other two off, and all may be off. Either translation hides word highlights; Context alone keeps them. The selected view persists between sentences. The [word-highlight proposals](../../docs/design/references/README.md) demonstrate the interaction with fixed sample words; owner subsequently selected Pink edge geometry in brand rose `#DF9B96`; level-based selection rules remain unresolved. Song title and artist belong in the top bar beside the original logo symbol. See the latest selected refinement in the design reference index.
 
 ## Word bubble interaction
 
