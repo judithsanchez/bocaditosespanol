@@ -1,0 +1,15 @@
+{
+  "provider": "unimorph",
+  "verifiedOn": "2026-12-04",
+  "localContractVersion": 1,
+  "transport": "LOCAL_TSV",
+  "operation": "Read pinned Spanish dataset",
+  "officialContract": "DOCUMENTED_TSV_AND_FEATURE_SCHEMA",
+  "openapi": "NOT_APPLICABLE_TO_DATASET",
+  "revision": "b9655efb0e5ce0f99809badaa7f4e93017ab8430",
+  "sources": [
+    "https://github.com/unimorph/unimorph/blob/master/versioning_guideline.md",
+    "https://github.com/unimorph/spa/tree/b9655efb0e5ce0f99809badaa7f4e93017ab8430"
+  ],
+  "scope": "Three nonblank TSV columns: lemma, form, feature bundle. Unknown feature tags remain native evidence. Dataset SHA-256 remains enforced independently of row validation."
+}

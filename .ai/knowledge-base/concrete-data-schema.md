@@ -1,6 +1,6 @@
 # Concrete dictionary and song schema
 
-**Runtime foundation — 2026-12-02:** canonical TypeScript/Zod contracts now live in [`lib/contracts`](../../lib/contracts) and are used by the [non-AI song coordinator](../../lib/pipelines/song/README.md). Original design paths re-export them. Prisma persistence remains future work; non-AI morphology provider integration is now implemented as described below.
+**Runtime foundation — 2026-12-02:** canonical TypeScript/Zod contracts now live in [`lib/contracts`](../../lib/contracts) and are used by the [non-AI song coordinator](../../lib/pipelines/song/README.md). Prisma persistence remains future work; non-AI morphology provider integration is now implemented as described below.
 
 **Earlier draft alignment, 2026-12-02:** [D39–D44](product-intent.md) are represented in the isolated schema/contracts and atlas. Topic availability, word minima and whole-lesson preparation are independent. See [alignment evidence](../tasks/backend-contract-alignment.md). No runtime integration, migration, provider execution or frontend design is included.
 
@@ -10,23 +10,31 @@ Current formal charts: [database design atlas](../../docs/design/database/README
 
 ## Morphology runtime boundary — verified 2026-12-04
 
-[Strict tool/report schemas](../../lib/contracts/morphology-contracts.ts) supply inferred runtime types. [Candidate projection](../../lib/linguistics/candidates.ts) selects only lexical identity/spelling, canonical grammar and programmatic provenance; raw evidence, song occurrences and unsupported configurations cannot pass this import boundary. Candidate coverage remains partial and does not satisfy dictionary meaning readiness. These candidates are transient until automatic identity/acceptance reconciliation and a validated dictionary writer exist; no mandatory manual gate was added.
+[Strict tool/report schemas](../../lib/contracts/morphology/README.md) supply inferred runtime types. [Candidate projection](../../lib/linguistics/candidates.ts) selects only lexical identity/spelling, canonical grammar and programmatic provenance; raw evidence, song occurrences and unsupported configurations cannot pass this import boundary. Candidate coverage remains partial and does not satisfy dictionary meaning readiness. These candidates are transient until automatic identity/acceptance reconciliation and a validated dictionary writer exist; no mandatory manual gate was added.
 
 The existing Prisma models already represent the retained lexical fields. Prisma CLI 7.10.1 validates the design; no models, migrations or client were generated into the runtime, and no database was connected. `FormAnalysis.grammar` continues to require `grammarSchema`; Prisma JSON alone cannot validate those nested linguistic fields. [Task and evidence](../tasks/morphology-contract-boundaries.md).
+
+## Contract organization — verified 2026-12-04
+
+The [contract file index](../../lib/contracts/README.md) lists focused schemas by domain, including each POS/feature, dictionary record, provider wire format, source request, lesson result and Claude accounting record. Types stay beside their schemas using Zod inference. Validation/projection helpers are separate. Eight monolithic modules were removed and consumers now import leaf modules. Payloads, acceptance rules and storage boundaries are unchanged. [Verification](../tasks/split-contract-schemas.md).
+
+## Provider contracts — verified 2026-12-04
+
+[All five provider contracts](../../lib/contracts/providers/README.md) now share one parent directory, raw schemas/inferred types and `upstream.json` provenance. Apertium and UniMorph validate raw tuples before mapping, retaining coverage/integrity checks. Kaikki/LRCLIB contracts moved into those folders. Anthropic reuses official SDK types and validates only consumed response/accounting fields; task-specific AI output validation remains separate. These are application-owned projections, not a claim that every provider publishes OpenAPI. [Sources](../research/provider-contract-sources.md), [implementation/checks](../tasks/provider-contracts.md).
 
 ## Artifacts and ownership
 
 | Artifact | Responsibility |
 | --- | --- |
 | [Prisma schema](../../docs/design/song-model/schema.prisma) | Combined dictionary/song tables, foreign keys, uniqueness, enums and deletion restrictions. The former dictionary placeholders are replaced. |
-| [Shared domain](../../docs/design/song-model/domain.ts) | Closed enums, coherent POS-specific grammatical analyses, feature states, accent-preserving keys and selection precedence. |
-| [Dictionary contracts](../../docs/design/song-model/dictionary-contracts.ts) | Strict source-free write snapshots, lexical-enrichment proposals and explicit student dictionary projection. |
-| [Song contracts](../../docs/design/song-model/contracts.ts) | Song metadata, separate automatic/owner operations, per-topic grammar results and student vocabulary/grammar projections. |
-| [Activity contracts](../../docs/design/song-model/activity-contracts.ts) | Original input, contextual results, translations, insights, independent word bindings/availability and explicit lesson outcomes; **memory only**. |
-| [Preparation contracts](../../docs/design/song-model/preparation-contracts.ts) | Separate source-free catalogue and selected-song requests, explicit grammar-filter matching and request/result correlation. |
-| [Topic catalogue](../../docs/design/song-model/topic-catalogue.ts) | The 69 accepted tracking predicates in twelve families. Schema support does not implement recognition. |
+| [Shared domain](../../lib/contracts/grammar/README.md) | Closed enums, coherent POS-specific grammatical analyses, feature states, accent-preserving keys and selection precedence. |
+| [Dictionary contracts](../../lib/contracts/dictionary/README.md) | Strict source-free write snapshots, lexical-enrichment proposals and explicit student dictionary projection. |
+| [Song contracts](../../lib/contracts/song/README.md) | Song metadata, separate automatic/owner operations, per-topic grammar results and student vocabulary/grammar projections. |
+| [Activity contracts](../../lib/contracts/activity/README.md) | Original input, contextual results, translations, insights, independent word bindings/availability and explicit lesson outcomes; **memory only**. |
+| [Preparation contracts](../../lib/contracts/preparation/README.md) | Separate source-free catalogue and selected-song requests, explicit grammar-filter matching and request/result correlation. |
+| [Topic catalogue](../../lib/contracts/topics/README.md) | The 69 accepted tracking predicates in twelve families. Schema support does not implement recognition. |
 
-The TypeScript files at the original `song-model` paths are compatibility re-exports of the canonical runtime contracts. Prisma remains in that design folder and covers both domains. UUID identities, normalized keys, source records, completion timestamps and acceptance decisions belong to application adapters, not unconstrained AI output. Frontend types are inferred from response schemas, not generated Prisma records.
+The canonical runtime contracts are under `lib/contracts`; the old design TypeScript re-exports were removed. Prisma remains in `docs/design/song-model` and covers both domains. UUID identities, normalized keys, source records, completion timestamps and acceptance decisions belong to application adapters, not unconstrained AI output. Frontend types are inferred from response schemas, not generated Prisma records.
 
 ## Persistent dictionary structure
 

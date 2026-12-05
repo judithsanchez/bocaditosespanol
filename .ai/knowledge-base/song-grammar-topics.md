@@ -2,7 +2,7 @@
 
 Drafted 2026-12-02. D33 accepts all twelve topic families below; commands remain excluded under D32. D34 accepts the **69 specific tracking topics**, their separate counts/rates and overlapping categories. Predicate implementation and linguistic validation remain open; this is not a validated detector or an exhaustive Spanish grammar taxonomy.
 
-Related: [song schema](song-schema.md), [design task](../tasks/database-model-design.md), [curriculum research](../research/spanish-grammar-topic-shortlist.md). The [typed catalogue](../../docs/design/song-model/topic-catalogue.ts) defines stable codes, labels, counting units and predicates. The isolated Prisma/Zod drafts now use this accepted tracking catalogue rather than the earlier three placeholder topics. No prompts, runtime stages or provider calls changed.
+Related: [song schema](song-schema.md), [design task](../tasks/database-model-design.md), [curriculum research](../research/spanish-grammar-topic-shortlist.md). The [typed catalogue](../../lib/contracts/topics/grammar-topic-catalogue.ts) defines stable codes, labels, counting units and predicates. The isolated Prisma/Zod drafts now use this accepted tracking catalogue rather than the earlier three placeholder topics. No prompts, runtime stages or provider calls changed.
 
 ## Summary
 

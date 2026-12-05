@@ -116,7 +116,7 @@ sequenceDiagram
     end
 ```
 
-Catalogue preparation and lesson preparation have separate requests in [preparation contracts](../song-model/preparation-contracts.ts). PREPARED catalogue results mean a counting scope and explicit topic statuses exist, not that all predicates succeeded. Source/segmentation failure cannot replace a valid profile with invented zeros. Publish a coherent snapshot atomically; do not mix denominators or analyzer versions across topics.
+Catalogue preparation and lesson preparation have separate requests in [preparation contracts](../../../lib/contracts/preparation/README.md). PREPARED catalogue results mean a counting scope and explicit topic statuses exist, not that all predicates succeeded. Source/segmentation failure cannot replace a valid profile with invented zeros. Publish a coherent snapshot atomically; do not mix denominators or analyzer versions across topics.
 
 The discovery helper matches only positive READY counts. An evaluated zero remains a valid summary result but is not a positive filter match. ALL/ANY is explicit in the backend contract; no frontend filter layout is selected. Missing/unresolved/unsupported/failed topics cannot satisfy filters.
 

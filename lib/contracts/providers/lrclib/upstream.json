@@ -1,0 +1,15 @@
+{
+  "provider": "lrclib",
+  "verifiedOn": "2026-12-04",
+  "localContractVersion": 1,
+  "transport": "HTTP JSON",
+  "operation": "GET /api/get/{id}",
+  "officialContract": "DOCUMENTED_RESPONSE_FIELDS",
+  "openapi": "NOT_FOUND_IN_INSPECTED_OFFICIAL_SOURCES",
+  "revision": "ffdfed4dd8288f9065f5562508c13705cbe0436c",
+  "sources": [
+    "https://lrclib.net/docs.txt",
+    "https://github.com/tranxuanthang/lrclib/tree/ffdfed4dd8288f9065f5562508c13705cbe0436c"
+  ],
+  "scope": "Only id, instrumental, plainLyrics and syncedLyrics. Additional metadata is stripped. Documentation and source-tree checks do not prove that no specification exists elsewhere."
+}

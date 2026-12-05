@@ -1,0 +1,15 @@
+{
+  "provider": "apertium",
+  "verifiedOn": "2026-12-04",
+  "localContractVersion": 1,
+  "transport": "HTTP JSON",
+  "operation": "GET /apy/analyze; lang=spa, modes=morph",
+  "officialContract": "HANDLER_AND_DOCUMENTATION",
+  "openapi": "NOT_FOUND_IN_INSPECTED_OFFICIAL_SOURCES",
+  "revision": "d9b02fbfb02fad4bbdcf6f7b43ae5d66ceee988e",
+  "sources": [
+    "https://wiki.apertium.org/wiki/Apertium-apy",
+    "https://github.com/apertium/apertium-apy/blob/d9b02fbfb02fad4bbdcf6f7b43ae5d66ceee988e/apertium_apy/handlers/analyze.py"
+  ],
+  "scope": "Raw two-string analysis tuples. Batch coverage, inserted separators and native tag parsing are application checks. Public-beta model version is not exposed; repository revision is reference evidence, not a server pin."
+}

@@ -6,6 +6,7 @@ Save reusable investigations here: external APIs, platform behavior, technical o
 
 | Investigation | Status | Last checked |
 | --- | --- | --- |
+| [External provider contracts](provider-contract-sources.md): OpenAPI availability, source formats and runtime validation | researched; uniform provider contracts implemented locally | 2026-12-04 |
 | [Kaikki Spanish dictionary](kaikki-spanish-dictionary.md): keyless access, sample probes, meaning-contract fit, raw import and licensing | scoped research complete; source adopted in automatic flow; raw-dump evaluation pending | 2026-12-04 |
 | [Database viewers](database-viewers.md): transient inspection versus row/SQL/schema exploration | local inspector implemented; database viewers recommended, not installed | 2026-12-04 |
 | [Lyric preparation](lyric-preparation.md): Pedro Navajas source comparison, unusual forms and pre-AI routing | conservative preparation implemented; automatic linguistic interpretation pending | 2026-12-03 |

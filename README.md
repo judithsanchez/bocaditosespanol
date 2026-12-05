@@ -5,7 +5,7 @@ Spanish-learning backend under refactor. The current flow prepares song lyrics, 
 ## Project structure
 
 - [`lib/pipelines/song`](lib/pipelines/song/README.md): source preparation, injected morphology/dictionary steps, catalogue/lesson planning and validated completion.
-- [`lib/contracts`](lib/contracts): canonical Zod schemas and inferred TypeScript types.
+- [`lib/contracts`](lib/contracts/README.md): canonical Zod schemas and inferred TypeScript types.
 - [`lib/linguistics`](lib/linguistics/README.md): Apertium, UniMorph and Kaikki adapters, conservative mapping and memory caches.
 - [`lib/ai`](lib/ai/README.md): direct Claude client and local usage accounting; not yet connected to the song pipeline.
 - [`tools/song-inspector`](tools/song-inspector/README.md): disposable searchable developer UI; source-bearing output stays in memory.
@@ -21,7 +21,11 @@ nvm use
 npm ci
 npm test -- --runInBand
 npm run typecheck
+npm run format:check
+npm run check:structure
 ```
+
+`npm run format` applies the pinned Prettier style to source, tests, scripts and root configuration; `npm run format:check` verifies it without changing files. Formatting excludes generated artifacts and private logs. `npm run check:structure` checks local documentation targets and contract import structure offline.
 
 Focused checks: `npm run test:song` and `npm run typecheck:song`. Tests use synthetic fixtures and require no live provider calls. There is no product web build or deployment command.
 
@@ -36,11 +40,11 @@ Open [Song lab](http://127.0.0.1:4318/). Source preparation, morphology and Kaik
 
 Only the Claude client requires the private API key described in [.env.example](.env.example). The inspector does not use that key. `npm run ai:stats` reads the content-free local usage ledger; logs and public morphology downloads remain ignored by Git.
 
-## Validation and cleanup
+## Validation
 
 The [obsolete-project cleanup](.ai/tasks/remove-obsolete-project.md) records current checks and the recovery anchor. The old Gemini steps, JSON services/data, token models and memory-bank diagrams have been removed. They were disconnected from the new processing flow. Current contracts, Prisma design, Claude client, source adapters and inspector remain.
 
-Earlier validation results are dated evidence in the task records, not current failures. Current validation: **145 tests / 12 suites pass with network denied; strict typecheck passes.** The pre-cleanup baseline was 178 tests / 19 suites. Seven suites containing 33 tests belonged solely to the removed implementation and were retired with it.
+Earlier validation results are dated evidence in the task records, not current failures. Current validation: **242 tests / 16 suites pass with network denied; strict typecheck, formatting and structural checks pass.** Historical results and retired-test counts belong to the linked task records.
 
 ## Hosting
 

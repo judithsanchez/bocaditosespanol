@@ -6,7 +6,7 @@
 
 Drafted 2026-12-02 for the [database workshop](../tasks/database-model-design.md). D26 accepts separate persistence/validation/frontend contracts; D27 adds title, artists, grammar frequencies and selected vocabulary associations. D28 accepts counting repeated passages once; D29 accepts both counts and a rate per 100 retained words; D30 accepts matching words while ignoring capitalization and extra whitespace. D31 accepts ordered artist credits without main/featured roles. Remaining field details are concrete draft defaults, not a deployed schema or fully finalized contract.
 
-Artifacts: [Prisma draft](../../docs/design/song-model/schema.prisma) and [canonical Zod/TypeScript contracts](../../lib/contracts/contracts.ts), also available through the old design re-export. The new non-AI coordinator uses these contracts; no dependency installation, generated client, migration or provider call is included. The dictionary placeholders have now been replaced in the combined [concrete data schema](concrete-data-schema.md). No project dependency was added; the CLI was obtained in a temporary npm cache for validation.
+Artifacts: [Prisma draft](../../docs/design/song-model/schema.prisma) and [canonical Zod/TypeScript contracts](../../lib/contracts/song/README.md). The new non-AI coordinator uses these contracts; no dependency installation, generated client, migration or provider call is included. The dictionary placeholders have now been replaced in the combined [concrete data schema](concrete-data-schema.md). No project dependency was added; the CLI was obtained in a temporary npm cache for validation.
 
 ## Structure
 

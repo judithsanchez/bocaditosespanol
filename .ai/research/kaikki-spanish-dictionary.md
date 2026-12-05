@@ -53,7 +53,7 @@ All 12 successful responses lacked an entry-level `translations` array. English 
 
 [Wiktextract documentation](https://github.com/tatuylonen/wiktextract) describes optional senses, forms, translations, qualifiers and links. Tags are extensible; sense IDs are collected source identifiers, not a promised stable application identity. The extractor's MIT software licence does not license the dictionary content.
 
-The current [sense contract](../../lib/contracts/dictionary-contracts.ts) requires `englishTranslations`; the [design](../knowledge-base/concrete-data-schema.md) explicitly excludes definitions/examples. My earlier conversational recommendation was too broad: **an English gloss is not automatically an acceptable English translation equivalent**. Successful Zod validation cannot prove that distinction.
+The current [sense contract](../../lib/contracts/dictionary/README.md) requires `englishTranslations`; the [design](../knowledge-base/concrete-data-schema.md) explicitly excludes definitions/examples. My earlier conversational recommendation was too broad: **an English gloss is not automatically an acceptable English translation equivalent**. Successful Zod validation cannot prove that distinction.
 
 | Source evidence | Proposed handling; not implemented |
 | --- | --- |

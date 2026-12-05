@@ -6,7 +6,7 @@ The current library entry point lives under `lib/pipelines/song`, exported as `s
 
 Prepare catalogue facts ahead of discovery and prepare excerpt lessons on demand, requesting only missing work. Keep every agreed enrichment, original context, truthful availability and independent topic results. The [implementation goal](../../../.ai/tasks/non-ai-orchestrator.md) records acceptance and verification.
 
-No AI, database, filesystem, logger or network client is imported by these steps. Callers supply source text, segmentation policy, accepted dictionary snapshots, recognizer results and an optional morphology analyzer port. No lyrics, excerpts, translations, contextual insights or occurrence positions are persisted. The code offers no browser-storage exception. Source-bearing objects, memory keys and errors must not be serialized by the future host or provider adapter.
+No AI, database, filesystem, logger or network client is imported by these steps. Callers supply source text, segmentation policy, accepted dictionary snapshots, recognizer results and optional morphology and dictionary provider ports. No lyrics, excerpts, translations, contextual insights or occurrence positions are persisted. The code offers no browser-storage exception. Source-bearing objects, memory keys and errors must not be serialized by the future host or provider adapter.
 
 ## Processing flow
 
@@ -16,6 +16,8 @@ flowchart TD
     D[Accepted dictionary snapshot] --> W[Reuse facts and plan missing work]
     P --> M[Optional injected morphology: all lexical alternatives]
     M --> Q[Validate coverage and project source-free candidates]
+    Q --> K[Optional Kaikki evidence for forms and discovered lemmas]
+    K --> L[Validate dictionary seed coverage]
     P --> W
     W --> C[Catalogue plan: contextual recognition and dictionary gaps]
     C --> G[Validate recognizer coverage and aggregate independent topics]
@@ -25,7 +27,7 @@ flowchart TD
     V --> R[Assemble ready lesson with independent word availability]
 ```
 
-The non-AI morphology producer is implemented through an injected analyzer. Contextual topic recognition, meanings and AI producers for pending work remain unimplemented. The backend does not equate a plan with a ready lesson or claim that having 69 topic codes implements 69 detectors.
+The non-AI morphology producer is implemented through an injected analyzer. Contextual topic recognition, accepted dictionary publication and AI producers for pending work remain unimplemented. Independent Kaikki lexical evidence is available. The backend does not equate a plan with a ready lesson or claim that having 69 topic codes implements 69 detectors.
 
 ## Steps and contracts
 
@@ -42,7 +44,7 @@ The non-AI morphology producer is implemented through an injected analyzer. Cont
 | `MemoryWorkCache` | Bound successful results by entries/serialized bytes, clone reads/writes, share in-flight work, bypass reuse on fresh runs and isolate caller cancellation. Count cancelled work against concurrency until it actually settles. |
 | `SongOrchestrator` | Coordinate source reuse, catalogue and lesson plans, immutable completion handles, per-word readiness, result validation and memory-only completed-lesson reuse. |
 
-Canonical Zod/TypeScript contracts now live in [`lib/contracts`](../../contracts). The original `docs/design/song-model/*.ts` locations re-export them for compatibility. Prisma remains a design schema; no migration/client or persistent writer was introduced.
+Canonical Zod/TypeScript contracts now live in [`lib/contracts`](../../contracts). Prisma remains a design schema; no migration/client or persistent writer was introduced.
 
 ## Source and counting policy
 
@@ -108,15 +110,13 @@ npm run test:song
 npm run typecheck:song
 ```
 
-On 2026-12-03, all 78 tests in seven suites passed with network access denied, and the focused TypeScript check passed. Tests use synthetic text and dictionary entries; no saved song lyrics, live services or paid AI. Coverage includes source offsets/marked forms, LRCLIB adaptation, foreign/vocal routing, dictionary alternatives, missing-work deduplication, counting/topic coverage, excerpt selection, validated batch retries, word readiness, immutable plans, cache bounds and cancellation.
+Tests use synthetic text and dictionary entries; no saved song lyrics, live services or paid AI. Coverage includes source offsets/marked forms, LRCLIB adaptation, foreign/vocal routing, dictionary alternatives, missing-work deduplication, counting/topic coverage, excerpt selection, validated batch retries, word readiness, immutable plans, cache bounds and cancellation.
 
-For coverage, run `npm run test:song -- --coverage --collectCoverageFrom='lib/pipelines/song/*.ts' --coverageDirectory=logs/song-test-coverage`; output stays in the ignored logs directory. Full retained checks after the 2026-12-04 cleanup: 145 tests / 12 suites pass offline and strict typecheck passes. The seven obsolete suites (33 tests) were removed with their disconnected implementation; current song/morphology/inspector coverage remains.
+For coverage, run `npm run test:song -- --coverage --collectCoverageFrom='lib/pipelines/song/*.ts' --coverageDirectory=logs/song-test-coverage`; output stays in the ignored logs directory. See the [project README](../../../README.md#validation) for current full-suite results. Historical baselines are retained in the linked task records.
 
-Earlier evidence: 103 inline orchestration checks and 70 additional preparation checks passed. The selected Pedro Navajas record also passed source/work planning in memory, without a saved lyric fixture. See the [preparation task](../../../.ai/tasks/pedro-navajas-preparation.md).
+Historical preparation measurements and checks are recorded in the [preparation task](../../../.ai/tasks/pedro-navajas-preparation.md).
 
-Still required: network source retrieval, evaluated segmentation/language/linguistic recognizers, lexical evidence reconciliation, Prisma writers, provider-compatible schemas/prompts and actual AI adapters. The prepared source is not a ready linguistic analysis or lesson. Measure requests, tokens, retry rate, quality and latency before claiming savings.
-
-2026-12-04 follow-up: full repository checks now pass (114 tests including inspector cases; zero TypeScript errors). See [core fixes](../../../.ai/tasks/remaining-core-checks.md) and the disposable [song inspector](../../../tools/song-inspector/README.md). Earlier failed counts above remain historical evidence.
+Still required for production: source ingestion, evaluated segmentation/language/linguistic recognizers, lexical evidence reconciliation, Prisma writers, provider-compatible schemas/prompts and actual AI adapters. The prepared source is not a ready linguistic analysis or lesson. Measure requests, tokens, retry rate, quality and latency before claiming savings.
 
 ## Automatic dictionary evidence — 2026-12-04
 

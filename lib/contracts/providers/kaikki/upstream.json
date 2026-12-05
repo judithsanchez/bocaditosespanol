@@ -1,0 +1,16 @@
+{
+  "provider": "kaikki",
+  "verifiedOn": "2026-12-04",
+  "localContractVersion": 1,
+  "transport": "HTTP JSONL",
+  "operation": "Spanish word records from English Wiktionary extraction",
+  "officialContract": "ENGLISH_EDITION_TYPEDDICT_AND_FIELD_MAPPING",
+  "openapi": "NO_VERIFIED_OPENAPI_FOR_THIS_FEED",
+  "revision": null,
+  "sources": [
+    "https://github.com/tatuylonen/wiktextract/blob/master/README.md",
+    "https://github.com/tatuylonen/wiktextract/blob/master/src/wiktextract/extractor/en/type_utils.py",
+    "https://kaikki.org/dictionary/errors/mapping/index.html"
+  ],
+  "scope": "English-edition extraction has TypedDict definitions and field documentation; JSON schemas for other Wiktionary editions are not interchangeable. Local raw schemas retain only consumed fields. Runtime record hashes/timestamps remain provenance; this reference is not an upstream version pin."
+}

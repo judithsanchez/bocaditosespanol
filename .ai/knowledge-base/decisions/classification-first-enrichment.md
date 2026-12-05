@@ -81,4 +81,4 @@ Scope clarification D24 (2026-12-02): display whole-sentence literal/natural tra
 
 ## Concrete contract follow-up — 2026-12-02
 
-The [completed schema draft](../concrete-data-schema.md) defines POS/feature states, lexical candidates, occurrence coverage, source-free dictionary writes and frontend projections, with a responsibility map for the existing grammar pass. The schemas now live in `lib/contracts`; old design TypeScript paths re-export them. Contextual AI calls and accepted dictionary publication remain pending. Provider encoding, lexical reconciliation and detector accuracy are not established by schema validation.
+The [completed schema draft](../concrete-data-schema.md) defines POS/feature states, lexical candidates, occurrence coverage, source-free dictionary writes and frontend projections, with a responsibility map for the existing grammar pass. The schemas now live in `lib/contracts`; the old design TypeScript re-exports have been removed. Contextual AI calls and accepted dictionary publication remain pending. Provider encoding, lexical reconciliation and detector accuracy are not established by schema validation.

@@ -16,6 +16,8 @@ Use this folder for durable project facts, decisions, constraints, and focused t
 
 - [Hosting](hosting.md): production paused and automatic Git deployments disconnected on 2026-11-30, with recovery guidance.
 
+- [External provider contracts](../../lib/contracts/providers/README.md): raw validation and upstream contract sources for all five integrations, verified 2026-12-04.
+- [Contract file index](../../lib/contracts/README.md): focused Zod schemas and colocated inferred types, verified 2026-12-04.
 - [Architecture](architecture.md): code responsibilities and read/write flows.
 - [Content orchestrator](orchestrator.md): current non-AI catalogue/lesson flow, adopted lexical enrichment and pending contextual AI integration.
 - [Data relationships](data-model.md): content, sentences, words, senses, and confirmed vocabulary and language scope.
@@ -26,7 +28,7 @@ Use this folder for durable project facts, decisions, constraints, and focused t
 - [Non-AI morphology runtime](../../lib/linguistics/README.md): Apertium-first discovery, UniMorph lemma/POS expansion and reverse fallback in the inspector, verified 2026-12-04; proposals only, no contextual selection or dictionary publishing.
 - Grammar sources (Apertium/UniMorph integrated for development; Kaikki adopted in automatic non-AI enrichment; other candidates investigated only): [Apertium](dependencies/apertium.md), [UniMorph](dependencies/unimorph.md), [conjugator](dependencies/conjugator.md), [Kaikki/Wiktionary](dependencies/kaikki.md), [FreeLing](dependencies/freeling.md), [spaCy](dependencies/spacy.md), [Verbix](dependencies/verbix.md). See the [comparison and executed probes](../research/spanish-morphology-tools.md).
 - [Features](features.md): behavior present in source and practical limitations.
-- [Development](development.md): setup prerequisites, commands, and validation baseline.
+- [Development](development.md): setup prerequisites, repeatable formatting/structural checks, offline regression tests and validation baseline.
 - [Temporary song inspector](../../tools/song-inspector/README.md): one searchable transient word list with automatic morphology and dictionary enrichment; verified 2026-12-04.
 - [Lyric retention decision](decisions/lyric-retention.md): owner-selected excerpts and browser-local cache eligibility, song-linked vocabulary data, and no learner progress saving.
 - [Contextual word-processing decision](decisions/contextual-word-processing.md): original word, containing sentence and target occurrence are standard analysis inputs; only independent lexical facts enter persistent dictionary storage.

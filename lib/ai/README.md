@@ -1,6 +1,6 @@
 # Claude requests and local accounting
 
-Verified locally on 2026-12-02. Direct Messages SDK installed; no live request made. The song orchestrator still needs its prompts and provider adapter connected.
+Current implementation, verified offline on 2026-12-04. The direct Messages SDK and content-free accounting are implemented. The song orchestrator still needs its prompts and provider adapter connected.
 
 ## Commands
 
@@ -35,10 +35,14 @@ Other keys/projects, Console activity, purchases and credit expiration are outsi
 
 `usage.ts` stores an explicit dated rate card for standard direct requests. Supported cache TTL splits and US inference adjustments are included. Unsupported models, tiers, geographies and extra service charges remain unknown. Recheck rates before changing models; keep historic event estimates unchanged and record the new price version for new requests. Caching is measured when used, not enabled automatically.
 
-## Dependency and verification notes
+## Dependencies and verification
 
-Installed `@anthropic-ai/sdk` 1.16.0; npm selected Zod 3.25.76 within the existing range. `standardwebhooks` is overridden to 1.3.0, within the SDK's supported range, to avoid 1.4.1's vulnerable Ed25519 dependency. Webhooks are not used. Revisit the override when upgrading the SDK.
+The exact SDK version and development tools are pinned in [package.json](../../package.json) and `package-lock.json`. The `standardwebhooks` override remains 1.3.0; its original rationale and dated audit findings are in the [setup task](../../.ai/tasks/claude-usage-tracking.md). Webhooks are not used.
 
-Focused strict compilation and 46 inline accounting/client checks passed with network denied. All 103 prior non-AI checks passed with the resolved dependencies. Existing Jest results remain 26 passed / 7 failed; all 29 baseline TypeScript diagnostics remain unchanged. Audit reports nine existing vulnerabilities; no newly introduced SDK dependency appears in the final audit. Live auth, API billing accuracy, linguistic quality and webhook behavior remain unverified.
+Run `npm test -- --runInBand lib/ai` for repeatable usage projection, pricing, ledger integrity, credit-estimation and tracked-client checks. Request tests replace only the SDK transport and use synthetic responses and temporary ledgers. A CLI regression test copies source into a fresh temporary workspace and compiles/runs the real stats command with an empty ledger. No test calls Claude or reads the user's ledger. Full validation commands/results live in the [project README](../../README.md#validation). Live billing accuracy and linguistic output quality remain unverified.
 
-See the [task record](../../.ai/tasks/claude-usage-tracking.md) and [source findings](../../.ai/research/claude-api-accounting.md).
+## Provider contracts — 2026-12-04
+
+[Anthropic contracts](../contracts/providers/anthropic/README.md) expose official pinned SDK request/response types and Zod projections for the consumed response envelope, cache metadata and usage counters. The tracked client validates the envelope before task-output validation; malformed usage leaves cost unknown. Wrong-shaped cache/tool metadata is rejected, and future numeric service-tool counters still suppress unsupported pricing. Unknown response fields are stripped from the accounting projection; the original SDK message remains transient input to the caller's required output validator. The ledger still receives only its existing numeric/allowlisted metadata. No AI song-analysis integration or live request was added.
+
+The official SDK repository exposes a generated OpenAPI mock specification. We record its source/revision but consume full API types through SDK 1.16.0 rather than maintaining a second generated client. See [source evidence](../../.ai/research/provider-contract-sources.md). Upstream verification is in the [provider-contract task](../../.ai/tasks/provider-contracts.md).

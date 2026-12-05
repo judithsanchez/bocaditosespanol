@@ -10,4 +10,4 @@ export * from './LessonAnalysisAccumulator';
 export * from './lrclib';
 export * from './tokenization';
 
-export {analyzeMorphology, type MorphologyAnalyzer} from './morphology';
+export { analyzeMorphology, type MorphologyAnalyzer } from './morphology';
