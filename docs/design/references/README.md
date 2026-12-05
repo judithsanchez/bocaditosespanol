@@ -27,7 +27,7 @@ Current palette values in the mock: background `#272220`, text `#FAEFDC`, keys `
 
 ## Latest header alignment
 
-[Right-aligned song credit](2026-12-05/song-right-aligned-bar.html) · [editable source](2026-12-05/song-right-aligned-bar.fragment.html). Owner-requested follow-up: title and artist align to the right edge of the top bar; the original logo symbol stays left. Retains the selected brand rose Pink edge treatment and reading interactions.
+[Right-aligned song credit](2026-12-05/song-right-aligned-bar.html) · [editable source](2026-12-05/song-right-aligned-bar.fragment.html). Owner-approved current baseline (2026-12-05, commit/push requested): title and artist align to the right edge of the top bar; the original logo symbol stays left. Retains the selected brand rose Pink edge treatment and reading interactions.
 
 ## Latest selected refinement
 
