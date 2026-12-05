@@ -35,6 +35,8 @@ This approves a design direction, not production implementation or universal vie
 
 ## Further explorations — historical and alternatives
 
+- [Pink offset marker alternatives](2026-12-05/song-pink-markers.html) · [editable source](2026-12-05/song-pink-markers.fragment.html). Following rejection of the brown contrast revision: Dusty rose covers the lower third, Pink edge puts brighter pink mostly beneath the letters, and Berry wash uses a darker pink behind more of the word. All retain uneven offset geometry and ivory lettering. Computed stroke colors/positions and translation toggle interactions checked for all three. No pink treatment selected yet.
+
 - [Offset marker contrast refinement](2026-12-05/song-offset-contrast.html) · [editable source](2026-12-05/song-offset-contrast.fragment.html). Owner prefers the offset marker shape and requested more readable contrast. Ivory text `#FAEFDC` over darker strokes `#65483F` and `#59483C` yields calculated contrast ratios 7.23:1 and 7.63:1. Offset geometry and translation visibility behavior retained. 390px rendering inspected. This color refinement awaits visual review; ratios are focused color checks, not an accessibility audit.
 
 - [Offset marker highlight](2026-12-05/song-offset-highlight.html) · [editable source](2026-12-05/song-offset-highlight.fragment.html). Revises Soft wash into a deliberately uneven stroke covering the lower portion of the word, shifted right with slightly varied angles. Text stays above the stroke. Translation still removes the highlight. 390px rendering inspected and translation-off/on marker visibility checked. Fine underline and Warm ink remain available for comparison; offset treatment awaits owner selection.
