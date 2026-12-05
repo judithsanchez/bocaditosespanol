@@ -4,7 +4,7 @@ Task files are the source of truth for work status. This board is a small naviga
 
 | Task | Status | Purpose |
 | --- | --- | --- |
-| [Contextual identity comparison](contextual-identity-comparison.md) | in-progress | Contextual contracts and three-model round-1 comparison |
+| [Contextual identity comparison](contextual-identity-comparison.md) | done | Contextual contracts and three-model round-1 comparison |
 | [Identity routing correction](identity-routing-fix.md) | done | Preserve compound analyses and exclude reviewed English occurrences |
 | [Lexical AI stages](lexical-ai-stages.md) | done | Two-stage contracts, prompts and three-token preview |
 | [Clarification counts](clarification-counts.md) | done | Reconcile source evidence before counting work |

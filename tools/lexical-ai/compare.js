@@ -112,6 +112,6 @@ async function refresh() {
 	} catch {
 		document.getElementById('status').textContent = 'Comparison server unavailable';
 	}
-	setTimeout(refresh, 3000);
+	if (!current || !['finished', 'failed'].includes(current.state)) setTimeout(refresh, 3000);
 }
 refresh();

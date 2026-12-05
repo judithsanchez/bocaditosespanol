@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 branch: master
 updated: 2026-12-05
 ---
@@ -12,20 +12,20 @@ Add original sentences to round 1, strict schemas/types/prompts and per-occurren
 ## Done when
 - [x] Round-1 v2 context and occurrence contracts, prompt and validators implemented.
 - [x] Comparison runner and side-by-side word/context UI prepared.
-- [ ] Checks pass; source committed and pushed before any AI execution.
-- [ ] Three attempts finish and actual outcomes/metrics are visible.
+- [x] Checks pass; source committed and pushed before any AI execution.
+- [x] Three attempts finish and actual outcomes/metrics are visible.
 
 ## Current checkpoint
-Preparation-only server freezes inputs; /run enforces clean pushed master. No AI has run yet.
+All three models completed and passed strict schema/reference validation for the identical 18-word, 47-occurrence snapshot. Comparison remains in memory on port 4323; no dictionary acceptance or followup analysis executed.
 
 ## Next step
-Review changes, commit/push, launch one authorized comparison and inspect actual outputs.
+Owner reviews model differences before accepting identities or running non-AI followups. Stopping the server loses the transient comparison; refreshing does not rerun it.
 
 ## Verification
-Typecheck passed after contextual contract changes. Remaining preflight checks and live results pending. No tests requested or run.
+Typecheck, formatting, structural and staged-diff checks passed before commit. Native structured output and semantic validation passed for all three live runs. No tests run. Sonnet: 35.147s, estimated USD 0.081292; Opus: 68.316s, USD 0.191384; Codex: 89.630s, subscription dollar charge unavailable. API total USD 0.272676. Different CLI envelope/effort means this is not a controlled model-only benchmark.
 
 ## Knowledge impact
 [Two-stage workflow](../knowledge-base/lexical-ai-workflow.md) now requires context only in round 1; round 2 remains lexical and context-free.
 
 ## Delivery
-Commit/push pending before execution.
+Execution revision a8dec59 was committed and pushed to origin/master before POST /run. Comparison content remains transient and is never committed. Post-run documentation and stable completed-view polling follow separately.
