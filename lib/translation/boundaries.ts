@@ -3,7 +3,7 @@ import { adminTranslationRunSchema } from '../contracts/translation/admin-run';
 import { userTranslationResultSchema } from '../contracts/translation/user-result';
 import { userTranslationCacheSchema } from '../contracts/translation/user-cache';
 
-/** Validate both records together before a future append-only admin write. Not authorization. */
+/** Validate both records together before an append-only admin write. Not authorization. */
 export function validateAdminTranslationWrite(sourceValue: unknown, runValue: unknown) {
 	const source = adminLyricRevisionSchema.parse(sourceValue);
 	const run = adminTranslationRunSchema.parse(runValue);
@@ -25,7 +25,7 @@ export function projectUserTranslation(value: unknown) {
 /** Pure cache projection; host supplies policy and browser storage. */
 export function createUserTranslationCache(value: unknown, cachedAt: string, expiresAt: string) {
 	return userTranslationCacheSchema.parse({
-		cacheVersion: 1,
+		cacheVersion: 2,
 		cachedAt,
 		expiresAt,
 		result: projectUserTranslation(value),

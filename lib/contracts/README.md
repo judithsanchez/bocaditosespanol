@@ -4,6 +4,7 @@ Canonical Zod validation schemas and TypeScript types, organized by domain. Each
 
 | Folder | Contents | Start here |
 | --- | --- | --- |
+| [api/](api/README.md) | Read-only HTTP routes, validation, pagination and UI response contracts | [routes.ts](api/routes.ts) |
 | [providers/](providers/README.md) | Raw contracts and upstream references for Apertium, UniMorph, LRCLIB, Kaikki, ELELex and Anthropic | [Provider file index](providers/README.md) |
 | [shared/](shared/README.md) | Shared primitives, state enums and lexical keys | [assessment.ts](shared/assessment.ts) |
 | [grammar/](grammar/README.md) | Parts of speech and coherent grammatical analyses | [grammar.ts](grammar/grammar.ts) |

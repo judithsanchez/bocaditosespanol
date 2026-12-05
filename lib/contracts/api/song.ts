@@ -1,0 +1,43 @@
+import { searchTextSchema } from './search-text';
+import { storedWordSelectionSchema } from '../song/stored-word-selection';
+import { z } from 'zod';
+import { pageQuerySchema, pageSchema } from './pagination';
+import { songResponseSchema } from '../song/song-response';
+import { grammarTopicCodeSchema } from '../song/grammar-topic-code';
+import { songResponseArtistsSchema } from '../song/response-artist';
+export const songListQuerySchema = pageQuerySchema
+	.extend({
+		q: searchTextSchema.optional(),
+		topic: grammarTopicCodeSchema.optional(),
+		artistId: z.string().uuid().optional(),
+	})
+	.strict();
+export const songCardSchema = songResponseSchema.pick({
+	id: true,
+	title: true,
+	youtubeVideoId: true,
+	artists: true,
+});
+export const songPageSchema = pageSchema(songCardSchema);
+export const adminSongSchema = z
+	.object({
+		id: z.string().uuid(),
+		title: z.string(),
+		youtubeVideoId: z.string().nullable(),
+		lrclibRecordId: z.number().int().nullable(),
+		artists: z.array(songResponseArtistsSchema),
+		createdAt: z.string().datetime(),
+		updatedAt: z.string().datetime(),
+		catalogueReady: z.boolean(),
+		sourceRevisionCount: z.number().int().nonnegative(),
+	})
+	.strict();
+export const adminSongPageSchema = pageSchema(adminSongSchema);
+export type SongListQuery = z.infer<typeof songListQuerySchema>;
+
+export const songDetailSchema = songResponseSchema.omit({ vocabulary: true });
+export const vocabularyPageSchema = pageSchema(songResponseSchema.shape.vocabulary.element);
+
+export const artistPageSchema = pageSchema(songResponseArtistsSchema);
+
+export const adminVocabularyPageSchema = pageSchema(storedWordSelectionSchema);

@@ -5,6 +5,7 @@ export const sentenceTranslationSchema = z
 		sentenceId: z.string(),
 		contextualTranslation: z.string().nullable(),
 		literalTranslation: z.string().nullable(),
+		contextExplanation: z.string().min(1).max(600).nullable(),
 		reviewFlags: z.array(translationReviewFlagSchema),
 	})
 	.strict();

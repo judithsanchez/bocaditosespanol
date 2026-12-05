@@ -203,9 +203,10 @@ async function run(request) {
 			if (!res.ok) throw Error('SOURCE_UNAVAILABLE');
 			const text = await res.text();
 			if (text.length > 2000000) throw Error('SOURCE_TOO_LARGE');
-			const record = JSON.parse(text);
+			const record = worker.catalogueRecordSchema.parse(JSON.parse(text));
 			if (record.id !== request.recordId) throw Error('SOURCE_MISMATCH');
 			source = worker.lrclibSourceInput(record).source;
+			await new worker.LrclibSongRepository(database.client).save(record);
 		}
 		const routed = await require('./routing.cjs').route(source);
 		state.routing = routed.decisions;

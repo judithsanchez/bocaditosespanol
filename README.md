@@ -6,12 +6,13 @@ Spanish-learning backend under refactor. The current flow prepares song lyrics, 
 
 - [`frontend`](frontend/README.md): mock-backed song catalogue and approved Dark/Cream sentence activity.
 - [`lib/pipelines/song`](lib/pipelines/song/README.md): source preparation, injected morphology/dictionary steps, catalogue/lesson planning and validated completion.
+- [`lib/api`](lib/api/README.md): local learner/admin database reads, generated OpenAPI and typed UI clients.
 - [`lib/contracts`](lib/contracts/README.md): canonical Zod schemas and inferred TypeScript types.
 - [`lib/linguistics`](lib/linguistics/README.md): Apertium, UniMorph and Kaikki adapters, conservative mapping and memory caches.
 - [`lib/ai`](lib/ai/README.md): direct Claude client and local usage accounting; not yet connected to the song pipeline.
 - [`tools/song-inspector`](tools/song-inspector/README.md): disposable searchable developer UI; source-bearing output stays in memory.
 - [Official UI baseline](docs/design/ui/README.md): CSS tokens, original assets, approved mockups and frontend specification.
-- [`docs/design/database`](docs/design/database/README.md): current PostgreSQL/Prisma design and diagrams; not a deployed database.
+- [`docs/design/database`](docs/design/database/README.md): PostgreSQL/Prisma design diagrams; the runtime schema is in `prisma/`.
 - [Product intent](.ai/knowledge-base/product-intent.md), [knowledge base](.ai/knowledge-base/README.md), [tasks](.ai/tasks/README.md) and [research](.ai/research/README.md): decisions, implementation evidence and remaining work.
 
 ## Development
@@ -59,6 +60,14 @@ Validated AI checkpoints and successful dictionary lookups are reused privately 
 ## Local AI translation previews
 
 The [temporary comparison guide](tools/translation-comparison/README.md) describes direct API and ChatGPT-authenticated Codex runs. See the [admin preview decision](.ai/knowledge-base/local-ai-preview.md) for the intended panel workflow. The comparison works locally; an admin Run button and song-orchestrator integration are not implemented. Starting a runner consumes model usage; viewing existing results does not.
+
+## Saved admin translations
+
+`npm run translate:admin -- 25101990` runs Astra 6.2 low with enforced structured output and saves the exact lyrics, natural/literal English and optional sentence explanations in admin-only PostgreSQL history. See the [admin runner guide](tools/admin-translation/README.md). This is independent of token processing and user/API translations.
+
+## Read database data from the UI
+
+Run `npm run api:read` for learner-safe reads on loopback 4327 and `npm run api:admin` for admin reads on loopback 4328. The [API guide](lib/api/README.md) lists every resource, pagination rules, generated OpenAPI and typed client examples. Reads never run AI or update the database. Saved full lyrics/translations are available only through the local admin listener; the current learner frontend remains mock-backed. No login or production authentication is added.
 
 ## Validation
 

@@ -8,7 +8,7 @@ export const translationRunMetadataSchema = z
 		model: z.string().min(1),
 		effort: z.string().min(1).nullable(),
 		promptVersion: z.string().min(1),
-		schemaVersion: z.literal('translation-v1'),
+		schemaVersion: z.literal('translation-v2'),
 		createdAt: z.string().datetime(),
 		durationMs: z.number().int().nonnegative(),
 		usage: z

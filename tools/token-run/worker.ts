@@ -12,3 +12,6 @@ export { tokenRunResultSchema } from '../../lib/contracts/token-run/result';
 export { processTokensWithDictionary } from '../../lib/pipelines/token-run/persistent';
 export { createDictionaryClient } from '../../lib/database/client';
 export { DictionaryRepository } from '../../lib/database/DictionaryRepository';
+
+export { LrclibSongRepository } from '../../lib/database/LrclibSongRepository';
+export { catalogueRecordSchema } from '../../lib/contracts/providers/lrclib/raw/catalogue-record';

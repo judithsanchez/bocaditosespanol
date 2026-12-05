@@ -19,10 +19,13 @@
     "db:stop": "node scripts/local-db.cjs stop",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
+    "translate:admin": "node tools/admin-translation/run.cjs",
     "dev": "vite --config vite.config.mts",
     "build": "npm run typecheck:frontend && vite build --config vite.config.mts",
     "preview": "vite preview --config vite.config.mts",
-    "typecheck:frontend": "tsc --project tsconfig.frontend.json"
+    "typecheck:frontend": "tsc --project tsconfig.frontend.json",
+    "api:read": "node tools/read-api/run.cjs",
+    "api:admin": "node tools/read-api/run.cjs --admin"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.16.0",
@@ -30,7 +33,8 @@
     "@prisma/client": "7.10.1",
     "franc-min": "^6.2.0",
     "pg": "8.23.1",
-    "zod": "^3.24.2"
+    "zod": "^3.24.2",
+    "zod-to-json-schema": "3.25.2"
   },
   "devDependencies": {
     "@types/node": "^20",

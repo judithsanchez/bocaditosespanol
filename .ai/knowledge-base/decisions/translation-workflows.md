@@ -30,3 +30,11 @@ Learner excerpt display, no saved learner progress and independent dictionary ru
 Implementation work: design separate admin run/source contracts and Prisma models, authenticated admin access and serialization boundaries, local runner integration, and user browser-cache policy. Keep runtime validation shared for translation shape while separating storage projections by audience.
 
 Related: [storage](../storage.md), [local admin tooling](../local-ai-preview.md), [historical retention decision](lyric-retention.md), [orchestrator](../orchestrator.md).
+
+## Local implementation — 2026-12-05
+
+The [admin translation CLI](../../../tools/admin-translation/README.md) now uses Astra 6.2 low with native structured outputs and writes immutable source revisions plus append-only run snapshots to local PostgreSQL. Shared translation-v2 output adds nullable useful sentence explanations, distinct from input context and uncertainty flags. User/API shape shares the field; browser cache envelope is version 2. User endpoints/storage and deployed admin authentication remain future work. The original implementation-pending statements above describe the decision date, not current local capabilities.
+
+Verified 2026-12-05: native translation-v2 Astra low run persisted and read back for all 76 sentences, including 30 contextExplanation values. Six uncertainty flags keep the run NEEDS_REVIEW; neither translation is missing. Admin snapshots fail the user response contract. See [completed task](../../tasks/admin-translation-explanations.md).
+
+The [local read API](../../../lib/api/README.md), verified 2026-12-05, now exposes revision/run history and paginated saved activity on a separate loopback admin listener. Learner reads have no route to this history. No public authentication, login or learner translation endpoint was added.

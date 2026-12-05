@@ -192,7 +192,8 @@ enum GrammarTopicCode {
 
 model Song {
   id                  String               @id @default(uuid()) @db.Uuid
-  youtubeVideoId      String               @unique
+  youtubeVideoId      String?              @unique
+  lrclibRecordId      Int?                 @unique
   title               String
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
@@ -535,8 +536,8 @@ model EntryRelation {
   @@unique([sourceEntryId, targetEntryId, kind])
 }
 
-// Admin-only design. Never include these relations in learner responses.
-// Access control and append-only enforcement belong to the future writer/DB roles.
+// Admin-only storage. Never include these relations in learner responses.
+// Local CLI writer and append-only database triggers; no public reader endpoint.
 model AdminLyricRevision {
   id        String                @id @db.Uuid
   songId    String                @db.Uuid

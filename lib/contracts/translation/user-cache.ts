@@ -4,7 +4,7 @@ import { userTranslationResultSchema } from './user-result';
 /** TTL is supplied by future policy; no default or indefinite expiry is assumed. */
 export const userTranslationCacheSchema = z
 	.object({
-		cacheVersion: z.literal(1),
+		cacheVersion: z.literal(2),
 		cachedAt: z.string().datetime(),
 		expiresAt: z.string().datetime(),
 		result: userTranslationResultSchema,
