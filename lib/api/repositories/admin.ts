@@ -13,7 +13,8 @@ import { lexicalKey } from '../../contracts/shared/lexical-key';
 import { after, keyset, page } from '../pagination';
 import { ReadApiError, notFound } from '../errors';
 import { SongReads } from './songs';
-import { formMatch } from './dictionary';
+import { resolveWordLinks, wordLookupKey } from '../../database/word-links';
+import type { WordAssociation } from '../../contracts/api/word-association';
 export class AdminReads {
 	constructor(private readonly db: PrismaClient) {}
 	async dashboard() {
@@ -217,57 +218,21 @@ export class AdminReads {
 					end: t.end,
 					lookupForm: lexicalKey(t.surface),
 					entryIds: [] as string[],
+					associations: [] as WordAssociation[],
 				})),
 			};
 		});
-		// One bounded query per page, then link only the matching accepted alternatives.
-		const keys = [...new Set(sentences.flatMap((s) => s.words.map((w) => w.lookupForm)))];
-		if (keys.length > 2000)
-			throw new ReadApiError(
-				409,
-				'NOT_READY',
-				'Sentence page is too large; request fewer sentences.',
-			);
-		const matches = keys.length
-			? await this.db.dictionaryEntry.findMany({
-					where: { state: 'ACCEPTED', OR: keys.map(formMatch) },
-					select: {
-						id: true,
-						lemmaKey: true,
-						analyses: {
-							where: { form: { spellingKey: { in: keys } } },
-							select: { form: { select: { spellingKey: true } } },
-						},
-						formations: {
-							where: { state: 'ACCEPTED', form: { spellingKey: { in: keys } } },
-							select: { form: { select: { spellingKey: true } } },
-						},
-						variants: {
-							where: {
-								state: 'ACCEPTED',
-								form: { spellingKey: { in: keys } },
-								OR: [{ target: { isNot: null } }, { targetFormation: { state: 'ACCEPTED' } }],
-							},
-							select: { form: { select: { spellingKey: true } } },
-						},
-					},
-					orderBy: { id: 'asc' },
-				})
-			: [];
-		const lookup = new Map<string, string[]>();
-		for (const m of matches) {
-			for (const key of new Set([
-				m.lemmaKey,
-				...m.analyses.map((a) => a.form.spellingKey),
-				...m.variants.map((a) => a.form.spellingKey),
-				...m.formations.map((a) => a.form.spellingKey),
-			])) {
-				const xs = lookup.get(key) ?? [];
-				xs.push(m.id);
-				lookup.set(key, xs);
+		const lookup = await resolveWordLinks(
+			this.db,
+			sentences.flatMap((s) => s.words.map((w) => w.surface)),
+			true,
+		);
+		for (const sentence of sentences)
+			for (const word of sentence.words) {
+				const links = lookup.get(wordLookupKey(word.surface))!;
+				word.entryIds = links.entryIds;
+				word.associations = links.associations;
 			}
-		}
-		for (const s of sentences) for (const w of s.words) w.entryIds = lookup.get(w.lookupForm) ?? [];
 		return {
 			audience: 'ADMIN',
 			songId,

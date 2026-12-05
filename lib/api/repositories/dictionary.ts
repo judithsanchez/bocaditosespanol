@@ -1,3 +1,4 @@
+import { resolveWordLinks, wordLookupKey } from '../../database/word-links';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import type { DictionaryQuery } from '../../contracts/api/dictionary-query';
 import type { PageQuery } from '../../contracts/api/pagination';
@@ -15,25 +16,6 @@ const identitySelect = {
 	homographIndex: true,
 	state: true,
 } satisfies Prisma.DictionaryEntrySelect;
-export function formMatch(form: string): Prisma.DictionaryEntryWhereInput {
-	const key = lexicalKey(form);
-	return {
-		OR: [
-			{ lemmaKey: key },
-			{ analyses: { some: { form: { spellingKey: key } } } },
-			{
-				variants: {
-					some: {
-						state: 'ACCEPTED',
-						form: { spellingKey: key },
-						OR: [{ target: { isNot: null } }, { targetFormation: { state: 'ACCEPTED' } }],
-					},
-				},
-			},
-			{ formations: { some: { state: 'ACCEPTED', form: { spellingKey: key } } } },
-		],
-	};
-}
 export class DictionaryReads {
 	constructor(
 		private readonly db: PrismaClient,
@@ -54,6 +36,9 @@ export class DictionaryReads {
 		q: DictionaryQuery & { state?: 'CANDIDATE' | 'ACCEPTED' | 'REJECTED' },
 		form?: string,
 	) {
+		const links = form
+			? (await resolveWordLinks(this.db, [form], this.admin, this.admin)).get(wordLookupKey(form))
+			: undefined;
 		const rows = await this.db.dictionaryEntry.findMany({
 			where: {
 				...after(q),
@@ -61,7 +46,7 @@ export class DictionaryReads {
 				...(this.admin && q.state ? { state: q.state } : {}),
 				...(q.q ? { lemmaKey: { contains: lexicalKey(q.q) } } : {}),
 				...(q.partOfSpeech ? { partOfSpeech: q.partOfSpeech } : {}),
-				...(form ? formMatch(form) : {}),
+				...(links ? { AND: [{ id: { in: links.entryIds } }] } : {}),
 			},
 			select: identitySelect,
 			...keyset(q),

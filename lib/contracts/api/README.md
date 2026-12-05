@@ -12,3 +12,5 @@ Canonical route registry: [routes.ts](routes.ts). Every route declares its HTTP 
 | [Admin activity](admin-activity.ts) | Immutable source sentence pages, translations, notes, flags and exact token spans |
 
 Dictionary contracts reuse Zod 3 domain schemas. Translation contracts reuse Zod 4 schemas. The small [route boundary](route.ts) supports both without copying domain types; JSON Schema conversion is version-aware. Native Zod cross-field validation remains authoritative where JSON Schema cannot express an invariant. [HTTP guide](../../api/README.md).
+
+- [word-association.ts](word-association.ts): standard-form association, accepted target entry IDs and review state; embedded in admin activity word links. Original surface text and offsets remain authoritative.

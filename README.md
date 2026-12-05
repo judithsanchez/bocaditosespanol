@@ -1,10 +1,10 @@
 # Bocaditos de Español
 
-Spanish-learning backend under refactor. The current flow prepares song lyrics, analyzes Spanish forms with Apertium/UniMorph and collects Kaikki dictionary evidence. A temporary local inspector displays the results. A local song catalogue and sentence activity now run with synthetic mock data; product endpoints are not connected. Local token AI and PostgreSQL dictionary persistence are now integrated.
+Spanish-learning backend under refactor. The current flow prepares song lyrics, analyzes Spanish forms with Apertium/UniMorph and collects Kaikki dictionary evidence. A temporary local inspector displays the results. The local admin song catalogue and sentence activity read saved content through the local admin API. Local token AI and PostgreSQL dictionary persistence are now integrated.
 
 ## Project structure
 
-- [`frontend`](frontend/README.md): mock-backed song catalogue and approved Dark/Cream sentence activity.
+- [`frontend`](frontend/README.md): database-backed admin catalogue and approved Light/Dark sentence activity.
 - [`lib/pipelines/song`](lib/pipelines/song/README.md): source preparation, injected morphology/dictionary steps, catalogue/lesson planning and validated completion.
 - [`lib/api`](lib/api/README.md): local learner/admin database reads, generated OpenAPI and typed UI clients.
 - [`lib/contracts`](lib/contracts/README.md): canonical Zod schemas and inferred TypeScript types.
@@ -35,9 +35,9 @@ Focused typecheck: `npm run typecheck:song`. Tests and Jest tooling were removed
 
 ## Song catalogue and activity
 
-Run `npm run dev` and open [Songs](http://127.0.0.1:4326/). Select a sample song, move through its sentences, and toggle Translation, Literal or Context. Change Light/Dark on the catalogue; click the original logo to return there. The activity does not scroll.
+Start the existing local database with `npm run db:start`, run `npm run api:admin` in one terminal, then `npm run dev` in another and open [Songs](http://127.0.0.1:4326/). Select a saved song, move through its sentences, and toggle Translation, Literal or Context. Change Light/Dark on the catalogue; click the original logo to return there. The activity does not scroll.
 
-`npm run build` writes the static bundle to ignored `dist/frontend/`; `npm run preview` serves that bundle on the same local port (stop the dev server first). No external source, AI or database request is made. The [frontend guide](frontend/README.md) describes the existing Zod contracts and the two loader functions to replace when endpoints are ready.
+`npm run build` writes the static bundle to ignored `dist/frontend/`; `npm run preview` serves that bundle on the same local port (stop the dev server first). The UI reads only the local admin API; no provider request, AI run or database write is made. The [frontend guide](frontend/README.md) describes canonical API contracts, pagination and cancellation. No mock fallback remains.
 
 ## Temporary inspection
 
@@ -67,7 +67,7 @@ The [temporary comparison guide](tools/translation-comparison/README.md) describ
 
 ## Read database data from the UI
 
-Run `npm run api:read` for learner-safe reads on loopback 4327 and `npm run api:admin` for admin reads on loopback 4328. The [API guide](lib/api/README.md) lists every resource, pagination rules, generated OpenAPI and typed client examples. Reads never run AI or update the database. Saved full lyrics/translations are available only through the local admin listener; the current learner frontend remains mock-backed. No login or production authentication is added.
+Run `npm run api:read` for learner-safe reads on loopback 4327 and `npm run api:admin` for admin reads on loopback 4328. The [API guide](lib/api/README.md) lists every resource, pagination rules, generated OpenAPI and typed client examples. Reads never run AI or update the database. Saved full lyrics/translations are available only through the local admin listener; the current frontend is explicitly the local admin UI and consumes those saved reads. No login or production authentication is added.
 
 ## Validation
 
@@ -80,3 +80,5 @@ Frontend verification on **2026-12-05** with Node 20.19.0: typechecking, focused
 ## Hosting
 
 Public hosting remains [paused](.ai/knowledge-base/hosting.md). This backend branch is not a deployable product website; no deployment is part of local processing or this cleanup.
+
+Admin reader integration verified on **2026-12-05**: live local catalogue/activity reads replace all frontend mock fixtures. Browser verification covers the saved 76-sentence activity, paged dictionary meanings, keyboard dismissal/navigation and both themes. See the [integration checkpoint](.ai/tasks/admin-ui-database.md) for scope and checks.

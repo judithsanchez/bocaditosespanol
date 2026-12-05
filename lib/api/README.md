@@ -32,7 +32,7 @@ All paths below are relative to the listener's prefix. GET returns JSON; HEAD re
 | `/artists` | Paged artist identities; learner includes only catalogue artists |
 | `/grammar-topics` | Fixed topic catalogue with labels and counting rules |
 | `/dictionary/entries` | Paged lemma search `q`, `partOfSpeech`; admin also `state` |
-| `/dictionary/lookup?form=ven` | Paged exact form matches, lowercased/NFC with lexical punctuation normalization; alternatives stay separate |
+| `/dictionary/lookup?form=ven` | Paged exact forms and saved colloquial-spelling associations; straight/curly apostrophes normalize for lookup; alternatives stay separate |
 | `/dictionary/entries/{id}` | Identity, coverage, enrichment statuses and child counts |
 | `/dictionary/entries/{id}/senses` | Paged sense meanings, meaning kind, usage, comparisons and source evidence |
 | `/dictionary/entries/{id}/analyses` | Paged written forms with grammar; optional exact `form` |
@@ -61,7 +61,7 @@ Collections return `{ items, nextCursor }`. `limit` defaults to 25, maximum 100.
 
 Activity uses `limit` (default 10, maximum 25) and `offset` (default 0) over an immutable revision. First request selects the newest source revision and that revision's newest translation run, even if the run failed. It never silently falls back to an older successful run. The response returns `sourceRevisionId`, `runId`, `translationStatus`, `totalSentences`, `nextOffset` and `sentences`. Pass the returned revision and run IDs on subsequent pages so newly saved runs cannot mix with the current view. A supplied run must belong to that song and revision; otherwise 404. With no run, translation is null and status NOT_RUN. Missing source is 409 NOT_READY.
 
-Explicit source/run detail endpoints intentionally return the whole saved immutable document; list endpoints omit document content. Activity performs a bounded page lookup, preserving original capitalization and UTF-16 offsets while lookup forms are canonical lowercase. `entryIds` are dictionary **alternatives**, not contextual decisions or proof of complete coverage. A token without matches has an empty list. This read layer does not reinterpret AI spelling hypotheses, names, English passages or truncated forms. Those processing results remain in the separate token-run workflow; no processing is triggered by a read.
+Explicit source/run detail endpoints intentionally return the whole saved immutable document; list endpoints omit document content. Activity performs a bounded page lookup, preserving original capitalization and UTF-16 offsets while lookup forms are canonical lowercase. `entryIds` are dictionary **alternatives**, not contextual decisions or proof of complete coverage. A token without matches has an empty list. Shared [word resolution](../database/word-links.ts) also follows saved lexical COLLOQUIAL_SPELLING associations, matching the associated standard form plus its recorded lemma and part of speech. Admin activity exposes association state and can display candidates; learner reads and database-first reuse follow only ACCEPTED associations. Accepted target entries/senses remain the source of meanings. Names, possible typos, rejected proposals and fuzzy similarity are not automatically resolved. No processing or approval is triggered by a read.
 
 ## UI interaction
 
@@ -91,7 +91,7 @@ controller.abort();
 
 Both clients validate requests locally and responses on arrival, omit credentials, reject redirects, support AbortSignal and a 15-second default timeout. Use a request-generation guard in the view in addition to cancellation so stale responses cannot replace a newer selection. ApiRequestError exposes HTTP status, stable code and requestId. Never render translations or meanings using unsanitized innerHTML; render strings as text. No automatic retry, persistent browser cache, AI call or writes occur in the client.
 
-The learner client is created with `createLearnerReadClient()` and cannot name admin-only operations. The existing frontend remains mock-backed in its separate implementation task. Its SongResponse can be assembled from song detail plus all selected vocabulary pages; AdminActivity deliberately has its own contract because it has full lyrics, nullable translations and review flags. Do not disguise it as a learner ActivityResponse or invent a learner level for explanation notes.
+The learner client is created with `createLearnerReadClient()` and cannot name admin-only operations. The existing frontend now consumes the local admin client directly; see its [guide](../../frontend/README.md). For a future learner UI, SongResponse can be assembled from song detail plus all selected vocabulary pages; AdminActivity deliberately has its own contract because it has full lyrics, nullable translations and review flags. Do not disguise it as a learner ActivityResponse or invent a learner level for explanation notes.
 
 ## Errors and HTTP behavior
 
@@ -104,3 +104,5 @@ Exact loopback Host and browser-origin checks reject DNS rebinding/cross-site ac
 Song titles and artist display credits are imported from the same LRCLIB record as the lyrics. The saved song now has its LRCLIB title and artist but no selected YouTube ID, so it remains an admin draft. Catalogue readiness here means those metadata prerequisites, not a new publication workflow. Grammar aggregates, selected song vocabulary, regional usage and accepted variants/relations may be empty because no corresponding records were written. Empty is not evidence that a language feature does not exist. Optional frequency data is not stored in these models and is not invented by this API. Schema-valid AI output can still need human review.
 
 Recovery: start the local database and restart the read process; reads never rerun enrichment. Stop the new servers to roll back API availability without changing DB content. Keep private PostgreSQL state intact. No new database migration is required by this read API.
+
+Association verification, 2026-12-05: owner-confirmed vola’o → volado resolves to the adjective in admin and learner lookup, with original activity text preserved. Remaining candidate associations appear only in admin reads. This supplies learner dictionary resolution; no learner full-lyrics endpoint or learner frontend deployment was added.

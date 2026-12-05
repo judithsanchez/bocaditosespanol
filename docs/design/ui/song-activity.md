@@ -1,12 +1,12 @@
 # Song activity — implementation specification
 
-Owner-approved Quiet editorial v1, 2026-12-05. Implement against the [frozen interactive reference](../references/2026-12-05/song-activity-themes.html), using [official tokens](../../../styles/tokens.css). The [frontend](../../../frontend/README.md) implements this behavior against existing shared Zod contracts using synthetic content; endpoint integration remains pending.
+Owner-approved Quiet editorial v1, 2026-12-05. Implement against the [frozen interactive reference](../references/2026-12-05/song-activity-themes.html), using [official tokens](../../../styles/tokens.css). The [frontend](../../../frontend/README.md) implements this behavior against shared admin API contracts using saved local database content.
 
 ## Composition
 
 One sentence per view. English controls, translation, literal gloss and context; Spanish lyric. No video, text input, on-screen keyboard, extra section headings or mascot. Reading is left-aligned, not centered text; the content group is vertically balanced in the available space.
 
-Top bar: original symbol only, 34px square, left. Song title is right-aligned. Owner follow-up, 2026-12-05: omit placeholder artist labels in the mock-backed UI; the canonical contract still retains artist metadata. Keep metadata wrap readable for long titles. Thin separator below. Under this bar, right-align previous arrow, sentence counter and next arrow. Disable previous/next at bounds. Do not add “Songs” or a marketing subtitle.
+Top bar: original symbol only, 34px square, left. Song title is right-aligned. Owner follow-up, 2026-12-05: omit placeholder artist labels in the UI; the canonical contract still retains artist metadata. Keep metadata wrap readable for long titles. Thin separator below. Under this bar, right-align previous arrow, sentence counter and next arrow. Disable previous/next at bounds. Do not add “Songs” or a marketing subtitle.
 
 Main: Spanish lyric is largest (22px, Georgia, line-height 1.5). Supporting translation/literal is 16px Arial; context 15px. Interface credit 14px; switches 13px (12px in the narrow reference). These are baseline sizes at a 16px root; never shrink reading text to force overflow to disappear. Preserve user text scaling.
 
@@ -51,4 +51,6 @@ Do not change the frozen HTML during implementation. Compare the real frontend a
 
 ## Dependencies still open
 
-The local frontend supplies a plain TypeScript shell, hash navigation, a replaceable asynchronous mock source and in-memory theme selection. Production endpoint integration, level eligibility and any theme-selection persistence remain future decisions. No video placement elsewhere is decided here. Backend translation/storage, catalogue, grammar and lexical decisions are not replaced by this UI specification.
+The local frontend supplies a plain TypeScript shell, hash navigation, an asynchronous local admin API source and in-memory theme selection. Production authentication/hosting, learner-level eligibility and any theme-selection persistence remain future decisions. No video placement elsewhere is decided here. Backend translation/storage, catalogue, grammar and lexical decisions are not replaced by this UI specification.
+
+Owner-approved admin integration, 2026-12-05: replace runnable mock data with local database reads. Real dictionary entries use previous/next meaning arrows inside the bubble; these controls do not dismiss it. One saved accepted sense per page preserves the no-scroll activity layout. Missing translations or explanations disable the relevant switch. The frozen synthetic design reference remains unchanged.

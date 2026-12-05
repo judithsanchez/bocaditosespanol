@@ -1,7 +1,7 @@
-import type { SongResponse } from '../../lib/contracts/song/song-response';
+import type { AdminSong } from '../../lib/contracts/api/song';
 import { button, element, logo } from './dom';
 
-export function catalogue(songs: SongResponse[]) {
+export function catalogue(songs: AdminSong[]) {
 	const page = element('div', 'catalogue');
 	const header = element('header', 'catalogue-header');
 	const themes = element('div', 'themes');
@@ -44,9 +44,7 @@ export function catalogue(songs: SongResponse[]) {
 	}
 	main.append(
 		intro,
-		songs.length
-			? list
-			: element('p', 'empty-state', 'New songs are on their way. Check back soon.'),
+		songs.length ? list : element('p', 'empty-state', 'No songs are saved in the local database.'),
 	);
 	page.append(header, main);
 	return page;

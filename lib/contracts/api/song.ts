@@ -33,6 +33,7 @@ export const adminSongSchema = z
 	})
 	.strict();
 export const adminSongPageSchema = pageSchema(adminSongSchema);
+export type AdminSong = z.infer<typeof adminSongSchema>;
 export type SongListQuery = z.infer<typeof songListQuerySchema>;
 
 export const songDetailSchema = songResponseSchema.omit({ vocabulary: true });

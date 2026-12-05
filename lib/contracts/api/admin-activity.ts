@@ -1,3 +1,4 @@
+import { wordAssociationSchema } from './word-association';
 import { z } from 'zod/v4';
 import { sentenceTranslationSchema } from '../translation/sentence-result';
 export const adminActivityQuerySchema = z
@@ -15,6 +16,7 @@ export const adminActivityWordSchema = z
 		end: z.number().int(),
 		lookupForm: z.string(),
 		entryIds: z.array(z.string().uuid()),
+		associations: z.array(wordAssociationSchema),
 	})
 	.strict();
 export const adminActivitySentenceSchema = z

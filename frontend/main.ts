@@ -1,5 +1,6 @@
 import '../styles/tokens.css';
 import './style.css';
+import { ApiRequestError } from '../lib/api/client/read-client';
 import { songSource } from './data/song-source';
 import { catalogue } from './ui/catalogue';
 import { activity } from './ui/activity';
@@ -7,6 +8,7 @@ import { button, element, focusHeading, logo } from './ui/dom';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 let revision = 0;
+let controller: AbortController | undefined;
 let dispose: (() => void) | undefined;
 let lastSongId: string | undefined;
 
@@ -25,13 +27,16 @@ function message(title: string, detail: string, retry = false) {
 
 async function route() {
 	const request = ++revision;
+	controller?.abort();
+	controller = new AbortController();
+	const { signal } = controller;
 	dispose?.();
 	dispose = undefined;
 	const loading = element('p', 'loading', 'Loading songs…');
 	loading.setAttribute('role', 'status');
 	app.replaceChildren(loading);
 	try {
-		const songs = await songSource.listSongs();
+		const songs = await songSource.listSongs(signal);
 		if (request !== revision) return;
 		const path = location.hash.slice(1) || '/songs';
 		if (path === '/songs' || path === '/') {
@@ -52,17 +57,27 @@ async function route() {
 			return;
 		}
 		loading.textContent = 'Opening song…';
-		const response = await songSource.getActivity(song.id);
+		const response = await songSource.getActivity(song.id, signal);
 		if (request !== revision) return;
+		if (!response.sentences.length) {
+			message('No sentences yet', 'This song has no saved sentences.');
+			return;
+		}
 		lastSongId = song.id;
 		document.title = `${song.title} · Bocaditos de Español`;
 		const screen = activity(song, response);
 		dispose = screen.dispose;
 		app.replaceChildren(screen.page);
 		focusHeading(screen.page.querySelector('h1')!);
-	} catch {
+	} catch (error) {
 		if (request !== revision) return;
-		message('We couldn’t open the songs', 'Please try again in a moment.', true);
+		message(
+			'We couldn’t open the songs',
+			error instanceof ApiRequestError && error.detail.code === 'NOT_READY'
+				? 'This song has no saved lyrics yet.'
+				: 'Check that the local database and admin API are running, then try again.',
+			true,
+		);
 	}
 }
 

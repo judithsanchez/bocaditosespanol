@@ -482,3 +482,18 @@ h2 {
 		gap: 18px;
 	}
 }
+
+.meaning-navigation {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 16px;
+	margin-top: 20px;
+	color: var(--boca-text-secondary);
+	font-size: var(--boca-text-control);
+}
+.meaning-navigation button {
+	min-width: var(--boca-tap-min);
+	min-height: var(--boca-tap-min);
+	color: var(--boca-action);
+}

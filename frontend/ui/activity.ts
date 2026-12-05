@@ -1,13 +1,17 @@
-import type { SongResponse } from '../../lib/contracts/song/song-response';
-import type { ActivityResponse } from '../../lib/contracts/activity/response';
-import type { ActivityWordTrue } from '../../lib/contracts/activity/available-word';
+import type { AdminSong } from '../../lib/contracts/api/song';
+import type { AdminActivity } from '../../lib/contracts/api/admin-activity';
+import { songSource } from '../data/song-source';
 import { button, element, logo } from './dom';
 
 // Presentation state only. Domain data comes directly from the shared contracts.
 type SupportingView = 'none' | 'translation' | 'literal' | 'context';
 
-export function activity(song: SongResponse, data: ActivityResponse) {
+export function activity(song: AdminSong, data: AdminActivity) {
 	let index = 0;
+	let hintRequest = 0;
+	let moveMeaning: ((delta: number) => void) | undefined;
+	let hintController: AbortController | undefined;
+	const entries = new Map<string, Awaited<ReturnType<typeof songSource.getEntry>>>();
 	let view: SupportingView = 'none';
 	let activeWord: HTMLButtonElement | null = null;
 	let disposed = false;
@@ -85,7 +89,7 @@ export function activity(song: SongResponse, data: ActivityResponse) {
 	const help = element(
 		'p',
 		'sr-only',
-		'Press Enter or Escape, or click anywhere, to close. Tab moves to the next word or control; Shift+Tab moves back.',
+		'Press Escape or click outside the meaning arrows to close. Enter closes unless a meaning arrow is focused. Left and Right browse meanings. Tab enters the meaning controls; leaving them closes the bubble.',
 	);
 	help.id = 'meaning-help';
 	help.hidden = true;
@@ -102,6 +106,9 @@ export function activity(song: SongResponse, data: ActivityResponse) {
 	page.append(header, navigation, main, footer, emergency, backdrop, help, panel);
 
 	function closeHint(restoreFocus = true) {
+		++hintRequest;
+		moveMeaning = undefined;
+		hintController?.abort();
 		const trigger = activeWord;
 		activeWord = null;
 		panel.hidden = true;
@@ -111,43 +118,98 @@ export function activity(song: SongResponse, data: ActivityResponse) {
 		if (restoreFocus && trigger?.isConnected) trigger.focus({ preventScroll: true });
 	}
 
-	function showHint(word: ActivityWordTrue, trigger: HTMLButtonElement) {
+	async function showHint(
+		word: AdminActivity['sentences'][number]['words'][number],
+		trigger: HTMLButtonElement,
+	) {
 		if (activeWord === trigger) return closeHint();
 		closeHint(false);
+		const request = hintRequest;
+		hintController = new AbortController();
+		const { signal } = hintController;
 		activeWord = trigger;
 		trigger.setAttribute('aria-expanded', 'true');
-		panel.replaceChildren();
-		const parts = [...new Set(word.entries.map((entry) => entry.partOfSpeech.toLowerCase()))];
-		const heading = element('div', 'panel-top', `${word.surface} · ${parts.join(' / ')}`);
+		const heading = element('div', 'panel-top', word.surface);
 		heading.id = 'meaning-heading';
-		panel.append(heading);
-		for (const entry of word.entries) {
-			for (const sense of entry.senses) {
-				const row = element('div', 'hint-row');
-				const lemma = element('span', '', entry.lemma);
-				lemma.lang = 'es';
-				row.append(element('strong', '', sense.englishTranslations.join('; ')), lemma);
-				panel.append(row);
-			}
-		}
+		const body = element('div');
+		body.setAttribute('aria-live', 'polite');
+		body.setAttribute('aria-busy', 'true');
+		body.append(element('p', '', 'Loading meanings…'));
+		const dismiss = button('Close word meanings', 'sr-only focus-reveal');
+		panel.replaceChildren(heading, body, dismiss);
 		panel.hidden = false;
 		backdrop.hidden = false;
 		page.classList.add('word-open');
-		// Do not clip a dictionary entry if a future source supplies more senses than fit.
-		if (panel.getBoundingClientRect().height > page.clientHeight - 40) {
-			panel.replaceChildren(
-				heading,
-				element(
-					'p',
-					'',
-					'These meanings need more screen space. Press Enter or Escape, or tap anywhere, to return.',
-				),
+		panel.focus({ preventScroll: true });
+		try {
+			// Sequential entry requests respect the local API's bounded concurrency.
+			const results = [];
+			for (const id of word.entryIds) {
+				const entry = entries.get(id) ?? (await songSource.getEntry(id, signal));
+				if (disposed || request !== hintRequest) return;
+				entries.set(id, entry);
+				results.push(entry);
+			}
+			const meanings = results.flatMap((entry) =>
+				entry.senses.map((sense) => ({
+					identity: entry.detail.identity,
+					sense,
+				})),
+			);
+			body.setAttribute('aria-busy', 'false');
+			if (!meanings.length) {
+				body.replaceChildren(element('p', '', 'No accepted meanings are saved for this word yet.'));
+				return;
+			}
+			let meaningIndex = 0;
+			const meaningNav = element('nav', 'meaning-navigation');
+			meaningNav.setAttribute('aria-label', 'Word meanings');
+			// Navigation is the only click exception to the bubble's dismissal behavior.
+			meaningNav.addEventListener('click', (event) => event.stopPropagation());
+			const before = button('←', '', () => moveMeaning?.(-1));
+			before.setAttribute('aria-label', 'Previous meaning');
+			const position = element('span');
+			position.setAttribute('aria-live', 'polite');
+			const after = button('→', '', () => moveMeaning?.(1));
+			after.setAttribute('aria-label', 'Next meaning');
+			meaningNav.append(before, position, after);
+			meaningNav.hidden = meanings.length < 2;
+			panel.insertBefore(meaningNav, dismiss);
+			const renderMeaning = () => {
+				const { identity, sense } = meanings[meaningIndex];
+				heading.textContent = `${word.surface} · ${identity.partOfSpeech.toLowerCase()}`;
+				const row = element('div', 'hint-row');
+				const association = word.associations.find((a) => a.entryIds.includes(identity.id));
+				const label = association
+					? `${word.surface} → ${association.standardForm}${association.state === 'CANDIDATE' ? ' (suggested)' : ''}`
+					: identity.lemma;
+				const lemma = element('span', '', label);
+				lemma.lang = 'es';
+				row.append(element('strong', '', sense.englishTranslations.join('; ')), lemma);
+				body.replaceChildren(row);
+				position.textContent = `${meaningIndex + 1} / ${meanings.length}`;
+				before.disabled = meaningIndex === 0;
+				after.disabled = meaningIndex === meanings.length - 1;
+				if (document.activeElement === before && before.disabled) after.focus();
+				if (document.activeElement === after && after.disabled) before.focus();
+				if (panel.getBoundingClientRect().height > page.clientHeight - 40) {
+					body.replaceChildren(
+						element('p', '', 'This meaning needs more screen space. Try a taller window.'),
+					);
+				}
+			};
+			moveMeaning = (delta) => {
+				meaningIndex = Math.max(0, Math.min(meanings.length - 1, meaningIndex + delta));
+				renderMeaning();
+			};
+			renderMeaning();
+		} catch {
+			if (disposed || request !== hintRequest) return;
+			body.setAttribute('aria-busy', 'false');
+			body.replaceChildren(
+				element('p', '', 'Couldn’t load meanings. Close and select the word to try again.'),
 			);
 		}
-		// Also expose dismissal as a native action for screen-reader/touch users.
-		const dismiss = button('Close word meanings', 'sr-only focus-reveal');
-		panel.append(dismiss);
-		panel.focus({ preventScroll: true });
 	}
 
 	function navigate(delta: number) {
@@ -167,24 +229,26 @@ export function activity(song: SongResponse, data: ActivityResponse) {
 	function render() {
 		const sentence = data.sentences[index];
 		const supporting = {
-			translation: sentence.naturalEnglish,
-			literal: sentence.literalEnglish,
-			context: sentence.learningInsight?.text ?? null,
+			translation: sentence.translation?.contextualTranslation ?? null,
+			literal: sentence.translation?.literalTranslation ?? null,
+			context: sentence.translation?.contextExplanation ?? null,
 		};
 		const highlighted = view !== 'translation' && view !== 'literal';
 		page.classList.toggle('with-highlights', highlighted);
 		lyric.replaceChildren();
 		// Use occurrence spans, never surface-text matching; repeated words can differ.
-		const words = data.words
-			.filter(
-				(word): word is ActivityWordTrue =>
-					word.sentenceId === sentence.sentenceId && word.available,
-			)
+		const words = sentence.words
+			.filter((word) => word.entryIds.length > 0)
 			.sort((a, b) => a.start - b.start);
 		let offset = 0;
 		for (const word of words) {
 			// Conservatively ignore overlapping hints; the complete sentence still renders.
-			if (word.start < offset) continue;
+			if (
+				word.start < offset ||
+				word.end <= word.start ||
+				sentence.content.slice(word.start, word.end) !== word.surface
+			)
+				continue;
 			lyric.append(document.createTextNode(sentence.content.slice(offset, word.start)));
 			const trigger = button('', 'word-trigger');
 			trigger.append(element('mark', '', word.surface));
@@ -192,7 +256,7 @@ export function activity(song: SongResponse, data: ActivityResponse) {
 			trigger.setAttribute('aria-expanded', 'false');
 			trigger.setAttribute('aria-haspopup', 'dialog');
 			trigger.setAttribute('aria-controls', panel.id);
-			trigger.addEventListener('click', () => showHint(word, trigger));
+			trigger.addEventListener('click', () => void showHint(word, trigger));
 			lyric.append(trigger);
 			offset = word.end;
 		}
@@ -242,15 +306,24 @@ export function activity(song: SongResponse, data: ActivityResponse) {
 	}
 
 	function keyboard(event: KeyboardEvent) {
-		if ((event.key === 'Escape' || event.key === 'Enter') && !panel.hidden) {
+		const onMeaningArrow =
+			event.target instanceof Element && !!event.target.closest('.meaning-navigation button');
+		if ((event.key === 'Escape' || (event.key === 'Enter' && !onMeaningArrow)) && !panel.hidden) {
 			event.preventDefault();
 			closeHint();
 			return;
 		}
 		if (event.key === 'Tab' && panel.contains(document.activeElement)) {
-			// Restore the trigger before the browser's normal Tab action. This moves
-			// directly to its next/previous control instead of trapping focus here.
-			closeHint();
+			const controls = Array.from(panel.querySelectorAll<HTMLButtonElement>('button')).filter(
+				(control) => !control.disabled && !control.closest('[hidden]'),
+			);
+			const atStart = document.activeElement === panel || document.activeElement === controls[0];
+			const atEnd = document.activeElement === controls[controls.length - 1];
+			if ((event.shiftKey && atStart) || (!event.shiftKey && atEnd) || !moveMeaning) {
+				// Resume the reading order beside the word instead of tabbing into
+				// browser chrome with the bubble still open.
+				closeHint();
+			}
 		}
 		if (
 			(event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') ||
@@ -270,7 +343,8 @@ export function activity(song: SongResponse, data: ActivityResponse) {
 		)
 			return;
 		event.preventDefault();
-		navigate(event.key === 'ArrowRight' ? 1 : -1);
+		if (!panel.hidden) moveMeaning?.(event.key === 'ArrowRight' ? 1 : -1);
+		else navigate(event.key === 'ArrowRight' ? 1 : -1);
 	}
 	function focusOutside(event: FocusEvent) {
 		if (
@@ -290,6 +364,8 @@ export function activity(song: SongResponse, data: ActivityResponse) {
 		page,
 		dispose() {
 			disposed = true;
+			closeHint(false);
+			entries.clear();
 			cancelAnimationFrame(frame);
 			resize.disconnect();
 			document.removeEventListener('keydown', keyboard);

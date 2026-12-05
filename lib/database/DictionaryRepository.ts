@@ -1,7 +1,7 @@
+import { resolveWordLinks, wordLookupKey } from './word-links';
 import { Prisma, type PrismaClient } from '../generated/prisma/client';
 import { dictionaryBatchSchema } from '../contracts/persistence/batch';
 import { dictionaryWriteSchema, type DictionaryWrite } from '../contracts/dictionary/write';
-import { DictionaryIndex } from '../pipelines/song/DictionaryIndex';
 import { fingerprint, stableId } from './identity';
 import type { TokenRunWord } from '../contracts/token-run/result';
 import { lexicalKey } from '../contracts/shared/lexical-key';
@@ -127,15 +127,10 @@ export class DictionaryRepository {
 	async lookup(spellings: string[]): Promise<Map<string, TokenRunWord>> {
 		const keys = [...new Set(spellings.map(lexicalKey))];
 		if (!keys.length) return new Map();
+		const links = await resolveWordLinks(this.client, keys);
+		const entryIds = [...new Set([...links.values()].flatMap((link) => link.entryIds))];
 		const rows = await this.client.dictionaryEntry.findMany({
-			where: {
-				state: 'ACCEPTED',
-				OR: [
-					{ lemmaKey: { in: keys } },
-					{ analyses: { some: { form: { spellingKey: { in: keys } } } } },
-					{ variants: { some: { state: 'ACCEPTED', form: { spellingKey: { in: keys } } } } },
-				],
-			},
+			where: { state: 'ACCEPTED', id: { in: entryIds } },
 			include: {
 				senses: {
 					where: { state: 'ACCEPTED' },
@@ -220,10 +215,10 @@ export class DictionaryRepository {
 				})),
 			}),
 		);
-		const index = new DictionaryIndex(entries, 'postgres-v1');
 		const result = new Map<string, TokenRunWord>();
 		for (const form of keys) {
-			const matches = index.snapshot(index.lookup(form).entryIds);
+			const link = links.get(wordLookupKey(form))!;
+			const matches = entries.filter((entry) => link.entryIds.includes(entry.identity.id));
 			const meanings = [
 				...new Set(matches.flatMap((e) => e.senses.flatMap((s) => s.englishTranslations))),
 			];
@@ -240,7 +235,7 @@ export class DictionaryRepository {
 				occurrenceIds: [],
 				state: 'READY',
 				meanings,
-				standardForms: [form],
+				standardForms: [...new Set([form, ...link.associations.map((a) => a.standardForm)])],
 				identities,
 				entries: matches.map((e, i) => ({
 					target: identities[i],

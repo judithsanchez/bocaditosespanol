@@ -1,6 +1,6 @@
 # Website design principles
 
-Owner-confirmed 2026-12-05. The [official UI baseline](../../docs/design/ui/README.md), [CSS tokens](../../styles/tokens.css) and [song activity specification](../../docs/design/ui/song-activity.md) are now canonical. The [local frontend](../../frontend/README.md) now implements the catalogue and activity using synthetic content and shared Zod contracts; endpoints remain pending.
+Owner-confirmed 2026-12-05. The [official UI baseline](../../docs/design/ui/README.md), [CSS tokens](../../styles/tokens.css) and [song activity specification](../../docs/design/ui/song-activity.md) are now canonical. The [local frontend](../../frontend/README.md) now implements the catalogue and activity using saved local admin content and shared Zod API contracts.
 
 ## Principles
 
@@ -20,7 +20,7 @@ Webby is the internet witch; Wifi is her lizard sidekick. In the retained hangma
 
 ## Remaining scope
 
-Level-based word selection, curriculum mappings and endpoint integration remain open. The owner reaffirmed no activity scrolling and short sentences; an explicit space-needed state handles insufficient viewport space without clipping or shrinking text. The current mock is a frozen visual baseline using synthetic data. Other activities may need their own specifications; do not generalize every song component into a global requirement.
+Level-based word selection and curriculum mappings remain open; the current frontend is for local administration. The owner reaffirmed no activity scrolling and short sentences; an explicit space-needed state handles insufficient viewport space without clipping or shrinking text. The current mock is a frozen visual baseline using synthetic data. Other activities may need their own specifications; do not generalize every song component into a global requirement.
 
 ## Evidence
 

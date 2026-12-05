@@ -11,9 +11,14 @@ export default defineConfig({
 		port: 4326,
 		strictPort: true,
 		fs: {
-			allow: ['frontend', 'lib/contracts', 'styles', 'docs/design/ui/assets', 'node_modules'].map(
-				(path) => fileURLToPath(new URL(path, import.meta.url)),
-			),
+			allow: [
+				'frontend',
+				'lib/contracts',
+				'lib/api/client',
+				'styles',
+				'docs/design/ui/assets',
+				'node_modules',
+			].map((path) => fileURLToPath(new URL(path, import.meta.url))),
 		},
 	},
 	preview: { host: '127.0.0.1', port: 4326, strictPort: true },
