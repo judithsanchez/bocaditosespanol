@@ -19,15 +19,27 @@ export function activity(song: AdminSong, data: AdminActivity) {
 	let disposed = false;
 	let frame = 0;
 	let playback: ReturnType<typeof attachYouTube> | undefined;
-	let following = true;
+	let videoVisible = true;
 	const cues = data.timing?.cues ?? [];
 	const sentenceIndexes = new Map(data.sentences.map((s, i) => [s.sentenceId, i]));
-	const follow = button('Follow video', 'follow-video', () => {
-		following = !following;
-		follow.setAttribute('aria-pressed', String(following));
+	const videoToggle = button('', 'video-toggle', () => {
+		const cue = cues.find((c) => c.sentenceId === data.sentences[index].sentenceId);
+		videoVisible = !videoVisible;
+		playback?.setVisible(videoVisible);
+		videoToggle.setAttribute('aria-checked', String(videoVisible));
+		const video = content.querySelector<HTMLIFrameElement>('.song-video');
+		if (video) video.hidden = !videoVisible;
+		content.classList.toggle('with-video', videoVisible);
+		if (videoVisible && cue) playback?.seekPaused(cue.startSeconds);
+		checkFit();
 	});
-	follow.setAttribute('aria-pressed', 'true');
-	follow.hidden = !cues.length || !song.youtubeVideoId;
+	videoToggle.setAttribute('role', 'switch');
+	videoToggle.setAttribute('aria-checked', 'true');
+	videoToggle.setAttribute('aria-controls', 'song-video');
+	const videoTrack = element('span', 'switch');
+	videoTrack.setAttribute('aria-hidden', 'true');
+	videoToggle.append(videoTrack, document.createTextNode('Show video'));
+	videoToggle.hidden = !youtubeVideoIdSchema.safeParse(song.youtubeVideoId).success;
 	const page = element('div', 'activity');
 	const header = element('header', 'activity-header');
 	const credit = element('h1', 'song-credit');
@@ -48,7 +60,7 @@ export function activity(song: AdminSong, data: AdminActivity) {
 	next.setAttribute('aria-label', 'Next sentence');
 	next.setAttribute('aria-keyshortcuts', 'ArrowRight');
 	next.title = 'Next sentence (→)';
-	navigation.append(follow, previous, counter, next);
+	navigation.append(videoToggle, previous, counter, next);
 
 	const main = element('main', 'reading');
 	const content = element('div', 'reading-content');
@@ -56,6 +68,7 @@ export function activity(song: AdminSong, data: AdminActivity) {
 	const videoId = youtubeVideoIdSchema.safeParse(song.youtubeVideoId);
 	if (videoId.success) {
 		const video = element('iframe', 'song-video');
+		video.id = 'song-video';
 		video.title = `YouTube video: ${song.title}`;
 		video.src = `https://www.youtube-nocookie.com/embed/${videoId.data}?playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
 		video.allow = 'encrypted-media; picture-in-picture; fullscreen';
@@ -66,7 +79,7 @@ export function activity(song: AdminSong, data: AdminActivity) {
 		playback = attachYouTube(
 			video,
 			(seconds) => {
-				if (!following || disposed || !cues.length) return;
+				if (disposed || !cues.length) return;
 				let active: string | null = null;
 				for (const cue of cues) {
 					if (cue.startSeconds > seconds) break;
@@ -84,7 +97,7 @@ export function activity(song: AdminSong, data: AdminActivity) {
 				render();
 			},
 			() => {
-				follow.hidden = true;
+				/* The native player displays playback errors; visibility remains available. */
 			},
 		);
 	}
@@ -268,10 +281,8 @@ export function activity(song: AdminSong, data: AdminActivity) {
 			lyric.contains(document.activeElement) || panel.contains(document.activeElement);
 		closeHint(false);
 		index = destination;
-		if (following) {
-			const cue = cues.find((c) => c.sentenceId === data.sentences[index].sentenceId);
-			if (cue) playback?.seek(cue.startSeconds);
-		}
+		const cue = cues.find((c) => c.sentenceId === data.sentences[index].sentenceId);
+		if (cue) playback?.seek(cue.startSeconds);
 		render();
 		if (restoreFocus) credit.focus({ preventScroll: true });
 		// A disabled control cannot retain useful keyboard focus at either boundary.
@@ -342,6 +353,7 @@ export function activity(song: AdminSong, data: AdminActivity) {
 			const available = main.clientHeight - 32;
 			const fits = content.getBoundingClientRect().height <= available;
 			content.hidden = !fits;
+			playback?.setVisible(videoVisible && fits);
 			fitMessage.hidden = fits;
 			if (!fits) closeHint(false);
 			if (
@@ -351,6 +363,7 @@ export function activity(song: AdminSong, data: AdminActivity) {
 			) {
 				closeHint(false);
 				page.classList.add('needs-space');
+				playback?.setVisible(false);
 				emergency.hidden = false;
 			}
 			if (!panel.hidden && panel.getBoundingClientRect().height > page.clientHeight - 40)

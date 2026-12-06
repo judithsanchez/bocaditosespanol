@@ -1,6 +1,7 @@
 /** Small typed boundary around the official IFrame API. No media downloading. */
 interface Player {
 	getCurrentTime(): number;
+	cueVideoById(options: { videoId: string; startSeconds: number }): void;
 	getPlayerState(): number;
 	seekTo(seconds: number, allowSeekAhead: boolean): void;
 	pauseVideo(): void;
@@ -50,26 +51,44 @@ export function attachYouTube(
 ) {
 	let player: Player | undefined,
 		disposed = false,
-		ready = false;
+		ready = false,
+		playbackVisible = true;
 	let timer: ReturnType<typeof setInterval> | undefined;
+	let pendingPausedSeek: number | undefined;
+	const positionPaused = (seconds: number) => {
+		if (!player) return;
+		if ([-1, 5].includes(player.getPlayerState())) {
+			player.cueVideoById({
+				videoId: new URL(frame.src).pathname.split('/').pop()!,
+				startSeconds: seconds,
+			});
+		} else {
+			player.seekTo(seconds, true);
+			player.pauseVideo();
+		}
+	};
 	const sample = () => {
 		if (
 			ready &&
 			!disposed &&
 			!document.hidden &&
+			playbackVisible &&
 			player &&
-			[1, 2, 3, 0].includes(player.getPlayerState())
+			[1, 0].includes(player.getPlayerState())
 		)
 			onTime(player.getCurrentTime());
 	};
 	const stateChanged = () => {
 		clearInterval(timer);
+		if (!playbackVisible || document.hidden) {
+			if (ready && player && [1, 3].includes(player.getPlayerState())) player.pauseVideo();
+			return;
+		}
 		sample();
 		if (player?.getPlayerState() === 1) timer = setInterval(sample, 200);
 	};
 	const visible = () => {
-		if (!document.hidden) stateChanged();
-		else clearInterval(timer);
+		stateChanged();
 	};
 	document.addEventListener('visibilitychange', visible);
 	void loadApi()
@@ -79,6 +98,10 @@ export function attachYouTube(
 				events: {
 					onReady: () => {
 						ready = true;
+						if (pendingPausedSeek !== undefined && playbackVisible) {
+							positionPaused(pendingPausedSeek);
+							pendingPausedSeek = undefined;
+						}
 						stateChanged();
 					},
 					onStateChange: stateChanged,
@@ -93,8 +116,21 @@ export function attachYouTube(
 			if (!disposed) onError();
 		});
 	return {
+		setVisible(visible: boolean) {
+			playbackVisible = visible;
+			if (!visible && ready) player?.pauseVideo();
+			stateChanged();
+		},
+		seekPaused(seconds: number) {
+			if (!playbackVisible || document.hidden) return;
+			if (!ready) {
+				pendingPausedSeek = seconds;
+				return;
+			}
+			positionPaused(seconds);
+		},
 		seek(seconds: number) {
-			if (ready) player?.seekTo(seconds, true);
+			if (ready && playbackVisible && !document.hidden) player?.seekTo(seconds, true);
 		},
 		pause() {
 			if (ready) player?.pauseVideo();
