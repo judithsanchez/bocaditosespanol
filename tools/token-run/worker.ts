@@ -42,3 +42,5 @@ export { AdminLyricTimingRepository } from '../../lib/database/AdminLyricTimingR
 
 export { AdminMeaningRepository } from '../../lib/database/AdminMeaningRepository';
 export { meaningDecisionSchema } from '../../lib/contracts/token-run/meaning-review';
+
+export { AdminTokenBrowserRepository } from '../../lib/database/AdminTokenBrowserRepository';

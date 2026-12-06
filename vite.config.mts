@@ -47,6 +47,7 @@ export default defineConfig({
 		emptyOutDir: true,
 		rolldownOptions: {
 			input: {
+				tokens: fileURLToPath(new URL('./frontend/tokens.html', import.meta.url)),
 				main: fileURLToPath(new URL('./frontend/index.html', import.meta.url)),
 				review: fileURLToPath(new URL('./frontend/review.html', import.meta.url)),
 				admin: fileURLToPath(new URL('./frontend/admin.html', import.meta.url)),

@@ -36,6 +36,7 @@ const local = require('./local-ai.cjs');
 const database = new worker.DictionaryRepository(worker.createDictionaryClient(root));
 const reviews = new worker.AdminTokenRunRepository(database);
 const meanings = new worker.AdminMeaningRepository(database.client);
+const tokens = new worker.AdminTokenBrowserRepository(database.client);
 let reviewing = false;
 const { createStore, digest } = require('./store.cjs');
 const identityCache = require('./identity-cache.cjs');
@@ -413,6 +414,22 @@ createServer(async (req, res) => {
 	}
 
 	const meaningUrl = new URL(req.url, origin);
+	if (req.method === 'GET' && meaningUrl.pathname === '/tokens') {
+		try {
+			const params = Object.fromEntries(meaningUrl.searchParams);
+			if ([...meaningUrl.searchParams].length !== Object.keys(params).length)
+				return json(400, { error: 'INVALID_QUERY' });
+			if ('form' in params) {
+				if (Object.keys(params).length !== 1 || !params.form || params.form.length > 200)
+					return json(400, { error: 'INVALID_FORM' });
+				return json(200, await tokens.detail(params.form));
+			}
+			return json(200, await tokens.list(params));
+		} catch {
+			return json(400, { error: 'TOKENS_UNAVAILABLE' });
+		}
+	}
+
 	if (req.method === 'GET' && meaningUrl.pathname === '/dictionary/meanings') {
 		const form = meaningUrl.searchParams.get('form');
 		if (!form || form.length > 200 || [...meaningUrl.searchParams.keys()].some((k) => k !== 'form'))

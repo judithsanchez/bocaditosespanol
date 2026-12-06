@@ -4,6 +4,7 @@ Task files are the source of truth for work status. This board is a small naviga
 
 | Task | Status | Purpose |
 | --- | --- | --- |
+| [All-token browser](all-token-browser.md) | done | Search recorded tokens and dictionary forms without a song |
 | [Admin token meanings](admin-token-meanings.md) | done | Recorded tokens and reversible meaning curation |
 | [Lyric playback synchronization](lyric-playback-sync.md) | done | Follow YouTube time using saved LRCLIB cues |
 | [Automatic song translation](automatic-song-translation.md) | done | Include translation in processing and restore missing admin translations |
