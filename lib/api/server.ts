@@ -157,7 +157,8 @@ export async function startReadApi(root: string, admin = false) {
 								'Database unavailable. Please retry shortly.',
 							)
 						: new ReadApiError(500, 'INTERNAL_ERROR', 'Unable to read validated data.');
-			if (err.status === 503 && !res.headersSent) res.setHeader('Retry-After', '3');
+			if (!res.headersSent && (err.retryAfterSeconds || err.status === 503))
+				res.setHeader('Retry-After', String(err.retryAfterSeconds ?? 3));
 			const body: ApiError = {
 				error: {
 					code: err.code,

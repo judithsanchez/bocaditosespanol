@@ -1,4 +1,5 @@
 const { createServer } = require('node:http');
+const { randomUUID } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const { execFileSync } = require('node:child_process');
@@ -36,6 +37,8 @@ const { createStore, digest } = require('./store.cjs');
 const identityCache = require('./identity-cache.cjs');
 const store = createStore(resolve(root, '.local/token-runs'));
 const origin = 'http://127.0.0.1:4325';
+const allowedOrigins = new Set([origin, 'http://127.0.0.1:4326']);
+const submissions = new Map();
 let state = {
 	stage: 'idle',
 	detail: 'Enter an LRCLIB record ID or paste lyrics.',
@@ -43,6 +46,7 @@ let state = {
 	metrics: [],
 };
 let running = false;
+let restoring = true;
 store
 	.read('last-result')
 	.then((saved) => {
@@ -57,11 +61,16 @@ store
 					},
 					metrics: [],
 					provider: saved.provider,
+					runId: saved.runId ?? null,
+					recordId: saved.recordId ?? null,
 				};
 			} catch {}
 		}
 	})
-	.catch(() => {});
+	.catch(() => {})
+	.finally(() => {
+		restoring = false;
+	});
 async function ai(kind, input) {
 	const identity = kind === 'identity';
 	const prompt = identity ? worker.IDENTITY_RECOVERY_PROMPT : worker.LEXICAL_REVIEW_PROMPT;
@@ -180,9 +189,16 @@ async function ai(kind, input) {
 	await store.write(cacheKey, { output, provider: await local.provider() });
 	return output;
 }
-async function run(request) {
+async function run(request, runId) {
 	running = true;
-	state = { stage: 'loading', detail: 'Loading song', result: null, metrics: [] };
+	state = {
+		stage: 'loading',
+		detail: 'Loading song',
+		result: null,
+		metrics: [],
+		runId,
+		recordId: request.recordId ?? null,
+	};
 	try {
 		// Database-only runs need no model authentication.
 		state.provider = 'Codex GPT 6.2 Astra low';
@@ -206,7 +222,11 @@ async function run(request) {
 			const record = worker.catalogueRecordSchema.parse(JSON.parse(text));
 			if (record.id !== request.recordId) throw Error('SOURCE_MISMATCH');
 			source = worker.lrclibSourceInput(record).source;
-			await new worker.LrclibSongRepository(database.client).save(record);
+			const song = await new worker.LrclibSongRepository(database.client).save(
+				record,
+				request.youtubeVideoId,
+			);
+			await new worker.AdminLyricRepository(database.client).save(song.id, source);
 		}
 		const routed = await require('./routing.cjs').route(source);
 		state.routing = routed.decisions;
@@ -252,6 +272,8 @@ async function run(request) {
 			database: result.database,
 			metrics: state.metrics,
 			provider: state.provider,
+			runId: state.runId,
+			recordId: state.recordId,
 		});
 	} catch (e) {
 		state.diagnostic = e?.issues
@@ -281,11 +303,49 @@ createServer(async (req, res) => {
 		res.end(JSON.stringify(value));
 	};
 	if (req.headers.host !== '127.0.0.1:4325') return json(403, { error: 'LOCAL_ONLY' });
+	const requestOrigin = req.headers.origin;
+	if (requestOrigin && !allowedOrigins.has(requestOrigin))
+		return json(403, { error: 'LOCAL_ONLY' });
+	if (requestOrigin) {
+		res.setHeader('Access-Control-Allow-Origin', requestOrigin);
+		res.setHeader('Vary', 'Origin');
+	}
+	if (req.method === 'OPTIONS' && req.url === '/run') {
+		if (
+			!allowedOrigins.has(requestOrigin) ||
+			req.headers['access-control-request-method'] !== 'POST'
+		)
+			return json(403, { error: 'LOCAL_ONLY' });
+		const headers = String(req.headers['access-control-request-headers'] ?? '')
+			.toLowerCase()
+			.split(',')
+			.map((h) => h.trim())
+			.filter(Boolean);
+		if (headers.some((h) => !['content-type', 'x-token-run', 'x-idempotency-key'].includes(h)))
+			return json(403, { error: 'LOCAL_ONLY' });
+		res.setHeader('Access-Control-Allow-Methods', 'POST');
+		res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Token-Run, X-Idempotency-Key');
+		res.writeHead(204);
+		return res.end();
+	}
+	if (req.method === 'GET' && req.url === '/status')
+		return json(
+			200,
+			worker.tokenRunStatusSchema.parse({
+				running: running || restoring,
+				runId: state.runId ?? null,
+				recordId: state.recordId ?? null,
+				stage: restoring ? 'restoring' : state.stage,
+				detail: restoring ? 'Restoring previous result' : state.detail,
+				resultState: state.result?.result?.state ?? null,
+				counts: state.result?.result?.counts ?? null,
+			}),
+		);
 	if (req.method === 'GET' && req.url === '/data') return json(200, state);
 	if (req.method === 'POST' && req.url === '/run') {
-		if (req.headers.origin !== origin || req.headers['x-token-run'] !== '1')
+		if (!allowedOrigins.has(req.headers.origin) || req.headers['x-token-run'] !== '1')
 			return json(403, { error: 'LOCAL_ONLY' });
-		if (running) return json(409, { error: 'ALREADY_RUNNING' });
+		if (restoring) return json(409, { error: 'RESTORING' });
 		let body = '';
 		try {
 			for await (const chunk of req) {
@@ -296,10 +356,31 @@ createServer(async (req, res) => {
 			const request = worker.tokenRunRequestSchema.parse(
 				typeof raw.lyrics === 'string' && raw.lyrics.trim()
 					? { lyrics: raw.lyrics }
-					: { recordId: raw.recordId },
+					: { recordId: raw.recordId, youtubeVideoId: raw.youtubeVideoId },
 			);
-			void run(request);
-			return json(202, { started: true });
+			const key = req.headers['x-idempotency-key'];
+			if (
+				key !== undefined &&
+				(typeof key !== 'string' ||
+					!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key))
+			)
+				return json(400, { error: 'INVALID_INPUT' });
+			const fingerprint = digest(request);
+			const prior = key ? submissions.get(key) : null;
+			if (prior) {
+				if (prior.fingerprint !== fingerprint) return json(409, { error: 'IDEMPOTENCY_CONFLICT' });
+				return json(200, worker.tokenRunStartSchema.parse({ ...prior.response, started: false }));
+			}
+			// Guard after the asynchronous body read: two simultaneous submissions cannot race.
+			if (running) return json(409, { error: 'ALREADY_RUNNING' });
+			const runId = randomUUID();
+			const started = { started: true, runId, recordId: request.recordId ?? null };
+			if (key) {
+				submissions.set(key, { fingerprint, response: started });
+				while (submissions.size > 100) submissions.delete(submissions.keys().next().value);
+			}
+			void run(request, runId);
+			return json(202, worker.tokenRunStartSchema.parse(started));
 		} catch {
 			return json(400, { error: 'INVALID_INPUT' });
 		}

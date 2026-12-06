@@ -1,3 +1,4 @@
+import { lrclibSearchQuerySchema, lrclibSearchResponseSchema } from './lrclib-search';
 import { z } from 'zod';
 import { route } from './route';
 import { pageQuerySchema, idParamsSchema, emptyQuerySchema } from './pagination';
@@ -167,6 +168,13 @@ export const learnerRoutes = {
 	),
 };
 export const adminRoutes = {
+	lrclibSearch: route(
+		'/api/v1/admin/lrclib/search',
+		'Lightweight LRCLIB track search; metadata only, never starts processing',
+		empty,
+		lrclibSearchQuerySchema,
+		lrclibSearchResponseSchema,
+	),
 	...dictionaryRoutes('/api/v1/admin'),
 	artists: route(
 		'/api/v1/admin/artists',

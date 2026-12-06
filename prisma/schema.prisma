@@ -581,3 +581,16 @@ model RecoveryProposal {
  createdAt DateTime @default(now())
  @@index([spelling, state])
 }
+
+// Owner decisions scoped to exact source text and occurrence; never dictionary aliases.
+model AdminTokenCorrection {
+ id String @id @db.Uuid
+ sourceDigest String
+ sourceStart Int
+ sourceEnd Int
+ form String
+ action String
+ targetForm String?
+ createdAt DateTime @default(now())
+ @@unique([sourceDigest, sourceStart, sourceEnd])
+}

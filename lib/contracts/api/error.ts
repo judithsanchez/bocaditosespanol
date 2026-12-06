@@ -10,6 +10,7 @@ export const apiErrorSchema = z
 					'FORBIDDEN',
 					'NOT_READY',
 					'DATABASE_UNAVAILABLE',
+					'SOURCE_UNAVAILABLE',
 					'INTERNAL_ERROR',
 					'TOO_MANY_REQUESTS',
 				]),

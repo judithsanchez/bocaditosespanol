@@ -1,10 +1,12 @@
 import type { PrismaClient } from '../generated/prisma/client';
 import { lrclibSongMetadataSchema } from '../contracts/providers/lrclib/raw/song-metadata';
+import { youtubeVideoIdSchema } from '../contracts/providers/youtube/video-id';
 import { stableId } from './identity';
 /** Import provider metadata independently of AI and immutable translation history. */
 export class LrclibSongRepository {
 	constructor(private readonly client: PrismaClient) {}
-	async save(input: unknown) {
+	async save(input: unknown, videoId?: string) {
+		const youtubeVideoId = videoId === undefined ? undefined : youtubeVideoIdSchema.parse(videoId);
 		const record = lrclibSongMetadataSchema.parse(input);
 		// LRCLIB supplies one artist display string, not artist IDs. Do not split it
 		// or merge unrelated artists merely because their names happen to match.
@@ -17,8 +19,12 @@ export class LrclibSongRepository {
 					id: stableId(['lrclib-song', record.id]),
 					lrclibRecordId: record.id,
 					title: record.trackName,
+					youtubeVideoId,
 				},
-				update: { title: record.trackName },
+				update: {
+					title: record.trackName,
+					...(youtubeVideoId === undefined ? {} : { youtubeVideoId }),
+				},
 			});
 			const credits = await tx.songArtist.findMany({ where: { songId: song.id } });
 			if (credits.some((c) => c.artistId !== artistId || c.creditOrder !== 0))

@@ -11,3 +11,5 @@ English routing uses offline franc-min plus conservative lexical anchors and a c
 Private state: `.local/token-runs/`; code builds: ignored `logs/token-run/.build`. Refreshing reads state. Stopping loses transient source views but preserves completed response checkpoints and the last result. Do not delete caches to retry failures. Old comparisons on 4320–4324 are historical and unnecessary for this runner.
 
 See [coordinator contract and boundaries](../../lib/pipelines/token-run/README.md). Validated lexical records are saved to local PostgreSQL; accepted records bypass repeated processing. No production DB writes or translations occur.
+
+LRCLIB processing also saves an immutable admin lyric revision before enrichment, independently of translation. This makes the reading screen available without AI translation. Identical text and sentence spans reuse the same revision ID; existing revisions are not overwritten. Verified 2026-12-05: backfilled the completed DtMF source (59 sentences), repeated save reused its ID, and the admin activity endpoint returned HTTP 200 with translation status NOT_RUN. No new AI call was needed.

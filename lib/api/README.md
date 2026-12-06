@@ -1,6 +1,6 @@
 # Database read API
 
-Local read-only API for UI integration. No login endpoints, mutations, AI calls or provider fetches. Two independent listeners and explicit route registries prevent learner requests from retrieving saved admin content. **This local admin listener has no authentication and must not be exposed through hosting, LAN binding, tunnels or a public reverse proxy.** Production authorization remains separate future work.
+Local read-only API for UI integration. No login endpoints, mutations or AI calls. The admin-only LRCLIB search fetches public recording metadata; other routes read the database. Two independent listeners and explicit route registries prevent learner requests from retrieving saved admin content. **This local admin listener has no authentication and must not be exposed through hosting, LAN binding, tunnels or a public reverse proxy.** Production authorization remains separate future work.
 
 ## Start
 
@@ -106,3 +106,5 @@ Song titles and artist display credits are imported from the same LRCLIB record 
 Recovery: start the local database and restart the read process; reads never rerun enrichment. Stop the new servers to roll back API availability without changing DB content. Keep private PostgreSQL state intact. No new database migration is required by this read API.
 
 Association verification, 2026-12-05: owner-confirmed vola’o → volado resolves to the adjective in admin and learner lookup, with original activity text preserved. Remaining candidate associations appear only in admin reads. This supplies learner dictionary resolution; no learner full-lyrics endpoint or learner frontend deployment was added.
+
+Admin-only `GET /lrclib/search?q=...` accepts 3–120 characters and returns at most 20 validated metadata records plus `savedSongId`. See the [admin panel](../../frontend/README.md#lrclib-selection-panel) for cache and request limits. Lyrics are excluded. Source failures return 503; upstream throttling or a full queue returns 429 with Retry-After.

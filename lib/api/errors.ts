@@ -5,6 +5,7 @@ export class ReadApiError extends Error {
 		readonly code: ErrorBody['error']['code'],
 		message: string,
 		readonly issues?: ErrorBody['error']['issues'],
+		readonly retryAfterSeconds?: number,
 	) {
 		super(message);
 	}

@@ -50,3 +50,17 @@ Dark is the default. The catalogue's Light/Dark controls change theme for the cu
 Owner confirmation, 2026-12-05: short sentences, no activity scrolling. The activity uses the dynamic viewport, safe-area insets and the approved readable text sizes. Content that cannot fit produces an explicit space-needed state rather than clipped text, smaller fonts or splitting the sentence. Normal supported phone layouts show the full sentence and selected supporting block. The catalogue may scroll as its collection grows.
 
 The [integration task](../.ai/tasks/admin-ui-database.md) records live-database verification. The [original UI task](../.ai/tasks/song-activity-frontend.md) records historical mock-era visual checks. No deployment is included.
+
+## LRCLIB selection panel
+
+Open <http://127.0.0.1:4326/admin.html> or use the catalogue’s “Admin” link. Also run `npm run process:song` in another terminal for processing controls. Search needs the admin API; processing uses the existing loopback runner on 4325. Neither startup nor selection invokes AI.
+
+Search by song, artist or album, select a recording, then choose **Process song**. The runner checks the dictionary first and applies its existing targeted local AI flows when needed. Translation remains separate. “Saved” means song metadata exists, not that every analysis is complete. Current progress and a link to detailed results are shown; no new run was executed during panel verification.
+
+Search waits 450ms after typing, cancels stale browser requests and validates results. The server caches metadata only for 10 minutes, at most 100 queries; equivalent simultaneous searches share work. Provider requests are sequential, spaced 300ms apart, timeout after 7 seconds and respect Retry-After. LRCLIB v2 returns at most 20 records without pagination: refine the query for other versions. Search and selection do not persist lyrics or song records.
+
+The runner’s compact `/status` response is validated with shared Zod types. Polling happens only during processing, pauses while the tab is hidden, and refreshes on focus. Explicit submissions carry a UUID idempotency key; the runner remembers the last 100 keys in process memory and rejects overlapping runs. This is not a durable job queue across server restarts. Run output/checkpoints retain the existing private `.local/token-runs` policy. The panel adds no browser storage or dependencies.
+
+The selected recording accepts an optional YouTube URL. Watch, youtu.be, shorts, embed and live links are parsed locally to an 11-character video ID; unrelated hosts and malformed IDs are rejected. Processing persists only the ID in the existing Song.youtubeVideoId field. Blank input preserves an existing ID. No YouTube request, availability check or synchronization claim is made; future API access can use the saved ID. No Prisma migration is needed.
+
+Search recovery: one automatic retry after the API Retry-After delay, only while the query is still current and the page visible. Further failures require manual retry. Expired wait text is cleared. Timeout and malformed-provider-response messages are distinct; the earlier generic failure could not retrospectively identify its cause. Verified the reported query returned results again on 2026-12-05.

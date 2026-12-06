@@ -22,5 +22,14 @@ export default defineConfig({
 		},
 	},
 	preview: { host: '127.0.0.1', port: 4326, strictPort: true },
-	build: { outDir: '../dist/frontend', emptyOutDir: true },
+	build: {
+		outDir: '../dist/frontend',
+		emptyOutDir: true,
+		rolldownOptions: {
+			input: {
+				main: fileURLToPath(new URL('./frontend/index.html', import.meta.url)),
+				admin: fileURLToPath(new URL('./frontend/admin.html', import.meta.url)),
+			},
+		},
+	},
 });

@@ -22,7 +22,9 @@ export function catalogue(songs: AdminSong[]) {
 		control.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === theme));
 		themes.append(control);
 	}
-	header.append(logo(), themes);
+	const admin = element('a', 'text-link', 'Admin');
+	admin.href = '/admin.html';
+	header.append(logo(), admin, themes);
 	const main = element('main');
 	const intro = element('div', 'catalogue-intro');
 	intro.append(

@@ -1,3 +1,5 @@
+import { LrclibSearch, LrclibSearchError } from '../providers/lrclib/search';
+import { ReadApiError } from './errors';
 import type { PrismaClient } from '../generated/prisma/client';
 import { learnerRoutes, adminRoutes } from '../contracts/api/routes';
 import type { ReadRoute, Output } from '../contracts/api/route';
@@ -38,7 +40,36 @@ export function handlers(db: PrismaClient, admin: boolean) {
 		evidence: async (p, q) => dictionary.evidence(p.id, q),
 		regions: async (_, q) => dictionary.regions(q),
 	};
+	const search = new LrclibSearch();
 	const administration: Handlers<typeof adminRoutes> = {
+		lrclibSearch: async (_, q) => {
+			let items;
+			try {
+				items = await search.search(q.q);
+			} catch (e) {
+				if (e instanceof LrclibSearchError)
+					throw new ReadApiError(
+						e.code === 'BUSY' ? 429 : 503,
+						e.code === 'BUSY' ? 'TOO_MANY_REQUESTS' : 'SOURCE_UNAVAILABLE',
+						e.code === 'BUSY'
+							? 'Search is busy. Please wait before retrying.'
+							: e.code === 'TIMEOUT'
+								? 'LRCLIB took too long to respond.'
+								: e.code === 'INVALID_RESPONSE'
+									? 'LRCLIB returned an unexpected response.'
+									: 'Could not reach LRCLIB search.',
+						undefined,
+						e.retryAfterSeconds || 3,
+					);
+				throw e;
+			}
+			const saved = await db.song.findMany({
+				where: { lrclibRecordId: { in: items.map((r) => r.id) } },
+				select: { id: true, lrclibRecordId: true },
+			});
+			const ids = new Map(saved.map((s) => [s.lrclibRecordId, s.id]));
+			return { items: items.map((r) => ({ ...r, savedSongId: ids.get(r.id) ?? null })), limit: 20 };
+		},
 		...common,
 		entries: async (_, q) => dictionary.list(q),
 		senseReview: async (_, q) => privateData.senseReview(q),

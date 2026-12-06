@@ -1,3 +1,4 @@
+import { applyOwnerCorrections } from './owner-corrections';
 import { processTokens, type TokenRunPorts } from './coordinator';
 import { DictionaryRepository } from '../../database/DictionaryRepository';
 import { prepareSource } from '../song/source';
@@ -12,6 +13,8 @@ export async function processTokensWithDictionary(
 	ports: TokenRunPorts,
 	db: DictionaryRepository,
 ) {
+	const owner = await applyOwnerCorrections(sourceInputSchema.parse(input), db);
+	input = owner.input;
 	const source = prepareSource(sourceInputSchema.parse(input));
 	const forms = [
 		...new Set(
@@ -20,6 +23,7 @@ export async function processTokensWithDictionary(
 	];
 	ports.progress('database', 'Looking up accepted dictionary records');
 	const known = await db.lookup(forms);
+	for (const [form, word] of owner.completed) known.set(form, word);
 	const missing = forms.filter((f) => !known.has(f));
 	const processed = missing.length
 		? await processTokens(root, input, {

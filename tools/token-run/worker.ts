@@ -15,3 +15,13 @@ export { DictionaryRepository } from '../../lib/database/DictionaryRepository';
 
 export { LrclibSongRepository } from '../../lib/database/LrclibSongRepository';
 export { catalogueRecordSchema } from '../../lib/contracts/providers/lrclib/raw/catalogue-record';
+
+export { tokenRunStatusSchema } from '../../lib/contracts/token-run/status';
+export { tokenRunStartSchema } from '../../lib/contracts/token-run/start';
+
+export {
+	applyOwnerCorrections,
+	sourceDigest,
+} from '../../lib/pipelines/token-run/owner-corrections';
+
+export { AdminLyricRepository } from '../../lib/database/AdminLyricRepository';

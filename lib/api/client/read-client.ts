@@ -5,6 +5,7 @@ export class ApiRequestError extends Error {
 	constructor(
 		readonly status: number,
 		readonly detail: ApiError['error'],
+		readonly retryAfterSeconds: number | null = null,
 	) {
 		super(detail.message);
 		this.name = 'ApiRequestError';
@@ -60,7 +61,14 @@ function createClient<R extends Record<string, ReadRoute>>(routes: R, baseUrl: s
 				const body: unknown = await response.json();
 				if (!response.ok) {
 					const result = apiErrorSchema.safeParse(body);
-					if (result.success) throw new ApiRequestError(response.status, result.data.error);
+					if (result.success) {
+						const retry = Number(response.headers.get('retry-after'));
+						throw new ApiRequestError(
+							response.status,
+							result.data.error,
+							Number.isFinite(retry) && retry > 0 ? retry : null,
+						);
+					}
 					throw Error(`Unexpected API error (${response.status})`);
 				}
 				return r.response.parse(body) as Output<R[K]['response']>;

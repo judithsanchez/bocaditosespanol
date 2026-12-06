@@ -10,3 +10,5 @@ The base record uses id, instrumental, plainLyrics and syncedLyrics. The catalog
 | --- | --- | --- |
 
 [song-metadata.ts](raw/song-metadata.ts) validates the provider title and display artist credit.
+
+[search-record.ts](raw/search-record.ts) is the metadata-only v2 search projection: ID, title, artist, album, duration, instrumental and plain/synced availability. Extra fields are stripped. Official [LRCLIB documentation](https://lrclib.net/docs.txt), checked 2026-12-05, labels v2 beta; live search validated this projection. Schema drift fails visibly rather than falling back to full-lyric search.
