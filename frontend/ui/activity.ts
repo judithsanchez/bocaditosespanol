@@ -18,7 +18,7 @@ export function activity(song: AdminSong, data: AdminActivity) {
 	let disposed = false;
 	let frame = 0;
 	let playback: ReturnType<typeof attachYouTube> | undefined;
-	let videoVisible = true;
+	let videoVisible = false;
 	let looping = false;
 	let speed = 1;
 	const cues = data.timing?.cues ?? [];
@@ -36,7 +36,7 @@ export function activity(song: AdminSong, data: AdminActivity) {
 		checkFit();
 	});
 	videoToggle.setAttribute('role', 'switch');
-	videoToggle.setAttribute('aria-checked', 'true');
+	videoToggle.setAttribute('aria-checked', String(videoVisible));
 	videoToggle.setAttribute('aria-controls', 'song-video');
 	const videoTrack = element('span', 'switch');
 	videoTrack.setAttribute('aria-hidden', 'true');
@@ -118,13 +118,14 @@ export function activity(song: AdminSong, data: AdminActivity) {
 	if (videoId.success) {
 		const video = element('iframe', 'song-video');
 		video.id = 'song-video';
+		video.hidden = !videoVisible;
 		video.title = `YouTube video: ${song.title}`;
 		video.src = `https://www.youtube-nocookie.com/embed/${videoId.data}?playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
 		video.allow = 'encrypted-media; picture-in-picture; fullscreen';
 		video.allowFullscreen = true;
 		video.referrerPolicy = 'strict-origin-when-cross-origin';
 		content.append(video);
-		content.classList.add('with-video');
+		content.classList.toggle('with-video', videoVisible);
 		playback = attachYouTube(
 			video,
 			(seconds) => {
@@ -156,6 +157,7 @@ export function activity(song: AdminSong, data: AdminActivity) {
 				}
 			},
 		);
+		playback.setVisible(videoVisible);
 	}
 	const lyric = element('p', 'lyric');
 	lyric.lang = 'es';
