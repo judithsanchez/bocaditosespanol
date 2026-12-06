@@ -1,3 +1,4 @@
+import type { DictionaryDecomposition } from '../contracts/dictionary/decomposition';
 import type { PrismaClient } from '../generated/prisma/client';
 import type { WordAssociation } from '../contracts/api/word-association';
 import { lexicalKey } from '../contracts/shared/lexical-key';
@@ -12,8 +13,8 @@ function spellings(form: string) {
 }
 
 /** Shared by admin activity, learner dictionary reads and database-first reuse.
- * Only saved lexical colloquial-spelling links are reusable without sentence
- * context. Typos, names, rejected proposals and similarity guesses are excluded.
+ * Saved lexical spelling links and accepted ordered component groups are reusable
+ * without sentence context. Typos, names, rejected proposals and guesses are excluded.
  */
 export async function resolveWordLinks(
 	db: PrismaClient,
@@ -27,6 +28,8 @@ export async function resolveWordLinks(
 			key,
 			{
 				entryIds: [] as string[],
+				directEntryIds: [] as string[],
+				decompositions: [] as DictionaryDecomposition[],
 				associations: [] as WordAssociation[],
 			},
 		]),
@@ -124,6 +127,38 @@ export async function resolveWordLinks(
 			if (state === 'ACCEPTED') previous.state = state;
 		} else links.associations.push({ standardForm, entryIds, state });
 		links.entryIds = [...new Set([...links.entryIds, ...entryIds])];
+	}
+
+	for (const link of result.values()) link.directEntryIds = [...link.entryIds];
+	const groups = await db.dictionaryDecomposition.findMany({
+		where: {
+			formKey: { in: keys },
+			state: { in: includeCandidates ? ['ACCEPTED', 'CANDIDATE'] : ['ACCEPTED'] },
+		},
+		orderBy: { id: 'asc' },
+		include: {
+			components: { orderBy: { position: 'asc' }, include: { entry: { select: { state: true } } } },
+		},
+	});
+	for (const group of groups) {
+		const valid =
+			group.components.length >= 2 &&
+			group.components.every((c) => c.entryId && c.entry?.state === 'ACCEPTED');
+		if (group.state === 'ACCEPTED' && !valid) continue;
+		const link = result.get(group.formKey)!;
+		link.decompositions.push({
+			id: group.id,
+			form: group.formKey,
+			state: group.state === 'ACCEPTED' ? 'ACCEPTED' : 'CANDIDATE',
+			components: group.components.map((c) => ({
+				lemma: c.lemma,
+				partOfSpeech: c.partOfSpeech,
+				entryId: c.entryId,
+			})),
+		});
+		// Candidate groups are visible for review, never used as live lexical links.
+		if (group.state === 'ACCEPTED')
+			link.entryIds = [...new Set([...link.entryIds, ...group.components.map((c) => c.entryId!)])];
 	}
 	return result;
 }

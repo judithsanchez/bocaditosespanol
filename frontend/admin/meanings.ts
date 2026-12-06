@@ -1,8 +1,10 @@
+import { createAdminReadClient } from '../../lib/api/client/read-client';
 import { element, button } from '../ui/dom';
 import {
 	meaningReviewSchema,
 	type MeaningDecision,
 } from '../../lib/contracts/token-run/meaning-review';
+const dictionaryApi = createAdminReadClient();
 const origin = 'http://127.0.0.1:4325/dictionary/meanings';
 export function meaningEditor(form: string) {
 	const panel = element('details');
@@ -20,7 +22,16 @@ export function meaningEditor(form: string) {
 			if (!response.ok)
 				throw Error('Could not load dictionary meanings. Close and reopen to retry.');
 			const entries = meaningReviewSchema.parse(await response.json());
+			const groups = await dictionaryApi.read('decompositions', {}, { form });
 			body.replaceChildren();
+			for (const group of groups)
+				body.append(
+					element(
+						'p',
+						'',
+						`${group.form} = ${group.components.map((c) => c.lemma).join(' + ')}${group.state === 'CANDIDATE' ? ' · candidate' : ''}`,
+					),
+				);
 			if (!entries.length)
 				body.append(
 					element(

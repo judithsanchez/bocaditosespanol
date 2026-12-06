@@ -485,6 +485,18 @@ export async function processTokens(root: string, sourceInput: SourceInput, port
 	);
 	return {
 		persistence: projectDictionaryBatch(items, retainedMorphology, identity, review),
+		dictionaryDecompositions: original.clarification.forms.flatMap((f) =>
+			f.decompositions
+				.filter((d) => d.components.length >= 2)
+				.map((d) => ({
+					form: f.form,
+					direct: true,
+					components: d.components.map((c) => ({
+						lemma: c.lemma,
+						partOfSpeech: c.grammar.partOfSpeech,
+					})),
+				})),
+		),
 		result,
 		identity,
 		review,

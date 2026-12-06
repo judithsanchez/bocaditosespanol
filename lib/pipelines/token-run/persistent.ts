@@ -1,3 +1,4 @@
+import { DictionaryDecompositionRepository } from '../../database/DictionaryDecompositionRepository';
 import { applyOwnerCorrections } from './owner-corrections';
 import { processTokens, type TokenRunPorts } from './coordinator';
 import { DictionaryRepository } from '../../database/DictionaryRepository';
@@ -33,6 +34,11 @@ export async function processTokensWithDictionary(
 			})
 		: null;
 	const stored = processed ? await db.save(processed.persistence) : null;
+	if (processed)
+		await new DictionaryDecompositionRepository(db.client).save(
+			processed.dictionaryDecompositions,
+			'MORPHOLOGY',
+		);
 	const words = [...(processed?.result.words ?? []), ...known.values()].map((w) => ({
 		...w,
 		occurrenceIds: source.occurrences

@@ -1,3 +1,7 @@
+import {
+	decompositionLookupQuerySchema,
+	decompositionLookupSchema,
+} from '../dictionary/decomposition';
 import { lrclibSearchQuerySchema, lrclibSearchResponseSchema } from './lrclib-search';
 import { z } from 'zod';
 import { route } from './route';
@@ -43,6 +47,13 @@ import { healthSchema } from './health';
 const empty = emptyQuerySchema;
 function dictionaryRoutes(prefix: string) {
 	return {
+		decompositions: route(
+			`${prefix}/dictionary/decompositions`,
+			'Ordered reusable dictionary component groups',
+			empty,
+			decompositionLookupQuerySchema,
+			decompositionLookupSchema,
+		),
 		lookup: route(
 			`${prefix}/dictionary/lookup`,
 			'Exact written form lookup; accepted aliases and alternative lemmas',

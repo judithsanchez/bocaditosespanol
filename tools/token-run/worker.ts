@@ -44,3 +44,5 @@ export { AdminMeaningRepository } from '../../lib/database/AdminMeaningRepositor
 export { meaningDecisionSchema } from '../../lib/contracts/token-run/meaning-review';
 
 export { AdminTokenBrowserRepository } from '../../lib/database/AdminTokenBrowserRepository';
+
+export { DictionaryDecompositionRepository } from '../../lib/database/DictionaryDecompositionRepository';

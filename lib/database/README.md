@@ -27,3 +27,19 @@ Owner-confirmed DtMF corrections: sunset/movie are foreign-language spans; f- co
 `AdminMeaningRepository` reads live entries and handles definition/translation move-up, move-down, reversible delete and restore. `Sense.deletedAt` and `SenseTranslation.deletedAt` retain stable IDs and evidence so additive imports cannot recreate deleted records. Existing displayOrder values are swapped atomically with an unused temporary order under the same advisory lock as imports. No acceptance state is changed. Order is within an entry for senses and within a sense for translations.
 
 Normal sense reads, candidate review and dictionary-first reuse exclude removed senses/translations and senses with no active translations. Historical token snapshots retain their recorded results, explicitly labeled in admin review. Apply `npm run db:generate` and `npm run db:migrate`, then restart the runner and APIs. Rollback: Restore through the editor; stop the services to disable writes. Keep the additive columns and private cluster intact when reverting code; no destructive down migration is required. No automatic retention expiry or purge is configured.
+
+## Reusable component groups (2026-12-06)
+
+`DictionaryDecomposition` stores an independent normalized form and decision state; ordered `DictionaryComponent` rows retain lemma/POS and a nullable foreign key to the exact dictionary entry. Neither table depends on songs, lyric revisions or processing runs. There are no copied meanings: reads use current accepted, nondeleted senses/translations. Stable IDs derived from the form plus ordered lemma/POS make imports idempotent; the shared import lock serializes writes and existing decisions are never overwritten.
+
+After generating the client and deploying migration `20261206_dictionary_components`, run:
+
+```sh
+node scripts/backfill-dictionary-components.cjs
+```
+
+This local-only command pages through validated saved token snapshots. A SOURCE observation with exactly its original form as standard form and uniquely resolved accepted component identities is reusable; recovered standard forms, ambiguous POS or unresolved targets stay CANDIDATE. It preserves normalized lexical relationships, not lyrics, occurrence IDs or historical English glosses. Verified migration: three runs, 21 observations, 18 unique groups (13 accepted, five candidates); rerun produced the same totals. Candidate review/promotion controls are not implemented.
+
+Future ordinary morphology results from the original written form are saved after lexical import by `processTokensWithDictionary`; contextual recovery is not automatically promoted. The lexical import and group write are separate idempotent transactions: a group-write failure fails the run visibly and can be retried without duplicating lexical rows. Existing groups retain owner decisions. Read-only lookup does not backfill or promote anything.
+
+The shared resolver returns direct entry IDs separately from ordered groups. Accepted groups contribute component entry links to dictionary lookup and admin activity. Dictionary-first reuse returns decompositions, not false standalone word identities, and requires active meanings for every component. Independent dictionary reads work without a saved song/run. Reverting frontend/API code requires no data deletion; stop local services to disable access, retain the additive tables and restart a compatible version. No purge or retention schedule is introduced.

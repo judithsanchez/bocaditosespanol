@@ -283,6 +283,7 @@ model SongWordSense {
 }
 
 model DictionaryEntry {
+  decompositionComponents DictionaryComponent[]
   id                String              @id @default(uuid()) @db.Uuid
   language          String              @default("es")
   // Lowercase NFC; validated by canonicalSpellingSchema before any future write.
@@ -613,4 +614,26 @@ model AdminLyricTiming {
  sourceRevisionId String @id @db.Uuid
  snapshot Json
  source AdminLyricRevision @relation(fields: [sourceRevisionId], references: [id], onDelete: Restrict)
+}
+
+// Independent lexical relationships. No lyric, occurrence or song dependency.
+model DictionaryDecomposition {
+ id String @id @db.Uuid
+ formKey String
+ state DecisionState @default(CANDIDATE)
+ origin String
+ createdAt DateTime @default(now())
+ components DictionaryComponent[]
+ @@index([formKey, state])
+}
+model DictionaryComponent {
+ decompositionId String @db.Uuid
+ position Int
+ lemma String
+ partOfSpeech String
+ entryId String? @db.Uuid
+ decomposition DictionaryDecomposition @relation(fields: [decompositionId], references: [id], onDelete: Cascade)
+ entry DictionaryEntry? @relation(fields: [entryId], references: [id], onDelete: Restrict)
+ @@id([decompositionId, position])
+ @@index([entryId])
 }

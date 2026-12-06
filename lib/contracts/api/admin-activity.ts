@@ -1,3 +1,4 @@
+import { dictionaryDecompositionSchema } from '../dictionary/decomposition';
 import { tokenRunWordSchema } from '../token-run/result';
 import { lyricTimingSchema } from '../translation/lyric-timing';
 import { wordAssociationSchema } from './word-association';
@@ -14,6 +15,7 @@ export const adminActivityQuerySchema = z
 export const adminActivityWordSchema = z
 	.object({
 		recordedToken: tokenRunWordSchema.nullable(),
+		decompositions: z.array(dictionaryDecompositionSchema),
 		surface: z.string(),
 		start: z.number().int(),
 		end: z.number().int(),

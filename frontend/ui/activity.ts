@@ -277,8 +277,8 @@ export function activity(song: AdminSong, data: AdminActivity) {
 			if (!meanings.length) {
 				body.replaceChildren();
 				const recorded = word.recordedToken;
-				if (recorded?.decompositions.length) {
-					for (const parts of recorded.decompositions) {
+				if (word.decompositions.length) {
+					for (const { components: parts } of word.decompositions) {
 						body.append(element('p', '', parts.map((p) => p.lemma).join(' + ')));
 						body.append(
 							element(
@@ -321,7 +321,7 @@ export function activity(song: AdminSong, data: AdminActivity) {
 			panel.insertBefore(meaningNav, dismiss);
 			const renderMeaning = () => {
 				const { identity, sense } = meanings[meaningIndex];
-				heading.textContent = `${word.surface}${word.recordedToken?.decompositions.length ? ' = ' + word.recordedToken.decompositions.map((parts) => parts.map((p) => p.lemma).join(' + ')).join(' / ') : ''} · ${identity.partOfSpeech.toLowerCase()}`;
+				heading.textContent = `${word.surface}${word.decompositions.length ? ' = ' + word.decompositions.map(({ components }) => components.map((p) => p.lemma).join(' + ')).join(' / ') : ''} · ${identity.partOfSpeech.toLowerCase()}`;
 				const row = element('div', 'hint-row');
 				const association = word.associations.find((a) => a.entryIds.includes(identity.id));
 				const label = association

@@ -1,3 +1,4 @@
+import type { DictionaryDecomposition } from '../../contracts/dictionary/decomposition';
 import { savedTokenRunSchema } from '../../contracts/token-run/review';
 import { lyricTimingSchema } from '../../contracts/translation/lyric-timing';
 import type { PrismaClient } from '../../generated/prisma/client';
@@ -243,6 +244,7 @@ export class AdminReads {
 					lookupForm: lexicalKey(t.surface),
 					entryIds: [] as string[],
 					associations: [] as WordAssociation[],
+					decompositions: [] as DictionaryDecomposition[],
 				})),
 			};
 		});
@@ -251,36 +253,11 @@ export class AdminReads {
 			sentences.flatMap((s) => s.words.map((w) => w.surface)),
 			true,
 		);
-		const componentLemmas = [
-			...new Set(
-				sentences.flatMap((s) =>
-					s.words.flatMap(
-						(w) => w.recordedToken?.decompositions.flatMap((d) => d.map((p) => p.lemma)) ?? [],
-					),
-				),
-			),
-		];
-		const componentEntries = componentLemmas.length
-			? await this.db.dictionaryEntry.findMany({
-					where: { state: 'ACCEPTED', lemmaKey: { in: componentLemmas } },
-					select: { id: true, lemma: true, partOfSpeech: true },
-				})
-			: [];
 		for (const sentence of sentences)
 			for (const word of sentence.words) {
 				const links = lookup.get(wordLookupKey(word.surface))!;
-				word.entryIds = [
-					...new Set([
-						...links.entryIds,
-						...componentEntries
-							.filter((e) =>
-								word.recordedToken?.decompositions.some((d) =>
-									d.some((p) => p.lemma === e.lemma && p.partOfSpeech === e.partOfSpeech),
-								),
-							)
-							.map((e) => e.id),
-					]),
-				];
+				word.entryIds = links.entryIds;
+				word.decompositions = links.decompositions.filter((d) => d.state === 'ACCEPTED');
 				word.associations = links.associations;
 			}
 		return {

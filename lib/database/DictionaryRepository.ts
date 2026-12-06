@@ -234,11 +234,27 @@ export class DictionaryRepository {
 		const result = new Map<string, TokenRunWord>();
 		for (const form of keys) {
 			const link = links.get(wordLookupKey(form))!;
-			const matches = entries.filter((entry) => link.entryIds.includes(entry.identity.id));
+			const matches = entries.filter((entry) => link.directEntryIds.includes(entry.identity.id));
+			const decompositions = link.decompositions
+				.filter((d) => d.state === 'ACCEPTED')
+				.map((d) =>
+					d.components.map((c) => ({
+						lemma: c.lemma,
+						partOfSpeech: c.partOfSpeech,
+						englishMeanings: [
+							...new Set(
+								entries
+									.filter((e) => e.identity.id === c.entryId)
+									.flatMap((e) => e.senses.flatMap((s) => s.englishTranslations)),
+							),
+						],
+					})),
+				)
+				.filter((d) => d.every((c) => c.englishMeanings.length > 0));
 			const meanings = [
 				...new Set(matches.flatMap((e) => e.senses.flatMap((s) => s.englishTranslations))),
 			];
-			if (!meanings.length) continue;
+			if (!meanings.length && !decompositions.length) continue;
 			const identities = matches.map((e) => ({
 				targetId: e.identity.id,
 				lemma: e.identity.lemma,
@@ -259,7 +275,7 @@ export class DictionaryRepository {
 					meanings: [...new Set(e.senses.flatMap((s) => s.englishTranslations))],
 					origin: 'SOURCE',
 				})),
-				decompositions: [],
+				decompositions,
 				reasons: [],
 				origin: 'SOURCE',
 			});

@@ -56,6 +56,12 @@ export class DictionaryReads {
 			q,
 		);
 	}
+	async decompositions(form: string) {
+		return (
+			(await resolveWordLinks(this.db, [form], this.admin, this.admin)).get(wordLookupKey(form))
+				?.decompositions ?? []
+		);
+	}
 	async detail(id: string) {
 		const identity = await this.require(id);
 		const r = await this.db.dictionaryEntry.findUniqueOrThrow({

@@ -30,6 +30,7 @@ export function handlers(db: PrismaClient, admin: boolean) {
 		grammar: async (p) => songs.grammar(p.id),
 		vocabulary: async (p, q) => songs.vocabulary(p.id, q),
 		entries: async (_, q) => dictionary.list(q),
+		decompositions: async (_, q) => dictionary.decompositions(q.form),
 		lookup: async (_, q) => dictionary.list(q, q.form),
 		entry: async (p) => dictionary.detail(p.id),
 		senses: async (p, q) => dictionary.senses(p.id, q),

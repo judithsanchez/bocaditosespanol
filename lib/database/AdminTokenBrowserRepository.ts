@@ -17,6 +17,7 @@ export class AdminTokenBrowserRepository {
     FROM "AdminTokenRun", jsonb_array_elements(snapshot->'result'->'words') AS word
     UNION ALL SELECT "spellingKey", false, true FROM "WrittenForm"
     UNION ALL SELECT "lemmaKey", false, true FROM "DictionaryEntry"
+    UNION ALL SELECT "formKey", false, true FROM "DictionaryDecomposition"
    )
    SELECT form, bool_or(recorded) AS recorded, bool_or(dictionary) AS dictionary
    FROM forms WHERE strpos(form, ${query}) > 0 AND (${q.cursor ?? null}::text IS NULL OR form > ${q.cursor ?? null})

@@ -11,7 +11,7 @@ Use this folder for durable project facts, decisions, constraints, and focused t
 - [Database design workshop](database-design.md): proposed diagrams, open questions and agreed decisions for the future Prisma model; not implemented.
 - [Database design atlas](../../docs/design/database/README.md): canonical ER and interaction diagrams, storage boundaries and final proposal review.
 - [Database read API](../../lib/api/README.md): local learner/admin read endpoints, paginated resources, saved activity retrieval, typed client and OpenAPI (verified 2026-12-05).
-- [Local database runtime](../../lib/database/README.md): PostgreSQL setup, Prisma models, strict import contracts and accepted dictionary reuse.
+- [Local database runtime](../../lib/database/README.md): PostgreSQL setup, Prisma models, strict import contracts, accepted dictionary reuse and song-independent ordered component groups (verified 2026-12-06).
 - [Concrete data schema](concrete-data-schema.md): dictionary/song Prisma design, runtime Zod contracts, validated morphology projection and persistence boundaries.
 - [Concrete song schema draft](song-schema.md): artist credits, grammar aggregates, selected vocabulary links and isolated Prisma/Zod/frontend drafts; not integrated.
 - [Song grammar tracking catalogue](song-grammar-topics.md): twelve accepted families, 69 accepted tracking topics and counting rules; recognition unimplemented.
