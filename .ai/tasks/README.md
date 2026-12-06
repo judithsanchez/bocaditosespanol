@@ -4,7 +4,10 @@ Task files are the source of truth for work status. This board is a small naviga
 
 | Task | Status | Purpose |
 | --- | --- | --- |
+| [Automatic song translation](automatic-song-translation.md) | done | Include translation in processing and restore missing admin translations |
+| [Optional song activity video](song-activity-video.md) | done | Center optional video, lyric and supporting text as one mobile group |
 | [Owner token corrections](owner-token-corrections.md) | done | Scoped owner decisions and reusable spelling association |
+| [Admin song review](admin-song-review.md) | done | Per-song saved processing results and owner review UI |
 | [Associated word meanings](associated-word-meanings.md) | done | Resolve saved spelling associations for admin and learner reads |
 | [LRCLIB admin panel](admin-lrclib-panel.md) | done | Lightweight search, recording selection and explicit token processing |
 | [Admin UI database integration](admin-ui-database.md) | done | Replace frontend mocks with local admin reads |

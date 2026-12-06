@@ -35,6 +35,8 @@ Focused typecheck: `npm run typecheck:song`. Tests and Jest tooling were removed
 
 ## Song catalogue and activity
 
+Optional video (2026-12-06): songs with a valid saved YouTube ID display the player above the lyric. Video, lyric and visible translation/context center together and recenter when toggled. Without a video ID the original text-only view remains. See the [approved layout](docs/design/ui/song-activity.md); playback availability is controlled by YouTube and sentence synchronization is not implemented.
+
 Start the existing local database with `npm run db:start`, run `npm run api:admin` in one terminal, then `npm run dev` in another and open [Songs](http://127.0.0.1:4326/). Select a saved song, move through its sentences, and toggle Translation, Literal or Context. Change Light/Dark on the catalogue; click the original logo to return there. The activity does not scroll.
 
 `npm run build` writes the static bundle to ignored `dist/frontend/`; `npm run preview` serves that bundle on the same local port (stop the dev server first). The UI reads only the local admin API; no provider request, AI run or database write is made. The [frontend guide](frontend/README.md) describes canonical API contracts, pagination and cancellation. No mock fallback remains.
@@ -53,7 +55,7 @@ Only the Claude client requires the private API key described in [.env.example](
 
 ## Automatic admin token processing
 
-Run `npm run process:song` and open [Process a song](http://127.0.0.1:4325/). Enter an LRCLIB ID or paste lyrics. The independent coordinator runs ordinary enrichment, contextual identity recovery, ordinary enrichment again and essential missing-meaning review as needed. No broad AI enrichment, AI frequency or translation runs here.
+Run `npm run process:song` and open [Process a song](http://127.0.0.1:4325/). Enter an LRCLIB ID or paste lyrics. The independent coordinator runs ordinary enrichment, contextual identity recovery, ordinary enrichment again and essential missing-meaning review as needed. For an LRCLIB song, translation runs alongside word processing using GPT-6.2 Astra low and is saved against the same admin lyric revision. No broad AI enrichment or AI frequency runs here.
 
 Validated AI checkpoints and successful dictionary lookups are reused privately under ignored `.local/token-runs/`. Results distinguish ready words, names, vocalizations, review and provider retries. See the [runner guide](tools/token-run/README.md) and [verification record](.ai/tasks/token-run-coordinator.md). The local runner now persists validated lexical records in private local PostgreSQL. Set it up with `npm run db:start`, `npm run db:generate`, and `npm run db:migrate`; see the [database guide](lib/database/README.md). Accepted dictionary records are checked before external processing. No production database is used.
 
@@ -63,7 +65,7 @@ The [temporary comparison guide](tools/translation-comparison/README.md) describ
 
 ## Saved admin translations
 
-`npm run translate:admin -- 25101990` runs Astra 6.2 low with enforced structured output and saves the exact lyrics, natural/literal English and optional sentence explanations in admin-only PostgreSQL history. See the [admin runner guide](tools/admin-translation/README.md). This is independent of token processing and user/API translations.
+`npm run translate:admin -- 25101990` runs Astra 6.2 low with enforced structured output and saves the exact lyrics, natural/literal English and optional sentence explanations in admin-only PostgreSQL history. See the [admin runner guide](tools/admin-translation/README.md). This CLI remains available for explicit translation reruns; LRCLIB song processing now invokes translation automatically. Learner/API translation remains isolated.
 
 ## Read database data from the UI
 

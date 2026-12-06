@@ -1,10 +1,11 @@
 # Official UI baseline — Quiet editorial v1
 
-Accepted by the owner on 2026-12-05. The design foundation is recorded; a [local mock-backed frontend](../../../frontend/README.md) now implements the catalogue and reading activity. Endpoint integration remains pending.
+Accepted by the owner on 2026-12-05, with optional video approved on 2026-12-06. The [local database-backed frontend](../../../frontend/README.md) implements the catalogue and reading activity.
 
 - [Default mascot treatment](mascot.md): approved medium fine paper, very fine neck/arm lines, short rose eyelashes and subtle rose cheeks, with preserved visual references.
 - [CSS tokens](../../../styles/tokens.css): authoritative names and values for both themes, typography and common measurements. Plain CSS, no framework dependency.
 - [Song activity specification](song-activity.md): authoritative layout and behavior for implementation.
+- [Optional-video mockup](../references/2026-12-06/song-activity-video.html) and [source fragment](../references/2026-12-06/song-activity-video.fragment.html): approved mobile composition; video and visible reading content recenter together. The player is an illustrative placeholder, not a working embed.
 - [Preserved interactive mockup](../references/2026-12-05/song-activity-themes.html) and [source fragment](../references/2026-12-05/song-activity-themes.fragment.html): approved visual baseline, frozen at `6967085`.
 - [Frontend implementation task](../../../.ai/tasks/song-activity-frontend.md): implementation evidence and endpoint follow-up.
 - [Reference catalogue](../references/README.md): accepted brand and hangman references.

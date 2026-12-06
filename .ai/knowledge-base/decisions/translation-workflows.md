@@ -4,7 +4,7 @@ Accepted by the owner on 2026-12-05. Product/design decision only; no schema, mi
 
 ## Independent paths
 
-Non-AI song enrichment is its own workflow. AI translation is a separately triggered workflow that consumes prepared sentences; it is not a mandatory next stage of every non-AI run. Other AI enrichment steps remain separate design work.
+Owner correction, 2026-12-06: song processing includes translation automatically, alongside token enrichment when possible. Both dev and admin selects GPT-6.2 Astra low and admin database persistence. Other runtime combinations use the selected API model (Sonnet 5.5), with no translation database writes. This supersedes the original separate-trigger decision.
 
 | Path | Execution | Display | Retention |
 | --- | --- | --- | --- |
@@ -38,3 +38,7 @@ The [admin translation CLI](../../../tools/admin-translation/README.md) now uses
 Verified 2026-12-05: native translation-v2 Astra low run persisted and read back for all 76 sentences, including 30 contextExplanation values. Six uncertainty flags keep the run NEEDS_REVIEW; neither translation is missing. Admin snapshots fail the user response contract. See [completed task](../../tasks/admin-translation-explanations.md).
 
 The [local read API](../../../lib/api/README.md), verified 2026-12-05, now exposes revision/run history and paginated saved activity on a separate loopback admin listener. Learner reads have no route to this history. No public authentication, login or learner translation endpoint was added.
+
+## Automatic processing correction — 2026-12-06
+
+LRCLIB admin song processing now invokes translation against its saved revision and waits for both branches. The API-only executor has no database dependency; public learner processing endpoints remain unimplemented. Raw pasted-text lexical diagnostics remain outside song persistence. See [correction task](../../tasks/automatic-song-translation.md) for recovery and validation evidence.

@@ -33,6 +33,8 @@ This local admin view reads saved content without starting providers, AI process
 
 ## Navigation and interaction
 
+Optional video, approved 2026-12-06: a valid saved `youtubeVideoId` adds a native privacy-enhanced YouTube iframe above the lyric. Video, lyric and visible support center together and recenter on toggle changes. No ID (or an invalid ID) means no iframe or extra spacing, preserving the original text-only activity. The player persists across sentence/support changes, does not autoplay and is not synchronized to sentences. It uses the full reading width, a 28px gap to the lyric and at least 200px height. The existing space-needed fallback measures the entire group. A valid ID does not guarantee that YouTube permits playback; unavailable videos show the native player error. Loading an activity with video contacts YouTube; the local read API still performs no provider requests or writes.
+
 The catalogue uses `#/songs`; each song has a `#/songs/<id>` link. Refresh, browser Back/Forward and the logo return link work without server routes. The asynchronous route revision prevents an older request from replacing a newer selection. Loading, empty catalogue, unknown song and request/validation failure states are present.
 
 Left and Right arrow keys move to the previous and next sentence, stopping at the first/last sentence. Navigation preserves the supporting view and closes any word bubble. Modified arrows and editing controls retain their normal keyboard behavior.
@@ -61,6 +63,14 @@ Search waits 450ms after typing, cancels stale browser requests and validates re
 
 The runner’s compact `/status` response is validated with shared Zod types. Polling happens only during processing, pauses while the tab is hidden, and refreshes on focus. Explicit submissions carry a UUID idempotency key; the runner remembers the last 100 keys in process memory and rejects overlapping runs. This is not a durable job queue across server restarts. Run output/checkpoints retain the existing private `.local/token-runs` policy. The panel adds no browser storage or dependencies.
 
-The selected recording accepts an optional YouTube URL. Watch, youtu.be, shorts, embed and live links are parsed locally to an 11-character video ID; unrelated hosts and malformed IDs are rejected. Processing persists only the ID in the existing Song.youtubeVideoId field. Blank input preserves an existing ID. No YouTube request, availability check or synchronization claim is made; future API access can use the saved ID. No Prisma migration is needed.
+The selected recording accepts an optional YouTube URL. Watch, youtu.be, shorts, embed and live links are parsed locally to an 11-character video ID; unrelated hosts and malformed IDs are rejected. Processing persists only the ID in the existing Song.youtubeVideoId field. Blank input preserves an existing ID. Selection and processing make no YouTube request or availability check; opening the reading activity uses the saved ID for the optional embed described above. No Prisma migration is needed.
 
 Search recovery: one automatic retry after the API Retry-After delay, only while the query is still current and the page visible. Further failures require manual retry. Expired wait text is cleared. Timeout and malformed-provider-response messages are distinct; the earlier generic failure could not retrospectively identify its cause. Verified the reported query returned results again on 2026-12-05.
+
+## Per-song processing reviews
+
+Use **Song reviews** from the admin search or open <http://127.0.0.1:4326/review.html>. The inspector shares the website’s dark editorial theme and lists saved analyses per song, with attention/all-word filters, search, dictionary alternatives and sentence occurrences. Saved decisions are shown separately. A live run refreshes the page periodically while visible; idle pages refresh manually or on return.
+
+An owner can mark all occurrences of a written form in that saved song as foreign-language, or link them to an already accepted Spanish dictionary form. Decisions persist in AdminTokenCorrection against exact source spans; they never silently create global dictionary aliases. Counts update immediately. Writes reject stale run IDs, unavailable targets, foreign origins and overlapping processing. No AI call is triggered by review.
+
+AdminTokenRun retains each completed result and occurrence offsets against its immutable admin source revision, independently of the runner’s last-result file. The reading and translation flows remain separate. Existing available snapshots for the three songs were imported; missing history is not invented. Detailed morphology beyond the saved normalized word/entry result remains in the dictionary and older inspector.

@@ -1,0 +1,148 @@
+/* Review-specific layout; palette, typography and controls share the admin theme. */
+.review-main {
+	max-width: 72rem;
+}
+.review-main a {
+	color: var(--boca-action);
+	text-underline-offset: 0.25em;
+}
+.review-main h1 {
+	margin-bottom: 1rem;
+}
+.review-main .status {
+	color: var(--boca-text-secondary);
+	margin: 0 0 1.5rem;
+}
+.review-main nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.25rem;
+	margin: 1.5rem 0;
+	border-bottom: 1px solid var(--boca-border);
+}
+.review-main button {
+	font: inherit;
+	color: inherit;
+	background: transparent;
+	border: 1px solid var(--boca-border);
+	border-radius: 0.4rem;
+	padding: 0.65rem 1rem;
+	min-height: var(--boca-tap-min);
+}
+.review-main nav button {
+	border: 0;
+	border-radius: 0;
+	border-bottom: 2px solid transparent;
+	padding: 0.65rem 0;
+	color: var(--boca-text-secondary);
+}
+.review-main nav button.active {
+	color: var(--boca-action);
+	border-bottom-color: var(--boca-action);
+}
+.review-main button.primary {
+	background: var(--boca-action);
+	color: var(--boca-bg);
+	border-color: var(--boca-action);
+	font-weight: 600;
+}
+.review-main button.subtle {
+	border: 0;
+	padding: 0.4rem 0;
+	color: var(--boca-text-secondary);
+	text-decoration: underline;
+	text-underline-offset: 0.25em;
+}
+.review-main button:hover:not(:disabled),
+.review-main summary:hover {
+	color: var(--boca-action);
+}
+.review-main button.primary:hover:not(:disabled) {
+	color: var(--boca-bg);
+	filter: brightness(1.08);
+}
+.review-main input,
+.review-main select {
+	width: 100%;
+	font: inherit;
+	color: inherit;
+	background: var(--boca-bg);
+	border: 1px solid var(--boca-border);
+	border-radius: 0.4rem;
+	padding: 0.8rem 1rem;
+}
+.review-main select {
+	margin: 0.5rem 0;
+}
+.review-main label {
+	display: block;
+	color: var(--boca-text-secondary);
+	font-size: 0.875rem;
+}
+.review-main article {
+	border-top: 1px solid var(--boca-border);
+	margin: 1.5rem 0 0;
+	padding: 1.5rem 0;
+	overflow-wrap: anywhere;
+}
+.review-main article header {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 0.75rem;
+	align-items: center;
+}
+.review-main article h2 {
+	margin: 0;
+	font-size: 1.75rem;
+}
+.review-main .pill {
+	font-size: 0.75rem;
+	border: 1px solid var(--boca-border);
+	border-radius: 2rem;
+	padding: 0.15rem 0.6rem;
+	color: var(--boca-text-secondary);
+}
+.review-main .muted,
+.review-main small {
+	color: var(--boca-text-secondary);
+	font-size: 0.875rem;
+}
+.review-main .song-link {
+	font-family: var(--boca-font-editorial);
+	font-size: 1.6rem;
+}
+.review-main details {
+	margin: 1rem 0;
+}
+.review-main summary {
+	cursor: pointer;
+	color: var(--boca-text-secondary);
+}
+.review-main .context {
+	border-left: 2px solid var(--boca-border);
+	padding-left: 1rem;
+	margin-left: 0;
+}
+.review-main mark {
+	background: var(--boca-bubble-bg);
+	color: var(--boca-text);
+	border-bottom: 2px solid var(--boca-action);
+}
+.review-main .decision {
+	margin-top: 1.5rem;
+	padding: 1.25rem;
+	background: var(--boca-bubble-bg);
+	border-radius: 0.4rem;
+	max-width: 38rem;
+}
+@media (max-width: 600px) {
+	.review-main nav {
+		gap: 0.25rem 1rem;
+	}
+	.review-main nav button {
+		font-size: 0.875rem;
+	}
+	.review-main .decision {
+		padding: 1rem;
+	}
+}

@@ -539,6 +539,7 @@ model EntryRelation {
 // Admin-only storage. Never include these relations in learner responses.
 // Local CLI writer and append-only database triggers; no public reader endpoint.
 model AdminLyricRevision {
+ tokenRuns AdminTokenRun[]
   id        String                @id @db.Uuid
   songId    String                @db.Uuid
   createdAt DateTime
@@ -593,4 +594,14 @@ model AdminTokenCorrection {
  targetForm String?
  createdAt DateTime @default(now())
  @@unique([sourceDigest, sourceStart, sourceEnd])
+}
+
+// Admin-only processing snapshots; contexts are read from the immutable source revision.
+model AdminTokenRun {
+ id String @id @db.Uuid
+ sourceRevisionId String @db.Uuid
+ source AdminLyricRevision @relation(fields: [sourceRevisionId], references: [id])
+ createdAt DateTime @default(now())
+ snapshot Json
+ @@index([sourceRevisionId, createdAt])
 }

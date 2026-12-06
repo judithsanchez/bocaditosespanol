@@ -34,6 +34,8 @@ worker.requireLocalAdminRuntime(root);
 const { zodOutputFormat } = require('@anthropic-ai/sdk/helpers/zod');
 const local = require('./local-ai.cjs');
 const database = new worker.DictionaryRepository(worker.createDictionaryClient(root));
+const reviews = new worker.AdminTokenRunRepository(database);
+let reviewing = false;
 const { createStore, digest } = require('./store.cjs');
 const identityCache = require('./identity-cache.cjs');
 const store = createStore(resolve(root, '.local/token-runs'));
@@ -54,8 +56,9 @@ store
 		if (saved && state.stage === 'idle') {
 			try {
 				state = {
-					stage: 'complete',
-					detail: 'Restored previous result',
+					stage: saved.processingStage ?? 'complete',
+					detail: saved.processingDetail ?? 'Restored words; translation status unknown',
+					translation: saved.translation ?? null,
 					result: {
 						result: worker.tokenRunResultSchema.parse(saved.result),
 						database: saved.database,
@@ -191,6 +194,7 @@ async function ai(kind, input) {
 	return output;
 }
 async function run(request, runId) {
+	let runLog;
 	running = true;
 	state = {
 		stage: 'loading',
@@ -200,10 +204,13 @@ async function run(request, runId) {
 		runId,
 		recordId: request.recordId ?? null,
 	};
+	let translationJob;
 	try {
-		// Database-only runs need no model authentication.
+		runLog = require('./run-log.cjs').createRunLog(root, runId, request.recordId);
+		// Song translation runs automatically through the local admin subscription.
 		state.provider = 'Codex GPT 6.2 Astra low';
 		let source;
+		let sourceRevision;
 		if (typeof request.lyrics === 'string' && request.lyrics.trim())
 			source = worker.sourceInputSchema.parse({
 				text: request.lyrics,
@@ -227,7 +234,16 @@ async function run(request, runId) {
 				record,
 				request.youtubeVideoId,
 			);
-			await new worker.AdminLyricRepository(database.client).save(song.id, source);
+			sourceRevision = await new worker.AdminLyricRepository(database.client).save(song.id, source);
+		}
+		if (sourceRevision) {
+			// Settle independently so lexical failure cannot discard a successful translation.
+			translationJob = require('../admin-translation/execute.cjs')
+				.translateSong(root, worker.translationWorker, null, sourceRevision)
+				.then(
+					(result) => ({ result }),
+					() => ({ error: 'TRANSLATION_FAILED' }),
+				);
 		}
 		const routed = await require('./routing.cjs').route(source);
 		state.routing = routed.decisions;
@@ -255,7 +271,10 @@ async function run(request, runId) {
 					return rows;
 				},
 				lexical: (i) => ai('lexical', i),
-				progress: (stage, detail) => Object.assign(state, { stage, detail }),
+				progress: (stage, detail) => {
+					runLog.progress(stage);
+					Object.assign(state, { stage, detail });
+				},
 				readCache: async () => {
 					const c = await store.read('dictionary-v1');
 					return c && Date.now() - c.savedAt < 7 * 86400000 ? c.rows : null;
@@ -264,6 +283,21 @@ async function run(request, runId) {
 			},
 			database,
 		);
+		if (sourceRevision)
+			await reviews.save(runId, sourceRevision.id, {
+				result: result.result,
+				errors: result.errors,
+				occurrences: result.source.occurrences.map((o) => {
+					const sentence = result.source.sentences.find((s) => s.sentenceId === o.sentenceId);
+					return {
+						occurrenceId: o.occurrenceId,
+						start: o.sourceStart,
+						end: o.sourceEnd,
+						sentenceStart: sentence.start,
+						sentenceEnd: sentence.end,
+					};
+				}),
+			});
 		state.result = result;
 		state.stage = 'complete';
 		state.detail = result.result.state;
@@ -275,6 +309,10 @@ async function run(request, runId) {
 			provider: state.provider,
 			runId: state.runId,
 			recordId: state.recordId,
+			processingStage: translationJob ? 'interrupted' : state.stage,
+			processingDetail: translationJob
+				? 'Words saved; translation completion not recorded'
+				: state.detail,
 		});
 	} catch (e) {
 		state.diagnostic = e?.issues
@@ -290,6 +328,40 @@ async function run(request, runId) {
 			? e.message
 			: 'PROCESSING_FAILED';
 	} finally {
+		if (translationJob) {
+			const tokenStage = state.stage;
+			const tokenDetail = state.detail;
+			state.stage = 'translating';
+			state.detail = 'Waiting for saved song translations';
+			const outcome = await translationJob;
+			state.translation = outcome.result ?? { status: 'FAILED' };
+			state.stage = tokenStage;
+			state.detail = tokenDetail;
+			if (outcome.error || outcome.result.status === 'FAILED') {
+				state.stage = 'failed';
+				state.detail = 'Translation failed; saved token results are preserved';
+			} else if (tokenStage === 'complete') {
+				state.detail = 'Words processed; translations saved (' + outcome.result.status + ')';
+			}
+		}
+		try {
+			const saved = await store.read('last-result');
+			if (saved?.runId === runId)
+				await store.write('last-result', {
+					...saved,
+					processingStage: state.stage,
+					processingDetail: state.detail,
+					translation: state.translation ?? null,
+				});
+		} catch {
+			state.logError = 'PROCESSING_STATUS_WRITE_FAILED';
+		}
+		try {
+			runLog?.finish(state);
+		} catch {
+			state.logError = 'PROCESSING_LOG_WRITE_FAILED';
+			console.error('Processing log write failed for run ' + runId);
+		}
 		running = false;
 	}
 }
@@ -311,7 +383,10 @@ createServer(async (req, res) => {
 		res.setHeader('Access-Control-Allow-Origin', requestOrigin);
 		res.setHeader('Vary', 'Origin');
 	}
-	if (req.method === 'OPTIONS' && req.url === '/run') {
+	if (
+		req.method === 'OPTIONS' &&
+		(req.url === '/run' || /^\/reviews\/[0-9a-f-]{36}$/.test(req.url))
+	) {
 		if (
 			!allowedOrigins.has(requestOrigin) ||
 			req.headers['access-control-request-method'] !== 'POST'
@@ -328,6 +403,57 @@ createServer(async (req, res) => {
 		res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Token-Run, X-Idempotency-Key');
 		res.writeHead(204);
 		return res.end();
+	}
+	const reviewMatch = /^\/reviews\/([0-9a-f-]{36})$/.exec(req.url);
+	if (req.method === 'GET' && (req.url === '/reviews' || reviewMatch)) {
+		try {
+			return json(
+				200,
+				reviewMatch
+					? await reviews.read(reviewMatch[1])
+					: worker.reviewListSchema.parse(await reviews.list()),
+			);
+		} catch {
+			return json(503, { error: 'REVIEW_UNAVAILABLE' });
+		}
+	}
+	if (req.method === 'POST' && reviewMatch) {
+		if (!allowedOrigins.has(requestOrigin) || req.headers['x-token-run'] !== '1')
+			return json(403, { error: 'LOCAL_ONLY' });
+		let body = '';
+		try {
+			for await (const chunk of req) {
+				body += chunk;
+				if (Buffer.byteLength(body) > 10000) return json(413, { error: 'TOO_LARGE' });
+			}
+			const decision = worker.reviewDecisionSchema.parse(JSON.parse(body));
+			if (running || reviewing) return json(409, { error: 'BUSY' });
+			reviewing = true;
+			try {
+				const updated = await reviews.decide(reviewMatch[1], decision);
+				if (state.runId === updated.runId && state.result) {
+					state.result.result = updated.result;
+					state.detail = updated.result.state;
+					const saved = await store.read('last-result');
+					if (saved?.runId === updated.runId)
+						await store.write('last-result', { ...saved, result: updated.result });
+				}
+				return json(200, updated);
+			} finally {
+				reviewing = false;
+			}
+		} catch (e) {
+			return json(e.message === 'STALE_RUN' ? 409 : 400, {
+				error: [
+					'STALE_RUN',
+					'WORD_NOT_FOUND',
+					'TARGET_NOT_READY',
+					'SOURCE_CONTEXT_UNAVAILABLE',
+				].includes(e.message)
+					? e.message
+					: 'REVIEW_NOT_SAVED',
+			});
+		}
 	}
 	if (req.method === 'GET' && req.url === '/status')
 		return json(
@@ -373,7 +499,7 @@ createServer(async (req, res) => {
 				return json(200, worker.tokenRunStartSchema.parse({ ...prior.response, started: false }));
 			}
 			// Guard after the asynchronous body read: two simultaneous submissions cannot race.
-			if (running) return json(409, { error: 'ALREADY_RUNNING' });
+			if (running || reviewing) return json(409, { error: 'ALREADY_RUNNING' });
 			const runId = randomUUID();
 			const started = { started: true, runId, recordId: request.recordId ?? null };
 			if (key) {

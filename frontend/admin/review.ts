@@ -1,0 +1,278 @@
+import '../../styles/tokens.css';
+import './style.css';
+import './review.css';
+import { element, button, logo } from '../ui/dom';
+import {
+	songReviewSchema,
+	reviewListSchema,
+	type SongReview,
+} from '../../lib/contracts/token-run/review';
+import { getRunnerStatus } from './runner-client';
+const origin = 'http://127.0.0.1:4325';
+const app = document.querySelector<HTMLDivElement>('#review-app')!;
+let current: SongReview | null = null,
+	filter = 'attention',
+	query = '',
+	busy = false;
+const header = element('header', 'admin-header');
+const home = logo();
+home.href = '/';
+const back = element('a', 'text-link', 'Find a song');
+back.href = '/admin.html';
+header.append(home, back);
+const main = element('main', 'admin-main review-main');
+const heading = element('h1', '', 'Song reviews');
+const status = element('p', 'status');
+status.setAttribute('role', 'status');
+const content = element('section');
+main.append(heading, status, content);
+app.append(header, main);
+const songId = new URLSearchParams(location.search).get('song');
+let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+async function read(path: string) {
+	const r = await fetch(origin + path, { cache: 'no-store', credentials: 'omit' });
+	if (!r.ok) throw Error('Review service is unavailable.');
+	return r.json();
+}
+function reviewLink(id: string) {
+	return '/review.html?song=' + encodeURIComponent(id);
+}
+async function load() {
+	clearTimeout(refreshTimer);
+	status.textContent = 'Loading…';
+	try {
+		if (songId) {
+			current = songReviewSchema.parse(await read('/reviews/' + songId));
+			render();
+		} else {
+			const rows = reviewListSchema.parse(await read('/reviews'));
+			heading.textContent = 'Song reviews';
+			content.replaceChildren();
+			status.textContent = `${rows.length} songs`;
+			for (const row of rows) {
+				const card = element('article');
+				const a = element('a', 'song-link', row.title);
+				a.href = reviewLink(row.songId);
+				card.append(
+					a,
+					element(
+						'p',
+						'',
+						row.status === 'NO_SAVED_REVIEW'
+							? 'No saved analysis yet'
+							: `${row.review} to review · ${row.retry} to retry · ${row.status === 'READY' ? 'Ready' : 'Needs attention'}`,
+					),
+				);
+				content.append(card);
+			}
+		}
+		const run = await getRunnerStatus();
+		if (run.running && !document.hidden) refreshTimer = setTimeout(() => void load(), 5000);
+		if (run.running && (!current || run.recordId === current.recordId))
+			status.textContent = `Processing · ${run.stage}. Saved results below update when you refresh.`;
+		else if (run.stage === 'failed' && current && run.recordId === current.recordId)
+			status.textContent = 'Latest processing attempt failed. Showing the previous saved review.';
+	} catch (e) {
+		status.textContent = e instanceof Error ? e.message : 'Could not load reviews.';
+	}
+}
+const refresh = button('Refresh', 'subtle', () => void load());
+main.insertBefore(refresh, content);
+function render() {
+	if (!current) return;
+	const data = current;
+	heading.textContent = data.title;
+	content.replaceChildren();
+	const nav = element('a', '', 'All song reviews');
+	nav.href = '/review.html';
+	content.append(nav);
+	if (!data.result) {
+		status.textContent = 'No saved analysis yet.';
+		content.append(
+			element(
+				'p',
+				'',
+				'This song has no recorded token run. Process it from the admin search to create its review.',
+			),
+		);
+		return;
+	}
+	const c = data.result.counts;
+	status.textContent = `${c.ready} ready · ${c.names} names · ${c.review} to review · ${c.retry} to retry · ${data.result.excludedOccurrences} excluded`;
+	const controls = element('nav');
+	for (const [value, label] of [
+		['attention', `Needs attention (${c.review + c.retry})`],
+		['all', 'All words'],
+		['decisions', 'Saved decisions'],
+	]) {
+		const b = button(label, filter === value ? 'active' : '', () => {
+			filter = value;
+			render();
+		});
+		b.setAttribute('aria-pressed', String(filter === value));
+		controls.append(b);
+	}
+	const search = element('input');
+	search.type = 'search';
+	search.placeholder = 'Search words';
+	search.setAttribute('aria-label', 'Search words');
+	search.value = query;
+	const list = element('section');
+	const draw = () => {
+		list.replaceChildren();
+		if (filter === 'decisions') {
+			const unique = [...new Map(data.decisions.map((d) => [JSON.stringify(d), d])).values()];
+			for (const d of unique.filter((d) => d.form.includes(query))) {
+				const card = element('article');
+				card.append(
+					element('h2', '', d.form),
+					element(
+						'p',
+						'',
+						d.action === 'FOREIGN_LANGUAGE'
+							? 'English / other language · excluded from Spanish enrichment'
+							: `Linked to ${d.targetForm} in this song`,
+					),
+				);
+				list.append(card);
+			}
+			if (!list.children.length) list.append(element('p', '', 'No saved decisions match.'));
+			return;
+		}
+		const words = data.result!.words.filter(
+			(w) => (filter === 'all' || ['REVIEW', 'RETRY'].includes(w.state)) && w.form.includes(query),
+		);
+		if (!words.length) list.append(element('p', '', 'No matching words need attention.'));
+		for (const word of words) {
+			const card = element('article'),
+				head = element('header');
+			head.append(
+				element('h2', '', word.form),
+				element('span', 'pill', word.state.toLowerCase()),
+				element(
+					'span',
+					'pill',
+					`${word.occurrenceIds.length} ${word.occurrenceIds.length === 1 ? 'occurrence' : 'occurrences'}`,
+				),
+			);
+			card.append(head);
+			for (const reason of word.reasons) card.append(element('p', 'muted', reason));
+			for (const entry of word.entries) {
+				const section = element('section');
+				section.append(
+					element('h3', '', `${entry.target.lemma} · ${entry.target.partOfSpeech.toLowerCase()}`),
+				);
+				for (const meaning of entry.meanings) section.append(element('p', '', meaning));
+				card.append(section);
+			}
+			for (const parts of word.decompositions)
+				for (const part of parts)
+					card.append(element('p', '', `${part.lemma}: ${part.englishMeanings.join(' / ')}`));
+			const occurrences = element('details');
+			occurrences.open = filter === 'attention';
+			occurrences.append(element('summary', '', `In this song (${word.occurrenceIds.length})`));
+			for (const o of data.occurrences.filter((o) => word.occurrenceIds.includes(o.occurrenceId))) {
+				const p = element('p', 'context');
+				p.append(
+					document.createTextNode(o.text.slice(0, o.start - o.sentenceStart)),
+					element('mark', '', o.surface),
+					document.createTextNode(o.text.slice(o.end - o.sentenceStart)),
+				);
+				occurrences.append(p);
+			}
+			card.append(occurrences);
+			const form = element('form', 'decision');
+			const label = element('label', '', 'Your decision');
+			const select = element('select');
+			select.setAttribute('aria-label', `Decision for ${word.form}`);
+			for (const [value, text] of [
+				['', 'Choose an action'],
+				['FOREIGN_LANGUAGE', 'English / another language'],
+				['CONTEXTUAL_COMPLETION', 'Link to a Spanish word'],
+			]) {
+				const option = element('option', '', text);
+				option.value = value;
+				select.append(option);
+			}
+			const target = element('input');
+			target.placeholder = 'Existing Spanish form, e.g. fotos';
+			target.setAttribute('aria-label', `Spanish form for ${word.form}`);
+			target.hidden = true;
+			const hint = element('p', 'muted');
+			const message = element('p');
+			message.setAttribute('role', 'status');
+			const save = button('Save decision', 'primary');
+			save.type = 'submit';
+			save.disabled = true;
+			select.onchange = () => {
+				target.hidden = select.value !== 'CONTEXTUAL_COMPLETION';
+				save.disabled = !select.value;
+				hint.textContent =
+					select.value === 'FOREIGN_LANGUAGE'
+						? 'Keep it in the lyrics; skip Spanish enrichment for these occurrences.'
+						: select.value
+							? 'Use saved dictionary information for this word in this song.'
+							: '';
+			};
+			form.onsubmit = async (event) => {
+				event.preventDefault();
+				if (busy || !data.runId) return;
+				busy = true;
+				save.disabled = true;
+				message.textContent = 'Saving…';
+				try {
+					const r = await fetch(origin + '/reviews/' + data.songId, {
+						method: 'POST',
+						credentials: 'omit',
+						headers: { 'Content-Type': 'application/json', 'X-Token-Run': '1' },
+						body: JSON.stringify({
+							runId: data.runId,
+							form: word.form,
+							action: select.value,
+							targetForm:
+								select.value === 'CONTEXTUAL_COMPLETION'
+									? target.value.trim().toLocaleLowerCase('es')
+									: null,
+						}),
+					});
+					const body = await r.json();
+					if (!r.ok)
+						throw Error(
+							body.error === 'TARGET_NOT_READY'
+								? 'That Spanish form has no accepted dictionary meaning yet.'
+								: body.error === 'BUSY'
+									? 'Wait for processing to finish before saving.'
+									: body.error === 'STALE_RUN'
+										? 'A newer run is available. Refresh before reviewing.'
+										: 'Decision was not saved. Please retry.',
+						);
+					current = songReviewSchema.parse(body);
+					render();
+					status.textContent += ' · Decision saved';
+				} catch (e) {
+					message.textContent = e instanceof Error ? e.message : 'Could not save';
+					save.disabled = false;
+				} finally {
+					busy = false;
+				}
+			};
+			label.append(select);
+			form.append(label, target, hint, save, message);
+			card.append(form);
+			list.append(card);
+		}
+	};
+	search.oninput = () => {
+		query = search.value.toLocaleLowerCase('es');
+		draw();
+	};
+	content.append(controls, search, list);
+	draw();
+}
+void load();
+
+window.addEventListener('pagehide', () => clearTimeout(refreshTimer));
+document.addEventListener('visibilitychange', () => {
+	if (document.hidden) clearTimeout(refreshTimer);
+	else if (!busy) void load();
+});

@@ -1,6 +1,6 @@
 # YouTube IFrame Player API
 
-Checked 2026-12-01. Selected for the standalone prototype; not integrated into the project core.
+Prototype investigation checked 2026-12-01. The local admin activity now embeds saved valid video IDs using a plain iframe (2026-12-06); it does not load the IFrame JavaScript API or implement synchronization. See the [activity specification](../../../docs/design/ui/song-activity.md) and [implementation checkpoint](../../tasks/song-activity-video.md). The prototype API findings below remain historical.
 
 ## API use and access
 

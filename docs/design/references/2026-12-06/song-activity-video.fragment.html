@@ -1,0 +1,64 @@
+<style>
+#boca-video-mocks{--paper:light-dark(#f1e8da,#272220);--ink:light-dark(#302a27,#faefdc);--muted:light-dark(#655b53,#c9b9aa);--line:light-dark(#b8aa9c,#76685d);--action:light-dark(#914f50,#df9b96);font-family:Arial,sans-serif}
+#boca-video-mocks .product{background:var(--paper);color:var(--ink);padding:24px;min-height:700px;max-width:390px;width:100%;margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;border-radius:24px}
+#boca-video-mocks .top{min-height:54px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:24px;font-size:14px}
+#boca-video-mocks .top span{text-align:right}
+#boca-video-mocks .logo{width:34px;height:34px;flex-shrink:0}
+#boca-video-mocks .logo-dark{display:none}
+@media(prefers-color-scheme:dark){#boca-video-mocks .logo-dark{display:block}#boca-video-mocks .logo-light{display:none}}
+#boca-video-mocks .word-highlight{position:relative;white-space:nowrap;isolation:isolate}
+#boca-video-mocks .word-highlight:before{content:'';position:absolute;z-index:-1;left:4px;right:-4px;bottom:-3px;height:4px;background:#df9b96;transform:rotate(-1.5deg);clip-path:polygon(1% 20%,80% 0,100% 15%,98% 95%,26% 85%,0 100%)}
+#boca-video-mocks .nav{display:flex;justify-content:flex-end;align-items:center;gap:14px;padding-top:12px;font-size:13px}
+#boca-video-mocks button{font:inherit;color:inherit;background:none;border:0;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#boca-video-mocks .composition{flex:1;display:flex;flex-direction:column;justify-content:center;gap:28px;max-width:430px;width:100%;margin:0 auto;padding:24px 0;box-sizing:border-box}
+#boca-video-mocks .reading{flex:0 0 auto;display:flex;flex-direction:column;padding:0;box-sizing:border-box}
+#boca-video-mocks .video{min-height:200px;aspect-ratio:16/9;flex-shrink:0;position:relative;background:#181614;color:#f7eee2;display:flex;align-items:center;justify-content:center;border-radius:3px}
+#boca-video-mocks .video-label{position:absolute;top:14px;left:16px;font:12px Arial,sans-serif;color:#c8beb4}
+#boca-video-mocks .play{border:1px solid #b8aa9c88;border-radius:50%;width:52px;height:52px}
+#boca-video-mocks .play svg{width:20px;height:20px}
+#boca-video-mocks .transport{position:absolute;bottom:9px;left:14px;right:14px;display:flex;align-items:center;gap:10px;font:11px Arial,sans-serif}
+#boca-video-mocks .track{height:3px;background:#73675e;flex:1}
+#boca-video-mocks .track:before{content:'';display:block;background:#df9b96;width:27%;height:3px}
+#boca-video-mocks .lyric{font:22px/1.5 Georgia,serif;margin:0}
+#boca-video-mocks .support{font:16px/1.5 Arial,sans-serif;margin:22px 0 0;min-height:48px;color:var(--muted)}
+#boca-video-mocks .support:before{content:'';display:block;width:26px;height:2px;background:#df9b96;margin-bottom:14px}
+#boca-video-mocks .footer{border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;padding-top:6px;max-width:430px;width:100%;margin:auto auto 0;font-size:13px}
+#boca-video-mocks .switch{display:inline-block;width:22px;height:13px;border-radius:10px;background:var(--line);position:relative;flex-shrink:0}
+#boca-video-mocks .switch:after{content:'';width:9px;height:9px;position:absolute;top:2px;left:2px;border-radius:50%;background:var(--paper)}
+#boca-video-mocks [aria-pressed=true] .switch{background:var(--action)}
+#boca-video-mocks [aria-pressed=true] .switch:after{left:11px}
+#boca-video-mocks .footer{font-size:12px;gap:2px}
+#boca-video-mocks .footer button{gap:5px;padding:0}
+#boca-video-mocks button:disabled{opacity:.35}
+@media(max-width:350px){#boca-video-mocks .product{padding:20px}}
+</style>
+<div id="boca-video-mocks">
+<div class="viz-dotted-background" aria-label="Mobile video placement concepts">
+<section data-variant="Video above" aria-label="Video above the sentence">
+<div class="product" aria-label="Video above layout">
+<header class="top"><img class="logo logo-dark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjMgOCA4NyA4MiIgZmlsbD0ibm9uZSI+PGcgaWQ9ImxvZ28tZ3JheS1ib3JkZXIiPgo8ZyBpZD0iVmVjdG9yXzQiPgo8cGF0aCBkPSJNNjcuNjQ3OSA5Ljc3ODc3QzY3LjU1NzYgMTMuNjkyNyA2Ni4wMTcgMTcuNDMzNiA2My4zMjQ5IDIwLjI3NkM2MC42MzI4IDIzLjExODMgNTYuOTgxIDI0Ljg1OTcgNTMuMDc3NyAyNS4xNjIyVjI1LjQzNjZDNTMuMDc1MiAyOC4xMDU2IDUyLjM5NjQgMzAuNzMwNCA1MS4xMDQ3IDMzLjA2NkM0OS44MTI5IDM1LjQwMTYgNDcuOTUwNCAzNy4zNzE4IDQ1LjY5MSAzOC43OTI2QzQzLjQzMTYgNDAuMjEzNCA0MC44NDkgNDEuMDM4NSAzOC4xODQ0IDQxLjE5MDhDMzUuNTE5NyA0MS4zNDMyIDMyLjg1OTkgNDAuODE3OCAzMC40NTMzIDM5LjY2MzhDMjguOTk2NiA0MS43NDE5IDI3LjA2MDYgNDMuNDM4NCAyNC44MDkyIDQ0LjYwOTdDMjIuNTU3OCA0NS43ODEgMjAuMDU3MyA0Ni4zOTI1IDE3LjUxOTUgNDYuMzkyNUMxNC45ODE2IDQ2LjM5MjUgMTIuNDgxMiA0NS43ODEgMTAuMjI5OCA0NC42MDk3QzcuOTc4MzYgNDMuNDM4NCA2LjA0MjMzIDQxLjc0MTkgNC41ODU2MiAzOS42NjM4QzQuMjMxNDggNDEuODg2NyA0LjA1NzgxIDQ0LjEzNDYgNC4wNjYzMSA0Ni4zODU1QzQuMDY3MTggNTMuODE2MSA2LjAyMzE4IDYxLjExNTcgOS43Mzc4NiA2Ny41NTEyQzEzLjQ1MjYgNzMuOTg2NiAxOC43OTUyIDc5LjMzMTQgMjUuMjI5MSA4My4wNDg4QzMxLjY2MzEgODYuNzY2MSAzOC45NjE4IDg4LjcyNTEgNDYuMzkyNSA4OC43MjlDNTMuODIzMSA4OC43MzI5IDYxLjEyNCA4Ni43ODE2IDY3LjU2MTkgODMuMDcxMUM3My45OTk3IDc5LjM2MDYgNzkuMzQ4IDc0LjAyMTQgODMuMDY5NSA2Ny41ODk5Qzg2Ljc5MDkgNjEuMTU4MyA4OC43NTQ2IDUzLjg2MDggODguNzYzNCA0Ni40MzAyQzg4Ljc3MjEgMzguOTk5NSA4Ni44MjU1IDMxLjY5NzQgODMuMTE5MSAyNS4yNTcyQzc5LjQxMjggMTguODE2OSA3NC4wNzcxIDEzLjQ2NTIgNjcuNjQ3OSA5LjczOTU4VjkuNzc4NzdaTTQ2LjQxNDggODAuMjY4MkMyOS4zOTUxIDgwLjI2ODIgMTcuNDAxOSA3MC42MTY4IDE1LjU4OTIgNTUuODgwMUMxNS41ODkyIDU1LjQyOTQgMjEuNTE3MiA1NS40Mjk0IDIxLjUxNzIgNTUuODgwMUMyNC4xMDQgNjYuNjU4MyAzMi42Nzc1IDc0LjI4MTQgNDYuNDI0NyA3NC4yODE0QzUzLjA2NzkgNzQuMjM3NCA1OS40MjIyIDcxLjU1ODcgNjQuMDkyMSA2Ni44MzM2QzY4Ljc2MjEgNjIuMTA4NiA3MS4zNjYgNTUuNzIzMyA3MS4zMzIxIDQ5LjA4QzcxLjMzMjEgNDguNjI5MyA3Ny4yMTExIDQ4LjYyOTMgNzcuMjExMSA0OS4wOEM3Ny4yNTAzIDU3LjI5NTggNzQuMDMwNyA2NS4xOTIxIDY4LjI1OCA3MS4wMzgyQzYyLjQ4NTQgNzYuODg0MyA1NC42MzA1IDgwLjIwMzUgNDYuNDE0OCA4MC4yNjgyWiIgZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGZpbGw9IiNGQUVGREMiIC8+CjwvZz4KPC9nPgo8L3N2Zz4=" alt="Bocaditos de Español"><img class="logo logo-light" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjMgOCA4NyA4MiIgZmlsbD0ibm9uZSI+PGcgaWQ9ImxvZ28tZ3JheS1ib3JkZXIiPgo8ZyBpZD0iVmVjdG9yXzQiPgo8cGF0aCBkPSJNNjcuNjQ3OSA5Ljc3ODc3QzY3LjU1NzYgMTMuNjkyNyA2Ni4wMTcgMTcuNDMzNiA2My4zMjQ5IDIwLjI3NkM2MC42MzI4IDIzLjExODMgNTYuOTgxIDI0Ljg1OTcgNTMuMDc3NyAyNS4xNjIyVjI1LjQzNjZDNTMuMDc1MiAyOC4xMDU2IDUyLjM5NjQgMzAuNzMwNCA1MS4xMDQ3IDMzLjA2NkM0OS44MTI5IDM1LjQwMTYgNDcuOTUwNCAzNy4zNzE4IDQ1LjY5MSAzOC43OTI2QzQzLjQzMTYgNDAuMjEzNCA0MC44NDkgNDEuMDM4NSAzOC4xODQ0IDQxLjE5MDhDMzUuNTE5NyA0MS4zNDMyIDMyLjg1OTkgNDAuODE3OCAzMC40NTMzIDM5LjY2MzhDMjguOTk2NiA0MS43NDE5IDI3LjA2MDYgNDMuNDM4NCAyNC44MDkyIDQ0LjYwOTdDMjIuNTU3OCA0NS43ODEgMjAuMDU3MyA0Ni4zOTI1IDE3LjUxOTUgNDYuMzkyNUMxNC45ODE2IDQ2LjM5MjUgMTIuNDgxMiA0NS43ODEgMTAuMjI5OCA0NC42MDk3QzcuOTc4MzYgNDMuNDM4NCA2LjA0MjMzIDQxLjc0MTkgNC41ODU2MiAzOS42NjM4QzQuMjMxNDggNDEuODg2NyA0LjA1NzgxIDQ0LjEzNDYgNC4wNjYzMSA0Ni4zODU1QzQuMDY3MTggNTMuODE2MSA2LjAyMzE4IDYxLjExNTcgOS43Mzc4NiA2Ny41NTEyQzEzLjQ1MjYgNzMuOTg2NiAxOC43OTUyIDc5LjMzMTQgMjUuMjI5MSA4My4wNDg4QzMxLjY2MzEgODYuNzY2MSAzOC45NjE4IDg4LjcyNTEgNDYuMzkyNSA4OC43MjlDNTMuODIzMSA4OC43MzI5IDYxLjEyNCA4Ni43ODE2IDY3LjU2MTkgODMuMDcxMUM3My45OTk3IDc5LjM2MDYgNzkuMzQ4IDc0LjAyMTQgODMuMDY5NSA2Ny41ODk5Qzg2Ljc5MDkgNjEuMTU4MyA4OC43NTQ2IDUzLjg2MDggODguNzYzNCA0Ni40MzAyQzg4Ljc3MjEgMzguOTk5NSA4Ni44MjU1IDMxLjY5NzQgODMuMTE5MSAyNS4yNTcyQzc5LjQxMjggMTguODE2OSA3NC4wNzcxIDEzLjQ2NTIgNjcuNjQ3OSA5LjczOTU4VjkuNzc4NzdaTTQ2LjQxNDggODAuMjY4MkMyOS4zOTUxIDgwLjI2ODIgMTcuNDAxOSA3MC42MTY4IDE1LjU4OTIgNTUuODgwMUMxNS41ODkyIDU1LjQyOTQgMjEuNTE3MiA1NS40Mjk0IDIxLjUxNzIgNTUuODgwMUMyNC4xMDQgNjYuNjU4MyAzMi42Nzc1IDc0LjI4MTQgNDYuNDI0NyA3NC4yODE0QzUzLjA2NzkgNzQuMjM3NCA1OS40MjIyIDcxLjU1ODcgNjQuMDkyMSA2Ni44MzM2QzY4Ljc2MjEgNjIuMTA4NiA3MS4zNjYgNTUuNzIzMyA3MS4zMzIxIDQ5LjA4QzcxLjMzMjEgNDguNjI5MyA3Ny4yMTExIDQ4LjYyOTMgNzcuMjExMSA0OS4wOEM3Ny4yNTAzIDU3LjI5NTggNzQuMDMwNyA2NS4xOTIxIDY4LjI1OCA3MS4wMzgyQzYyLjQ4NTQgNzYuODg0MyA1NC42MzA1IDgwLjIwMzUgNDYuNDE0OCA4MC4yNjgyWiIgZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGZpbGw9IiMzMDJBMjciIC8+CjwvZz4KPC9nPgo8L3N2Zz4=" alt="Bocaditos de Español"><span>Canción de ejemplo</span></header>
+<div class="nav"><button aria-label="Previous sentence" disabled><i data-lucide="arrow-left"></i></button><span>1 / 2</span><button class="next cursor-interaction" aria-label="Next sentence"><i data-lucide="arrow-right"></i></button></div>
+<div class="composition">
+<div class="video" aria-label="Embedded video placeholder"><span class="video-label">Video preview</span><button class="play cursor-interaction" aria-label="Preview play state" aria-pressed="false"><i data-lucide="play"></i></button><div class="transport"><span>0:24 / 3:18</span><div class="track"></div><i data-lucide="maximize" aria-hidden="true"></i></div></div>
+<div class="reading" aria-live="polite"><p class="lyric">La tarde se queda en la ventana.</p><p class="support">The afternoon lingers at the window.</p></div>
+</div>
+<div class="footer"><button class="mode cursor-interaction" data-mode="translation" aria-pressed="true"><span class="switch"></span>Translation</button><button class="mode cursor-interaction" data-mode="literal" aria-pressed="false"><span class="switch"></span>Literal</button><button class="mode cursor-interaction" data-mode="context" aria-pressed="false"><span class="switch"></span>Context</button></div>
+</div>
+</section>
+</div>
+</div>
+<script>
+(function(){
+const root=document.getElementById('boca-video-mocks');
+const samples=[{lyric:'La tarde se queda en la ventana.',translation:'The afternoon lingers at the window.',literal:'The afternoon stays at the window.',context:'“Se queda” describes something remaining in a place.'},{lyric:'Hoy camino sin mirar el reloj.',translation:'Today I walk without watching the clock.',literal:'Today I walk without looking at the clock.',context:'“Sin” followed by an infinitive expresses “without doing” something.'}];
+root.querySelectorAll('.product').forEach(product=>{
+let index=0,mode=null;const nav=product.querySelectorAll('.nav button');
+function render(){product.querySelector('.lyric').replaceChildren();samples[index].lyric.split(' ').forEach((word,i)=>{const span=document.createElement('span');span.textContent=word;span.className=([1,3,6].includes(i)&&(!mode||mode==='context'))?'word-highlight':'';product.querySelector('.lyric').append(span,document.createTextNode(' '));});product.querySelector('.support').textContent=mode?samples[index][mode]:'';product.querySelector('.support').style.display=mode?'block':'none';product.querySelector('.nav span').textContent=(index+1)+' / 2';nav[0].disabled=index===0;nav[1].disabled=index===1;product.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));}
+nav[0].onclick=()=>{index=0;render()};nav[1].onclick=()=>{index=1;render()};product.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=mode===b.dataset.mode?null:b.dataset.mode;render()});
+const play=product.querySelector('.play');play.onclick=()=>{const playing=play.getAttribute('aria-pressed')!=='true';play.setAttribute('aria-pressed',String(playing));play.innerHTML=playing?'<i data-lucide="pause"></i>':'<i data-lucide="play"></i>';if(globalThis.lucide)lucide.createIcons();};
+render();
+const state={textSize:22,video:true};if(globalThis.Tweak){const tweak=new Tweak({container:product,onChange:()=>{product.querySelector('.lyric').style.fontSize=state.textSize+'px';product.querySelector('.video').style.display=state.video?'flex':'none'}});tweak.addToggle(state,'video',{label:'Video available'});tweak.addSlider(state,'textSize',{label:'Sentence size',min:20,max:28,unit:'px'});}
+});
+if(globalThis.lucide)lucide.createIcons();
+})();
+</script>

@@ -28,3 +28,7 @@ Sonnet took about **40% less time** and cost about **52% less** than Opus in thi
 - Separate refusal/unavailable output from linguistic review flags. Haiku used INCOMPLETE_TEXT for refusals; that is not evidence of defective lyrics.
 - Preserve contextual and literal translations as distinct outputs; human review of nuance remains valuable even when the response is complete.
 - Retain the prompt version, model, request settings and content-free numeric evidence. Do not persist the song or translations with this learning.
+
+## Runtime selection — 2026-12-06
+
+Owner confirmed: when both APP_ENV=dev and APP_MODE=admin, automatic song translation uses GPT-6.2 Astra low and saves admin history. Other combinations use the selected Sonnet API model without translation DB persistence. The earlier Sonnet preference applies to the API path, not the dev/admin subscription path. See [automatic translation task](../tasks/automatic-song-translation.md).

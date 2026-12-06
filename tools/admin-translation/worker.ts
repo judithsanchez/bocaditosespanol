@@ -1,3 +1,4 @@
+export { requireLocalAdminRuntime } from '../../lib/config/admin-runtime';
 import { requireLocalAdminRuntime } from '../../lib/config/admin-runtime';
 import { randomUUID } from 'node:crypto';
 import { createDictionaryClient } from '../../lib/database/client';
@@ -63,6 +64,7 @@ export async function save(
 		usage?: { input: number; output: number } | null;
 	},
 ) {
+	requireLocalAdminRuntime(root);
 	const output = response.state === 'complete' ? response.output : null;
 	const parsed = output
 		? (await import('../../lib/translation/validate-output')).validateTranslationOutput(
@@ -130,3 +132,33 @@ export async function save(
 		await client.$disconnect();
 	}
 }
+
+/** Reuse the immutable revision already selected by song processing. */
+export function prepareSavedSource(row: {
+	id: string;
+	songId: string;
+	createdAt: Date;
+	lyrics: string;
+	sentences: unknown;
+}) {
+	const source = adminLyricRevisionSchema.parse({
+		audience: 'ADMIN',
+		revisionId: row.id,
+		songId: row.songId,
+		createdAt: row.createdAt.toISOString(),
+		lyrics: row.lyrics,
+		sentences: row.sentences,
+	});
+	const input = translationInputSchema.parse({
+		sentences: source.sentences.map((s) => ({
+			sentenceId: s.sentenceId,
+			text: source.lyrics.slice(s.start, s.end),
+		})),
+		context: { previousSentence: null, nextSentence: null },
+		targetLanguage: 'en',
+	});
+	return { source, input };
+}
+
+export { translateUser } from '../../lib/translation/translate-user';
+export { adminRuntimeSchema } from '../../lib/contracts/config/admin-runtime';

@@ -1,0 +1,57 @@
+import { z } from 'zod/v4';
+import { tokenRunResultSchema } from './result';
+const occurrence = z
+	.object({
+		occurrenceId: z.string(),
+		start: z.number().int().nonnegative(),
+		end: z.number().int().positive(),
+		sentenceStart: z.number().int().nonnegative(),
+		sentenceEnd: z.number().int().positive(),
+	})
+	.strict();
+export const savedTokenRunSchema = z
+	.object({
+		result: tokenRunResultSchema,
+		occurrences: z.array(occurrence),
+		errors: z.array(z.string()),
+	})
+	.strict();
+export type SavedTokenRun = z.infer<typeof savedTokenRunSchema>;
+export const reviewDecisionSchema = z
+	.object({
+		runId: z.string().uuid(),
+		form: z.string().min(1).max(200),
+		action: z.enum(['FOREIGN_LANGUAGE', 'CONTEXTUAL_COMPLETION']),
+		targetForm: z.string().min(1).max(200).nullable(),
+	})
+	.strict()
+	.refine(
+		(v) => (v.action === 'FOREIGN_LANGUAGE') === (v.targetForm === null),
+		'Target required only for a Spanish link',
+	);
+export const songReviewSchema = z
+	.object({
+		songId: z.string().uuid(),
+		recordId: z.number().int().nullable(),
+		title: z.string(),
+		runId: z.string().uuid().nullable(),
+		result: tokenRunResultSchema.nullable(),
+		errors: z.array(z.string()),
+		occurrences: z.array(occurrence.extend({ text: z.string(), surface: z.string() })),
+		decisions: z.array(
+			z.object({ form: z.string(), action: z.string(), targetForm: z.string().nullable() }),
+		),
+	})
+	.strict();
+export type SongReview = z.infer<typeof songReviewSchema>;
+export const reviewListSchema = z.array(
+	z.object({
+		songId: z.string().uuid(),
+		recordId: z.number().int().nullable(),
+		title: z.string(),
+		runId: z.string().uuid().nullable(),
+		status: z.string(),
+		review: z.number().int(),
+		retry: z.number().int(),
+	}),
+);

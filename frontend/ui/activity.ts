@@ -1,5 +1,6 @@
 import type { AdminSong } from '../../lib/contracts/api/song';
 import type { AdminActivity } from '../../lib/contracts/api/admin-activity';
+import { youtubeVideoIdSchema } from '../../lib/contracts/providers/youtube/video-id';
 import { songSource } from '../data/song-source';
 import { button, element, logo } from './dom';
 
@@ -40,6 +41,18 @@ export function activity(song: AdminSong, data: AdminActivity) {
 
 	const main = element('main', 'reading');
 	const content = element('div', 'reading-content');
+	// Keep one player for the activity: sentence and support updates must not reload it.
+	const videoId = youtubeVideoIdSchema.safeParse(song.youtubeVideoId);
+	if (videoId.success) {
+		const video = element('iframe', 'song-video');
+		video.title = `YouTube video: ${song.title}`;
+		video.src = `https://www.youtube-nocookie.com/embed/${videoId.data}?playsinline=1`;
+		video.allow = 'encrypted-media; picture-in-picture; fullscreen';
+		video.allowFullscreen = true;
+		video.referrerPolicy = 'strict-origin-when-cross-origin';
+		content.append(video);
+		content.classList.add('with-video');
+	}
 	const lyric = element('p', 'lyric');
 	lyric.lang = 'es';
 	const support = element('p', 'support');

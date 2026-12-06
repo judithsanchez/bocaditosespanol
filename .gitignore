@@ -98,3 +98,6 @@ $RECYCLE.BIN/
 
 # Local frontend build
 /dist/
+
+# Private per-run processing history
+/.local/processing-logs/

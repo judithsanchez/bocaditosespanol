@@ -20,7 +20,7 @@ Save reusable investigations here: external APIs, platform behavior, technical o
 | [Spanish morphology tools](spanish-morphology-tools.md): seven individual investigations, free access, executed probes and storage implications | Apertium/UniMorph development integration verified; snapshot gaps documented | 2026-12-04 |
 | [Database model choice](database-model-choice.md): PostgreSQL versus document storage, dictionary relationships and AI/frontend contracts | recommendation complete; design discussion underway | 2026-12-01 |
 | [Dutch public lyrics teaching](netherlands-public-lyrics-teaching.md): educational exceptions, fragments, financial exposure and proposed word/grammar indexing | complete to preliminary scope; legal clearance unresolved | 2026-12-01 |
-| [YouTube links and synchronized lyrics](youtube-synchronized-lyrics.md): transcript access, LRCLIB client/audio matching and exact-video timing | scoped research complete; metadata matching verified in client source, video alignment unresolved; earlier rights evidence dated separately | 2026-12-03 |
+| [YouTube links and synchronized lyrics](youtube-synchronized-lyrics.md): transcript access, LRCLIB matching, excerpt playback and current timing gaps | scoped research complete; visible-player excerpts supported, activity timing integration and video alignment unresolved; earlier rights evidence dated separately | 2026-12-06 |
 
 ## Save an investigation
 

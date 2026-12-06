@@ -4,7 +4,11 @@ Owner-approved Quiet editorial v1, 2026-12-05. Implement against the [frozen int
 
 ## Composition
 
-One sentence per view. English controls, translation, literal gloss and context; Spanish lyric. No video, text input, on-screen keyboard, extra section headings or mascot. Reading is left-aligned, not centered text; the content group is vertically balanced in the available space.
+One sentence per view. English controls, translation, literal gloss and context; Spanish lyric. No text input, on-screen keyboard, extra section headings or mascot. Reading is left-aligned, not centered text; the content group is vertically balanced in the available space.
+
+Owner-approved optional video, 2026-12-06: when the song has a valid saved YouTube video ID, show its embedded player above the lyric. **Video, lyric and visible supporting text form one vertically centered group** between sentence navigation and the bottom switches. When Translation, Literal or Context changes, recenter the entire group, including the video. Do not center only the text beneath a pinned video or pin the lyric to a fixed screen position. Use a 28px video-to-lyric gap and retain the existing lyric-to-support spacing. With no valid video ID, omit the player and its gap entirely; retain the original text-only layout. See the [approved optional-video reference](../references/2026-12-06/song-activity-video.html).
+
+Use the native YouTube player, full reading-column width, nominally 16:9 with a 200px minimum height to satisfy YouTube's minimum player viewport. No autoplay or sentence synchronization. Keep the same iframe across sentence/toggle updates so playback is not restarted. “Available” means a valid saved ID, not a verified playback entitlement: removed, private or embed-disabled videos may show YouTube's own error. No discovery or availability API is called. The embed uses the privacy-enhanced YouTube host; loading a saved video contacts YouTube, while a text-only activity makes no player request.
 
 Top bar: original symbol only, 34px square, left. Song title is right-aligned. Owner follow-up, 2026-12-05: omit placeholder artist labels in the UI; the canonical contract still retains artist metadata. Keep metadata wrap readable for long titles. Thin separator below. Under this bar, right-align previous arrow, sentence counter and next arrow. Disable previous/next at bounds. Do not add “Songs” or a marketing subtitle.
 
@@ -47,10 +51,10 @@ The six reference sentences fitting 700px height do not prove that arbitrary sen
 
 Use the token file for all exact values. Dark is warm charcoal, light is Cream. Original logo is ivory on dark and dark ink on Cream. Brand rose remains the marker/separator color; active controls use deeper rose on Cream as in the approved two-theme mock. Mascot grey is a brand default, not a requirement to add a character here.
 
-Do not change the frozen HTML during implementation. Compare the real frontend against it in both themes and with identical synthetic content, including no supporting view, each supporting view and one/multiple-meaning bubbles. Accessibility semantics may improve, but visible layout changes require review.
+Do not change the frozen 2026-12-05 HTML during implementation; it remains the no-video baseline. The approved 2026-12-06 reference adds the optional-video layout. Compare the real frontend against the applicable reference in both themes, including no supporting view, each supporting view and word bubbles. Accessibility semantics may improve, but visible layout changes require review.
 
 ## Dependencies still open
 
-The local frontend supplies a plain TypeScript shell, hash navigation, an asynchronous local admin API source and in-memory theme selection. Production authentication/hosting, learner-level eligibility and any theme-selection persistence remain future decisions. No video placement elsewhere is decided here. Backend translation/storage, catalogue, grammar and lexical decisions are not replaced by this UI specification.
+The local frontend supplies a plain TypeScript shell, hash navigation, an asynchronous local admin API source and in-memory theme selection. Production authentication/hosting, learner-level eligibility and any theme-selection persistence remain future decisions. Video synchronization remains outside this change. Backend translation/storage, catalogue, grammar and lexical decisions are not replaced by this UI specification.
 
 Owner-approved admin integration, 2026-12-05: replace runnable mock data with local database reads. Real dictionary entries use previous/next meaning arrows inside the bubble; these controls do not dismiss it. One saved accepted sense per page preserves the no-scroll activity layout. Missing translations or explanations disable the relevant switch. The frozen synthetic design reference remains unchanged.

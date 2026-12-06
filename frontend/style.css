@@ -271,6 +271,19 @@ h2 {
 	flex-direction: column;
 	gap: 22px;
 }
+.song-video {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	/* YouTube requires a player viewport of at least 200 × 200px. */
+	min-height: 200px;
+	flex-shrink: 0;
+	border: 0;
+	border-radius: 3px;
+}
+.reading-content.with-video > .lyric {
+	margin-top: 6px;
+}
 .lyric {
 	font: 400 var(--boca-text-lyric)/1.5 var(--boca-font-editorial);
 	letter-spacing: -0.1px;
@@ -480,6 +493,9 @@ h2 {
 	}
 	.reading-content {
 		gap: 18px;
+	}
+	.reading-content.with-video > .lyric {
+		margin-top: 10px;
 	}
 }
 

@@ -24,7 +24,9 @@ const header = element('header', 'admin-header'),
 home.href = '/';
 const back = element('a', 'text-link', 'Songs');
 back.href = '/';
-header.append(home, back);
+const reviewsLink = element('a', 'text-link', 'Song reviews');
+reviewsLink.href = '/review.html';
+header.append(home, reviewsLink, back);
 const main = element('main', 'admin-main');
 const heading = element('h1', '', 'Find a song');
 const form = element('form', 'search-form'),
@@ -101,7 +103,7 @@ const statusText = element('p');
 statusText.setAttribute('role', 'status');
 const counts = element('p', 'muted');
 const inspect = element('a', 'text-link', 'View processing results');
-inspect.href = 'http://127.0.0.1:4325/';
+inspect.href = '/review.html';
 inspect.target = '_blank';
 inspect.rel = 'noopener noreferrer';
 inspect.hidden = true;
@@ -265,6 +267,7 @@ form.addEventListener('submit', (event) => {
 });
 function renderStatus(state: TokenRunStatus | null) {
 	runner = state;
+	if (state && !state.running && !submitting) actionMessage.textContent = '';
 	updateButton();
 	counts.textContent = '';
 	inspect.hidden = true;

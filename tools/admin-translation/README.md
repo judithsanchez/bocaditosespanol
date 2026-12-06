@@ -6,7 +6,7 @@ Run `npm run db:start`, `npm run db:generate`, `npm run db:migrate`, then:
 npm run translate:admin -- 25101990
 ```
 
-This explicitly starts a local Codex `gpt-6.2-astra` low-effort subscription call for the LRCLIB record. It uses native `--output-schema`, then Zod and exact sentence coverage/order validation. It is separate from token enrichment and from the future user/API translation path.
+This explicitly starts a local Codex `gpt-6.2-astra` low-effort subscription call for the LRCLIB record. It uses native `--output-schema`, then Zod and exact sentence coverage/order validation. The same execution is now started automatically alongside token enrichment for LRCLIB songs. Both APP_ENV=dev and APP_MODE=admin are required for subscription execution and persistence. The separate learner API executor uses Sonnet 5.5 and returns content in memory without database writes; a public learner processing endpoint is not implemented.
 
 Each sentence contains natural and literal English, nullable `contextExplanation`, and review flags. An explanation is one or two useful sentences about an idiom, slang, wordplay, a supported cultural reference or grammar; ordinary lines may return null. Surrounding-sentence `context` remains input, not a learner-facing explanation. Flags describe uncertainty, not teaching notes.
 

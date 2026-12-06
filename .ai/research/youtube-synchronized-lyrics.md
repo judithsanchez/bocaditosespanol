@@ -1,12 +1,34 @@
 ---
 status: complete
 created: 2026-11-30
-last_checked: 2026-12-03
+last_checked: 2026-12-06
 ---
 
 # YouTube links, transcripts, and synchronized lyrics
 
-Latest check, 2026-12-03: intended LRCLIB client workflow and audio matching only, documented in the final section. Earlier rights, YouTube and prototype observations retain their individual evidence dates.
+Latest check, 2026-12-06: excerpt playback capabilities, player restrictions and current activity timing flow, documented below. Earlier rights, client matching and prototype observations retain their individual evidence dates.
+
+## Playing the displayed sentence — 2026-12-06
+
+Scope: analysis only; official documentation and current source inspected. No playback experiment, private database read, application change or implementation decision.
+
+Official documentation checked:
+
+- [IFrame Player API reference](https://developers.google.com/youtube/iframe_api_reference): object-form `loadVideoById`/`cueVideoById` accept `startSeconds` and `endSeconds`; `seekTo` clears a cued endpoint. `getCurrentTime` reports playback time. Seeking can land on a keyframe. Autoplay can be blocked. Errors include unavailable videos (100), disabled embedding (101/150), and missing referrer/client identification (153). Basic embedded playback needs no Data API key.
+- [Developer policies, III.I](https://developers.google.com/youtube/terms/developer-policies): prohibit audio/video separation, hidden/background players and interference with advertisements. A visible official audio upload with static artwork can provide a listening-oriented experience through the ordinary video player.
+- [Player parameters](https://developers.google.com/youtube/player_parameters): minimum viewport is 200 × 200 pixels; controls need adequate space. `playsinline=1` supports inline iOS playback. The documented `start` behavior can begin roughly two seconds early. Do not promise precisely trimmed audio.
+
+Current local evidence:
+
+- [Song metadata import](../../lib/database/LrclibSongRepository.ts) saves the LRCLIB association and optional YouTube ID. Neither proves recording alignment or successful embedding.
+- [Lyric preparation](../../lib/pipelines/song/lrclib.ts) prefers plain lyrics. Its synchronized-text fallback sorts cues and retains text, discarding timestamps.
+- [Admin activity contract](../../lib/contracts/api/admin-activity.ts) supplies source character spans, not playback times. [Activity UI](../../frontend/ui/activity.ts) has sentence navigation but no YouTube player.
+
+Recommendation, not accepted design: use one visible player alongside the selected sentence, with deliberate play/replay and automatic endpoint stopping. Changing sentences should stop the old excerpt and prepare the new one. Retain occurrence-specific cue mappings tied to the exact lyric revision and video. Use player time for progress rather than a wall-clock timeout; restore excerpt bounds when replaying/seeking.
+
+Timing remains the main content dependency. A sentence may cross multiple LRC lines or occupy only part of one; repeated choruses need occurrence identities. The next cue can estimate an endpoint, but does not identify the exact end of singing. Review final cues, long gaps and shared-line boundaries. A constant video intro can use an offset; edits or another performance require more alignment. Do not infer exact word timing from line timestamps.
+
+Next investigation if implementation is requested: verify one chosen video's embedding and beginning/middle/end alignment, then assess sentence boundary quality and the visible player's fit in the phone activity. Earlier SAOKO error 150 remains historical evidence, not a fresh result. Revisit before implementation or on API/policy changes.
 
 Product-scope update 2026-12-02: [D38](../knowledge-base/product-intent.md) now allows different excerpt lessons to cumulatively cover a song. Older cumulative-coverage restrictions below describe the previous design. Research evidence and `last_checked` are unchanged; this update is not a reassessment of permissions or legal conclusions.
 
