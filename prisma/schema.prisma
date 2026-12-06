@@ -313,6 +313,7 @@ enum MeaningKind {
 }
 
 model Sense {
+  deletedAt DateTime?
   id                String              @id @default(uuid()) @db.Uuid
   entryId           String              @db.Uuid
   displayOrder      Int
@@ -334,6 +335,7 @@ model Sense {
 }
 
 model SenseTranslation {
+  deletedAt DateTime?
   id             String @id @default(uuid()) @db.Uuid
   senseId        String @db.Uuid
   language       String @default("en")

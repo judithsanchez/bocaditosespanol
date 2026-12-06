@@ -35,6 +35,7 @@ const { zodOutputFormat } = require('@anthropic-ai/sdk/helpers/zod');
 const local = require('./local-ai.cjs');
 const database = new worker.DictionaryRepository(worker.createDictionaryClient(root));
 const reviews = new worker.AdminTokenRunRepository(database);
+const meanings = new worker.AdminMeaningRepository(database.client);
 let reviewing = false;
 const { createStore, digest } = require('./store.cjs');
 const identityCache = require('./identity-cache.cjs');
@@ -389,7 +390,9 @@ createServer(async (req, res) => {
 	}
 	if (
 		req.method === 'OPTIONS' &&
-		(req.url === '/run' || /^\/reviews\/[0-9a-f-]{36}$/.test(req.url))
+		(req.url === '/dictionary/meanings' ||
+			req.url === '/run' ||
+			/^\/reviews\/[0-9a-f-]{36}$/.test(req.url))
 	) {
 		if (
 			!allowedOrigins.has(requestOrigin) ||
@@ -407,6 +410,40 @@ createServer(async (req, res) => {
 		res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Token-Run, X-Idempotency-Key');
 		res.writeHead(204);
 		return res.end();
+	}
+
+	const meaningUrl = new URL(req.url, origin);
+	if (req.method === 'GET' && meaningUrl.pathname === '/dictionary/meanings') {
+		const form = meaningUrl.searchParams.get('form');
+		if (!form || form.length > 200 || [...meaningUrl.searchParams.keys()].some((k) => k !== 'form'))
+			return json(400, { error: 'INVALID_FORM' });
+		try {
+			return json(200, await meanings.read(form));
+		} catch {
+			return json(503, { error: 'MEANINGS_UNAVAILABLE' });
+		}
+	}
+	if (req.method === 'POST' && req.url === '/dictionary/meanings') {
+		if (!allowedOrigins.has(requestOrigin) || req.headers['x-token-run'] !== '1')
+			return json(403, { error: 'LOCAL_ONLY' });
+		let body = '';
+		try {
+			for await (const chunk of req) {
+				body += chunk;
+				if (Buffer.byteLength(body) > 10000) return json(413, { error: 'TOO_LARGE' });
+			}
+			const decision = worker.meaningDecisionSchema.parse(JSON.parse(body));
+			if (running || reviewing) return json(409, { error: 'BUSY' });
+			reviewing = true;
+			try {
+				await meanings.decide(decision);
+				return json(200, { saved: true });
+			} finally {
+				reviewing = false;
+			}
+		} catch {
+			return json(400, { error: 'MEANING_NOT_SAVED' });
+		}
 	}
 	const reviewMatch = /^\/reviews\/([0-9a-f-]{36})$/.exec(req.url);
 	if (req.method === 'GET' && (req.url === '/reviews' || reviewMatch)) {

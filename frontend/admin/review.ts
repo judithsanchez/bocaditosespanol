@@ -1,3 +1,4 @@
+import { meaningEditor } from './meanings';
 import '../../styles/tokens.css';
 import './style.css';
 import './review.css';
@@ -11,7 +12,7 @@ import { getRunnerStatus } from './runner-client';
 const origin = 'http://127.0.0.1:4325';
 const app = document.querySelector<HTMLDivElement>('#review-app')!;
 let current: SongReview | null = null,
-	filter = 'attention',
+	filter = 'all',
 	query = '',
 	busy = false;
 const header = element('header', 'admin-header');
@@ -142,7 +143,7 @@ function render() {
 		const words = data.result!.words.filter(
 			(w) => (filter === 'all' || ['REVIEW', 'RETRY'].includes(w.state)) && w.form.includes(query),
 		);
-		if (!words.length) list.append(element('p', '', 'No matching words need attention.'));
+		if (!words.length) list.append(element('p', '', 'No recorded tokens match this filter.'));
 		for (const word of words) {
 			const card = element('article'),
 				head = element('header');
@@ -156,7 +157,18 @@ function render() {
 				),
 			);
 			card.append(head);
+			card.append(
+				element(
+					'p',
+					'muted',
+					`Recorded token · ${word.origin.toLowerCase()} · ${word.standardForms.join(' / ')}`,
+				),
+			);
+			card.append(meaningEditor(word.form));
+			for (const form of new Set(word.decompositions.flatMap((parts) => parts.map((p) => p.lemma))))
+				card.append(meaningEditor(form));
 			for (const reason of word.reasons) card.append(element('p', 'muted', reason));
+			card.append(element('h3', '', 'Recorded processing result'));
 			for (const entry of word.entries) {
 				const section = element('section');
 				section.append(

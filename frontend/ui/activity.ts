@@ -13,7 +13,6 @@ export function activity(song: AdminSong, data: AdminActivity) {
 	let hintRequest = 0;
 	let moveMeaning: ((delta: number) => void) | undefined;
 	let hintController: AbortController | undefined;
-	const entries = new Map<string, Awaited<ReturnType<typeof songSource.getEntry>>>();
 	let view: SupportingView = 'none';
 	let activeWord: HTMLButtonElement | null = null;
 	let disposed = false;
@@ -264,9 +263,8 @@ export function activity(song: AdminSong, data: AdminActivity) {
 			// Sequential entry requests respect the local API's bounded concurrency.
 			const results = [];
 			for (const id of word.entryIds) {
-				const entry = entries.get(id) ?? (await songSource.getEntry(id, signal));
+				const entry = await songSource.getEntry(id, signal);
 				if (disposed || request !== hintRequest) return;
-				entries.set(id, entry);
 				results.push(entry);
 			}
 			const meanings = results.flatMap((entry) =>
@@ -277,7 +275,34 @@ export function activity(song: AdminSong, data: AdminActivity) {
 			);
 			body.setAttribute('aria-busy', 'false');
 			if (!meanings.length) {
-				body.replaceChildren(element('p', '', 'No accepted meanings are saved for this word yet.'));
+				body.replaceChildren();
+				const recorded = word.recordedToken;
+				if (recorded?.decompositions.length) {
+					for (const parts of recorded.decompositions) {
+						body.append(element('p', '', parts.map((p) => p.lemma).join(' + ')));
+						body.append(
+							element(
+								'p',
+								'',
+								'No active accepted meanings are available for these recorded components.',
+							),
+						);
+					}
+				} else
+					body.append(
+						element('p', '', 'No accepted dictionary meanings are saved for this word yet.'),
+					);
+				if (recorded)
+					body.append(
+						element(
+							'p',
+							'',
+							`Recorded token: ${recorded.state.toLowerCase()} · ${recorded.origin.toLowerCase()}`,
+						),
+					);
+				const review = element('a', '', 'Review recorded token');
+				review.href = '/review.html?song=' + encodeURIComponent(data.songId);
+				body.append(review);
 				return;
 			}
 			let meaningIndex = 0;
@@ -296,7 +321,7 @@ export function activity(song: AdminSong, data: AdminActivity) {
 			panel.insertBefore(meaningNav, dismiss);
 			const renderMeaning = () => {
 				const { identity, sense } = meanings[meaningIndex];
-				heading.textContent = `${word.surface} · ${identity.partOfSpeech.toLowerCase()}`;
+				heading.textContent = `${word.surface}${word.recordedToken?.decompositions.length ? ' = ' + word.recordedToken.decompositions.map((parts) => parts.map((p) => p.lemma).join(' + ')).join(' / ') : ''} · ${identity.partOfSpeech.toLowerCase()}`;
 				const row = element('div', 'hint-row');
 				const association = word.associations.find((a) => a.entryIds.includes(identity.id));
 				const label = association
@@ -361,7 +386,7 @@ export function activity(song: AdminSong, data: AdminActivity) {
 		lyric.replaceChildren();
 		// Use occurrence spans, never surface-text matching; repeated words can differ.
 		const words = sentence.words
-			.filter((word) => word.entryIds.length > 0)
+			.filter((word) => word.entryIds.length > 0 || word.recordedToken !== null)
 			.sort((a, b) => a.start - b.start);
 		let offset = 0;
 		for (const word of words) {
@@ -491,7 +516,6 @@ export function activity(song: AdminSong, data: AdminActivity) {
 			disposed = true;
 			playback?.dispose();
 			closeHint(false);
-			entries.clear();
 			cancelAnimationFrame(frame);
 			resize.disconnect();
 			document.removeEventListener('keydown', keyboard);

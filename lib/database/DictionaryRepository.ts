@@ -130,11 +130,25 @@ export class DictionaryRepository {
 		const links = await resolveWordLinks(this.client, keys);
 		const entryIds = [...new Set([...links.values()].flatMap((link) => link.entryIds))];
 		const rows = await this.client.dictionaryEntry.findMany({
-			where: { state: 'ACCEPTED', id: { in: entryIds } },
+			where: {
+				state: 'ACCEPTED',
+				id: { in: entryIds },
+				senses: {
+					some: { state: 'ACCEPTED', deletedAt: null, translations: { some: { deletedAt: null } } },
+				},
+			},
 			include: {
 				senses: {
-					where: { state: 'ACCEPTED' },
-					include: { translations: { orderBy: { displayOrder: 'asc' } }, evidence: true },
+					where: {
+						state: 'ACCEPTED',
+						deletedAt: null,
+						translations: { some: { deletedAt: null } },
+					},
+					orderBy: { displayOrder: 'asc' },
+					include: {
+						translations: { where: { deletedAt: null }, orderBy: { displayOrder: 'asc' } },
+						evidence: true,
+					},
 				},
 				analyses: { include: { form: true, evidence: true, varieties: true } },
 				morphology: { include: { evidence: true } },
@@ -203,7 +217,9 @@ export class DictionaryRepository {
 					targetFormationId: null,
 					kind: v.kind,
 					state: v.state,
-					senseIds: v.senses.map((s) => s.senseId),
+					senseIds: v.senses
+						.filter((s) => r.senses.some((active) => active.id === s.senseId))
+						.map((s) => s.senseId),
 					evidenceIds: v.evidence.map((e) => e.id),
 				})),
 				formations: [],

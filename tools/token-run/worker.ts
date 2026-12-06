@@ -39,3 +39,6 @@ export {
 export * as translationWorker from '../admin-translation/worker';
 
 export { AdminLyricTimingRepository } from '../../lib/database/AdminLyricTimingRepository';
+
+export { AdminMeaningRepository } from '../../lib/database/AdminMeaningRepository';
+export { meaningDecisionSchema } from '../../lib/contracts/token-run/meaning-review';

@@ -112,10 +112,16 @@ export class DictionaryReads {
 	async senses(id: string, q: PageQuery) {
 		await this.require(id);
 		const rows = await this.db.sense.findMany({
-			where: { entryId: id, ...after(q), ...this.accepted },
+			where: {
+				entryId: id,
+				...after(q),
+				...this.accepted,
+				deletedAt: null,
+				translations: { some: { deletedAt: null } },
+			},
 			...keyset(q),
 			include: {
-				translations: { orderBy: { displayOrder: 'asc' } },
+				translations: { where: { deletedAt: null }, orderBy: { displayOrder: 'asc' } },
 				usage: { include: { regions: true, evidence: true }, orderBy: { id: 'asc' } },
 				comparisons: { include: { evidence: true }, orderBy: { id: 'asc' } },
 				evidence: true,

@@ -1,3 +1,4 @@
+import { tokenRunWordSchema } from '../token-run/result';
 import { lyricTimingSchema } from '../translation/lyric-timing';
 import { wordAssociationSchema } from './word-association';
 import { z } from 'zod/v4';
@@ -12,6 +13,7 @@ export const adminActivityQuerySchema = z
 	.strict();
 export const adminActivityWordSchema = z
 	.object({
+		recordedToken: tokenRunWordSchema.nullable(),
 		surface: z.string(),
 		start: z.number().int(),
 		end: z.number().int(),

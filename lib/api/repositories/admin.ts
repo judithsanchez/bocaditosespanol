@@ -1,3 +1,4 @@
+import { savedTokenRunSchema } from '../../contracts/token-run/review';
 import { lyricTimingSchema } from '../../contracts/translation/lyric-timing';
 import type { PrismaClient } from '../../generated/prisma/client';
 import type { PageQuery } from '../../contracts/api/pagination';
@@ -52,6 +53,8 @@ export class AdminReads {
 			where: {
 				...after(q),
 				state: q.state ?? 'CANDIDATE',
+				deletedAt: null,
+				translations: { some: { deletedAt: null } },
 				entry: {
 					...(q.q ? { lemmaKey: { contains: lexicalKey(q.q) } } : {}),
 					...(q.partOfSpeech ? { partOfSpeech: q.partOfSpeech } : {}),
@@ -62,7 +65,7 @@ export class AdminReads {
 				entry: {
 					select: { id: true, lemma: true, partOfSpeech: true, homographIndex: true, state: true },
 				},
-				translations: { orderBy: { displayOrder: 'asc' } },
+				translations: { where: { deletedAt: null }, orderBy: { displayOrder: 'asc' } },
 			},
 		});
 		return page(
@@ -209,6 +212,11 @@ export class AdminReads {
 				? run.result.output.sentences.map((s) => [s.sentenceId, s])
 				: [],
 		);
+		const tokenRun = await this.db.adminTokenRun.findFirst({
+			where: { sourceRevisionId: source.revisionId },
+			orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+		});
+		const savedTokens = tokenRun ? savedTokenRunSchema.parse(tokenRun.snapshot) : null;
 		const sentences = source.sentences.slice(q.offset, q.offset + q.limit).map((s) => {
 			const content = source.lyrics.slice(s.start, s.end);
 			return {
@@ -218,6 +226,17 @@ export class AdminReads {
 				sourceEnd: s.end,
 				translation: translations.get(s.sentenceId) ?? null,
 				words: writtenTokens(content).map((t) => ({
+					recordedToken:
+						savedTokens?.result.words.find((w) =>
+							w.occurrenceIds.some((id) =>
+								savedTokens.occurrences.some(
+									(o) =>
+										o.occurrenceId === id &&
+										o.start === s.start + t.start &&
+										o.end === s.start + t.end,
+								),
+							),
+						) ?? null,
 					surface: t.surface,
 					start: t.start,
 					end: t.end,
@@ -232,10 +251,36 @@ export class AdminReads {
 			sentences.flatMap((s) => s.words.map((w) => w.surface)),
 			true,
 		);
+		const componentLemmas = [
+			...new Set(
+				sentences.flatMap((s) =>
+					s.words.flatMap(
+						(w) => w.recordedToken?.decompositions.flatMap((d) => d.map((p) => p.lemma)) ?? [],
+					),
+				),
+			),
+		];
+		const componentEntries = componentLemmas.length
+			? await this.db.dictionaryEntry.findMany({
+					where: { state: 'ACCEPTED', lemmaKey: { in: componentLemmas } },
+					select: { id: true, lemma: true, partOfSpeech: true },
+				})
+			: [];
 		for (const sentence of sentences)
 			for (const word of sentence.words) {
 				const links = lookup.get(wordLookupKey(word.surface))!;
-				word.entryIds = links.entryIds;
+				word.entryIds = [
+					...new Set([
+						...links.entryIds,
+						...componentEntries
+							.filter((e) =>
+								word.recordedToken?.decompositions.some((d) =>
+									d.some((p) => p.lemma === e.lemma && p.partOfSpeech === e.partOfSpeech),
+								),
+							)
+							.map((e) => e.id),
+					]),
+				];
 				word.associations = links.associations;
 			}
 		return {

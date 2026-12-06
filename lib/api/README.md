@@ -111,3 +111,5 @@ Admin-only `GET /lrclib/search?q=...` accepts 3–120 characters and returns at 
 
 
 Activity timing (2026-12-06): `timing` is nullable `{provider: "LRCLIB", cues: [{startSeconds, sentenceId}]}` validated by lyricTimingSchema. Null sentence IDs represent blank LRC cues. The exact source revision owns the timing; reads perform no provider requests. AdminLyricTiming is separate from immutable lyrics and translations.
+
+Meaning curation and recorded tokens (2026-12-06): normal sense collections omit deleted senses/translations and empty senses. UUID cursor traversal remains unchanged; consumers sort the complete collection by displayOrder for presentation. Activity words now include nullable `recordedToken` from the latest saved token run for the exact source revision and occurrence offsets. Component analyses resolve accepted lemma/POS entries for contractions such as al/del; this does not invent a standalone dictionary entry or contextual sense choice. Definition/translation mutations are on the existing local runner's `/dictionary/meanings`, not these read-only listeners; see the runner guide.

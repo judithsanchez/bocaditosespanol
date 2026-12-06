@@ -146,3 +146,14 @@
 		padding: 1rem;
 	}
 }
+
+.meaning-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-block: 12px;
+}
+.meaning-translation {
+	padding-inline-start: 16px;
+	border-inline-start: 1px solid currentColor;
+}
