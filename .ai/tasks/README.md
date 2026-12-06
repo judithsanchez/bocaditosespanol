@@ -4,6 +4,7 @@ Task files are the source of truth for work status. This board is a small naviga
 
 | Task | Status | Purpose |
 | --- | --- | --- |
+| [Lyric playback synchronization](lyric-playback-sync.md) | done | Follow YouTube time using saved LRCLIB cues |
 | [Automatic song translation](automatic-song-translation.md) | done | Include translation in processing and restore missing admin translations |
 | [Optional song activity video](song-activity-video.md) | done | Center optional video, lyric and supporting text as one mobile group |
 | [Owner token corrections](owner-token-corrections.md) | done | Scoped owner decisions and reusable spelling association |

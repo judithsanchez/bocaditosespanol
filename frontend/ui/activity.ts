@@ -1,3 +1,4 @@
+import { attachYouTube } from './youtube-player';
 import type { AdminSong } from '../../lib/contracts/api/song';
 import type { AdminActivity } from '../../lib/contracts/api/admin-activity';
 import { youtubeVideoIdSchema } from '../../lib/contracts/providers/youtube/video-id';
@@ -17,6 +18,16 @@ export function activity(song: AdminSong, data: AdminActivity) {
 	let activeWord: HTMLButtonElement | null = null;
 	let disposed = false;
 	let frame = 0;
+	let playback: ReturnType<typeof attachYouTube> | undefined;
+	let following = true;
+	const cues = data.timing?.cues ?? [];
+	const sentenceIndexes = new Map(data.sentences.map((s, i) => [s.sentenceId, i]));
+	const follow = button('Follow video', 'follow-video', () => {
+		following = !following;
+		follow.setAttribute('aria-pressed', String(following));
+	});
+	follow.setAttribute('aria-pressed', 'true');
+	follow.hidden = !cues.length || !song.youtubeVideoId;
 	const page = element('div', 'activity');
 	const header = element('header', 'activity-header');
 	const credit = element('h1', 'song-credit');
@@ -37,7 +48,7 @@ export function activity(song: AdminSong, data: AdminActivity) {
 	next.setAttribute('aria-label', 'Next sentence');
 	next.setAttribute('aria-keyshortcuts', 'ArrowRight');
 	next.title = 'Next sentence (→)';
-	navigation.append(previous, counter, next);
+	navigation.append(follow, previous, counter, next);
 
 	const main = element('main', 'reading');
 	const content = element('div', 'reading-content');
@@ -46,12 +57,36 @@ export function activity(song: AdminSong, data: AdminActivity) {
 	if (videoId.success) {
 		const video = element('iframe', 'song-video');
 		video.title = `YouTube video: ${song.title}`;
-		video.src = `https://www.youtube-nocookie.com/embed/${videoId.data}?playsinline=1`;
+		video.src = `https://www.youtube-nocookie.com/embed/${videoId.data}?playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
 		video.allow = 'encrypted-media; picture-in-picture; fullscreen';
 		video.allowFullscreen = true;
 		video.referrerPolicy = 'strict-origin-when-cross-origin';
 		content.append(video);
 		content.classList.add('with-video');
+		playback = attachYouTube(
+			video,
+			(seconds) => {
+				if (!following || disposed || !cues.length) return;
+				let active: string | null = null;
+				for (const cue of cues) {
+					if (cue.startSeconds > seconds) break;
+					active = cue.sentenceId;
+				}
+				const destination =
+					seconds < cues[0].startSeconds
+						? 0
+						: active === null
+							? undefined
+							: sentenceIndexes.get(active);
+				if (destination === undefined || destination === index) return;
+				closeHint(false);
+				index = destination;
+				render();
+			},
+			() => {
+				follow.hidden = true;
+			},
+		);
 	}
 	const lyric = element('p', 'lyric');
 	lyric.lang = 'es';
@@ -136,6 +171,7 @@ export function activity(song: AdminSong, data: AdminActivity) {
 		trigger: HTMLButtonElement,
 	) {
 		if (activeWord === trigger) return closeHint();
+		playback?.pause();
 		closeHint(false);
 		const request = hintRequest;
 		hintController = new AbortController();
@@ -232,6 +268,10 @@ export function activity(song: AdminSong, data: AdminActivity) {
 			lyric.contains(document.activeElement) || panel.contains(document.activeElement);
 		closeHint(false);
 		index = destination;
+		if (following) {
+			const cue = cues.find((c) => c.sentenceId === data.sentences[index].sentenceId);
+			if (cue) playback?.seek(cue.startSeconds);
+		}
 		render();
 		if (restoreFocus) credit.focus({ preventScroll: true });
 		// A disabled control cannot retain useful keyboard focus at either boundary.
@@ -377,6 +417,7 @@ export function activity(song: AdminSong, data: AdminActivity) {
 		page,
 		dispose() {
 			disposed = true;
+			playback?.dispose();
 			closeHint(false);
 			entries.clear();
 			cancelAnimationFrame(frame);

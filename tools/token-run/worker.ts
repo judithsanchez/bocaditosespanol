@@ -37,3 +37,5 @@ export {
 } from '../../lib/contracts/token-run/review';
 
 export * as translationWorker from '../admin-translation/worker';
+
+export { AdminLyricTimingRepository } from '../../lib/database/AdminLyricTimingRepository';

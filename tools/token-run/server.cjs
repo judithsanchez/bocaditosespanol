@@ -40,7 +40,7 @@ const { createStore, digest } = require('./store.cjs');
 const identityCache = require('./identity-cache.cjs');
 const store = createStore(resolve(root, '.local/token-runs'));
 const origin = 'http://127.0.0.1:4325';
-const allowedOrigins = new Set([origin, 'http://127.0.0.1:4326']);
+const allowedOrigins = new Set([origin, 'http://127.0.0.1:4326', 'http://localhost:4326']);
 const submissions = new Map();
 let state = {
 	stage: 'idle',
@@ -235,6 +235,10 @@ async function run(request, runId) {
 				request.youtubeVideoId,
 			);
 			sourceRevision = await new worker.AdminLyricRepository(database.client).save(song.id, source);
+			await new worker.AdminLyricTimingRepository(database.client).save(
+				sourceRevision.id,
+				record.syncedLyrics,
+			);
 		}
 		if (sourceRevision) {
 			// Settle independently so lexical failure cannot discard a successful translation.

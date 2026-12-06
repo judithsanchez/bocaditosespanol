@@ -1,0 +1,109 @@
+/** Small typed boundary around the official IFrame API. No media downloading. */
+interface Player {
+	getCurrentTime(): number;
+	getPlayerState(): number;
+	seekTo(seconds: number, allowSeekAhead: boolean): void;
+	pauseVideo(): void;
+	destroy(): void;
+}
+interface YouTubeApi {
+	Player: new (
+		frame: HTMLIFrameElement,
+		options: { events: { onReady(): void; onStateChange(): void; onError(): void } },
+	) => Player;
+}
+declare global {
+	interface Window {
+		YT?: YouTubeApi;
+		onYouTubeIframeAPIReady?: () => void;
+	}
+}
+let loading: Promise<YouTubeApi> | undefined;
+function loadApi() {
+	if (window.YT?.Player) return Promise.resolve(window.YT);
+	return (loading ??= new Promise<YouTubeApi>((resolve, reject) => {
+		const script = document.createElement('script');
+		const previous = window.onYouTubeIframeAPIReady;
+		const timeout = setTimeout(() => {
+			loading = undefined;
+			reject(Error('PLAYER_TIMEOUT'));
+		}, 15000);
+		window.onYouTubeIframeAPIReady = () => {
+			previous?.();
+			clearTimeout(timeout);
+			if (window.YT) resolve(window.YT);
+		};
+		script.src = 'https://www.youtube.com/iframe_api';
+		script.onerror = () => {
+			clearTimeout(timeout);
+			loading = undefined;
+			script.remove();
+			reject(Error('PLAYER_UNAVAILABLE'));
+		};
+		document.head.append(script);
+	}));
+}
+export function attachYouTube(
+	frame: HTMLIFrameElement,
+	onTime: (seconds: number) => void,
+	onError: () => void,
+) {
+	let player: Player | undefined,
+		disposed = false,
+		ready = false;
+	let timer: ReturnType<typeof setInterval> | undefined;
+	const sample = () => {
+		if (
+			ready &&
+			!disposed &&
+			!document.hidden &&
+			player &&
+			[1, 2, 3, 0].includes(player.getPlayerState())
+		)
+			onTime(player.getCurrentTime());
+	};
+	const stateChanged = () => {
+		clearInterval(timer);
+		sample();
+		if (player?.getPlayerState() === 1) timer = setInterval(sample, 200);
+	};
+	const visible = () => {
+		if (!document.hidden) stateChanged();
+		else clearInterval(timer);
+	};
+	document.addEventListener('visibilitychange', visible);
+	void loadApi()
+		.then((api) => {
+			if (disposed) return;
+			player = new api.Player(frame, {
+				events: {
+					onReady: () => {
+						ready = true;
+						stateChanged();
+					},
+					onStateChange: stateChanged,
+					onError: () => {
+						clearInterval(timer);
+						onError();
+					},
+				},
+			});
+		})
+		.catch(() => {
+			if (!disposed) onError();
+		});
+	return {
+		seek(seconds: number) {
+			if (ready) player?.seekTo(seconds, true);
+		},
+		pause() {
+			if (ready) player?.pauseVideo();
+		},
+		dispose() {
+			disposed = true;
+			clearInterval(timer);
+			document.removeEventListener('visibilitychange', visible);
+			player?.destroy();
+		},
+	};
+}

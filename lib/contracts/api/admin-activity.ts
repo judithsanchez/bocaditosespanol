@@ -1,3 +1,4 @@
+import { lyricTimingSchema } from '../translation/lyric-timing';
 import { wordAssociationSchema } from './word-association';
 import { z } from 'zod/v4';
 import { sentenceTranslationSchema } from '../translation/sentence-result';
@@ -32,6 +33,7 @@ export const adminActivitySentenceSchema = z
 export const adminActivitySchema = z
 	.object({
 		audience: z.literal('ADMIN'),
+		timing: lyricTimingSchema.nullable(),
 		songId: z.string().uuid(),
 		sourceRevisionId: z.string().uuid(),
 		runId: z.string().uuid().nullable(),

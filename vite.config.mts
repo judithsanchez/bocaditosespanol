@@ -1,7 +1,27 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type ViteDevServer, type PreviewServer } from 'vite';
 import { fileURLToPath } from 'node:url';
 
+// YouTube rejects this local IP origin for some embeds; use the named loopback host.
+function canonicalLocalOrigin(server: ViteDevServer | PreviewServer) {
+	server.middlewares.use((req, res, next) => {
+		if (req.headers.host === '127.0.0.1:4326' && req.headers.accept?.includes('text/html')) {
+			res.writeHead(307, {
+				Location: `http://localhost:4326${req.url?.startsWith('/') ? req.url : '/'}`,
+			});
+			res.end();
+			return;
+		}
+		next();
+	});
+}
 export default defineConfig({
+	plugins: [
+		{
+			name: 'canonical-local-origin',
+			configureServer: canonicalLocalOrigin,
+			configurePreviewServer: canonicalLocalOrigin,
+		},
+	],
 	root: 'frontend',
 	// This preview has no environment-backed integrations or public data directory.
 	envDir: false,

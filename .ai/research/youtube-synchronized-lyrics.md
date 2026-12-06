@@ -148,3 +148,10 @@ Inference: timestamps can be reused across files containing the same recording w
 For Bocaditos, recommendation only: choose a specific video, find a candidate lyric record, and validate cues near the beginning, middle and end before approving the pair. A constant delay can use an offset; changing drift, cuts or a different performance require another record/video or separate alignment work. Keep lyric availability distinct from verified video alignment. A proposed durable pairing contains provider/video IDs and review status (and an offset if compatible with the accepted storage model), never excerpt text. No product/schema change made here.
 
 Conclusion: LRCLIB makes sense as metadata-matched timed lyrics for audio the client already has. It does not establish an automatic, verified YouTube-to-lyrics pairing. No coverage/success rate or alignment for the currently browsed song was tested. Revisit when implementing source selection or approving a new video/record pairing.
+
+
+## Local embed origin diagnosis — 2026-12-06
+
+La Perla's official embed failed with IFrame API error 150 when hosted at `http://127.0.0.1:4326`, in both Chrome and the in-app browser. Switching only between youtube.com and youtube-nocookie.com did not resolve it. An isolated API diagnostic at localhost reached player state 1 (playing); the actual privacy-enhanced activity then played through 19 seconds in Chrome. In-app player loaded after the same host change. Temporary diagnostic removed.
+
+[YouTube's error reference](https://developers.google.com/youtube/iframe_api_reference#onError) describes 150 as equivalent to 101 (embedded playback disallowed); 153 identifies missing client identification. The observed 150 here does not establish a universal owner prohibition: changing the legitimate parent origin fixed it. Root cause is narrowed to origin-dependent acceptance; YouTube's internal rule is unknown. Existing strict-origin-when-cross-origin policy retained. Implementation and recovery: frontend README local playback section. Recheck if a different video or deployed domain fails.

@@ -74,3 +74,13 @@ Use **Song reviews** from the admin search or open <http://127.0.0.1:4326/review
 An owner can mark all occurrences of a written form in that saved song as foreign-language, or link them to an already accepted Spanish dictionary form. Decisions persist in AdminTokenCorrection against exact source spans; they never silently create global dictionary aliases. Counts update immediately. Writes reject stale run IDs, unavailable targets, foreign origins and overlapping processing. No AI call is triggered by review.
 
 AdminTokenRun retains each completed result and occurrence offsets against its immutable admin source revision, independently of the runner’s last-result file. The reading and translation flows remain separate. Existing available snapshots for the three songs were imported; missing history is not invented. Detailed morphology beyond the saved normalized word/entry result remains in the dictionary and older inspector.
+
+
+Local playback fix, verified 2026-12-06: open the frontend at `http://localhost:4326`. Vite dev/preview redirects document requests from `127.0.0.1:4326` to this named loopback host; browser fragments are preserved. APIs remain bound to 127.0.0.1 and allow the exact localhost frontend origin alongside the previous IP origin. Unrelated origins remain rejected. La Perla returned YouTube error 150 on the IP host with either embed domain; localhost played successfully in Chrome and loaded the player in the in-app browser. Privacy-enhanced embeds remain enabled. This is observed local-origin behavior, not proof of a universal YouTube IP-host restriction.
+
+
+## Playback-following lyrics
+
+Dev/admin LRCLIB processing now persists exact-text-aligned LRC cue times in AdminLyricTiming, linked to the immutable lyric revision. Existing three songs were backfilled without AI. The admin activity contract includes nullable validated timing; no LRCLIB request occurs when reading. Nonmatching synced text is rejected rather than guessed. Stored cues identify sentences and optional instrumental gaps; no duplicated lyric text.
+
+The official YouTube IFrame API samples playback time every 200ms while playing and visible. Follow video is enabled by default when timing exists; sentence and support change together. Sentence arrows seek to the first known cue while following. Disable Follow video for independent reading. Word lookup pauses video. Route disposal destroys the player and timer; hidden pages suspend sampling. Without timing, ordinary manual reading remains available. Existing static-embed/no-synchronization descriptions above are superseded by this section. LRCLIB timing is not a verified alignment to the selected YouTube recording; offset calibration is not implemented.

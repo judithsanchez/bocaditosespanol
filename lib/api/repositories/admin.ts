@@ -1,3 +1,4 @@
+import { lyricTimingSchema } from '../../contracts/translation/lyric-timing';
 import type { PrismaClient } from '../../generated/prisma/client';
 import type { PageQuery } from '../../contracts/api/pagination';
 import type { DictionaryQuery } from '../../contracts/api/dictionary-query';
@@ -199,6 +200,10 @@ export class AdminReads {
 			});
 			if (latest) run = (await new AdminTranslationRepository(this.db).read(latest.id)).run;
 		}
+		const timingRow = await this.db.adminLyricTiming.findUnique({
+			where: { sourceRevisionId: source.revisionId },
+		});
+		const timing = timingRow ? lyricTimingSchema.parse(timingRow.snapshot) : null;
 		const translations = new Map(
 			run && run.result.status !== 'FAILED'
 				? run.result.output.sentences.map((s) => [s.sentenceId, s])
@@ -235,6 +240,7 @@ export class AdminReads {
 			}
 		return {
 			audience: 'ADMIN',
+			timing,
 			songId,
 			sourceRevisionId: source.revisionId,
 			runId: run?.metadata.runId ?? null,

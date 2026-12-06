@@ -513,3 +513,15 @@ h2 {
 	min-height: var(--boca-tap-min);
 	color: var(--boca-action);
 }
+
+.sentence-navigation .follow-video {
+	margin-right: auto;
+	color: var(--boca-text-secondary);
+	font-size: 0.75rem;
+	padding: 0 0.4rem;
+}
+.sentence-navigation .follow-video[aria-pressed='true'] {
+	color: var(--boca-action);
+	text-decoration: underline;
+	text-underline-offset: 0.3em;
+}

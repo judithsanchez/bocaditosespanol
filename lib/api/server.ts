@@ -24,7 +24,7 @@ export async function startReadApi(root: string, admin = false) {
 		r,
 		pattern: new RegExp('^' + r.path.replace('{id}', '([^/]+)') + '$'),
 	}));
-	const allowedOrigins = new Set([origin, 'http://127.0.0.1:4326']);
+	const allowedOrigins = new Set([origin, 'http://127.0.0.1:4326', 'http://localhost:4326']);
 	let active = 0,
 		requests = 0,
 		windowStart = Date.now();

@@ -539,6 +539,7 @@ model EntryRelation {
 // Admin-only storage. Never include these relations in learner responses.
 // Local CLI writer and append-only database triggers; no public reader endpoint.
 model AdminLyricRevision {
+ timing AdminLyricTiming?
  tokenRuns AdminTokenRun[]
   id        String                @id @db.Uuid
   songId    String                @db.Uuid
@@ -604,4 +605,10 @@ model AdminTokenRun {
  createdAt DateTime @default(now())
  snapshot Json
  @@index([sourceRevisionId, createdAt])
+}
+
+model AdminLyricTiming {
+ sourceRevisionId String @id @db.Uuid
+ snapshot Json
+ source AdminLyricRevision @relation(fields: [sourceRevisionId], references: [id], onDelete: Restrict)
 }

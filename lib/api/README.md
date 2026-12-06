@@ -108,3 +108,6 @@ Recovery: start the local database and restart the read process; reads never rer
 Association verification, 2026-12-05: owner-confirmed vola’o → volado resolves to the adjective in admin and learner lookup, with original activity text preserved. Remaining candidate associations appear only in admin reads. This supplies learner dictionary resolution; no learner full-lyrics endpoint or learner frontend deployment was added.
 
 Admin-only `GET /lrclib/search?q=...` accepts 3–120 characters and returns at most 20 validated metadata records plus `savedSongId`. See the [admin panel](../../frontend/README.md#lrclib-selection-panel) for cache and request limits. Lyrics are excluded. Source failures return 503; upstream throttling or a full queue returns 429 with Retry-After.
+
+
+Activity timing (2026-12-06): `timing` is nullable `{provider: "LRCLIB", cues: [{startSeconds, sentenceId}]}` validated by lyricTimingSchema. Null sentence IDs represent blank LRC cues. The exact source revision owns the timing; reads perform no provider requests. AdminLyricTiming is separate from immutable lyrics and translations.
