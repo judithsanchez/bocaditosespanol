@@ -1,3 +1,4 @@
+import { requireLocalAdminRuntime } from '../../lib/config/admin-runtime';
 import { randomUUID } from 'node:crypto';
 import { createDictionaryClient } from '../../lib/database/client';
 import { AdminTranslationRepository } from '../../lib/database/AdminTranslationRepository';
@@ -15,6 +16,7 @@ export { translationOutputSchema } from '../../lib/contracts/translation/output'
 export { validateTranslationOutput } from '../../lib/translation/validate-output';
 
 export async function prepare(root: string, recordId: number) {
+	requireLocalAdminRuntime(root);
 	if (!Number.isSafeInteger(recordId) || recordId < 1) throw Error('INVALID_RECORD_ID');
 	const response = await fetch('https://lrclib.net/api/get/' + recordId, {
 		signal: AbortSignal.timeout(20000),

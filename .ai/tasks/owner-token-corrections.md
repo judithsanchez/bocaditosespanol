@@ -23,3 +23,7 @@ The token runner had saved dictionary results and song metadata but not the admi
 ## Release verification — 2026-12-05
 
 Owner requested commit/push and DB verification. All live admin health/catalogue/dashboard/dictionary lookup/LRCLIB search endpoints returned 200; paginated activity reads covered 76 Pedro sentences and 59 DtMF sentences. DB readback confirmed 610 dictionary entries, three scoped corrections, accepted le-apostrophe link and DtMF YouTube ID. A source write using explicit sentence spans added a revision with new sentence IDs; repeated identical save reused that revision without adding rows. Existing revisions and translations preserved. DtMF translation remains NOT_RUN; Pedro remains NEEDS_REVIEW. Typecheck, production build, formatting and structure checks passed; no tests or AI invoked.
+
+## Explicit admin configuration — 2026-12-06
+
+Owner requested explicit development environment and automatic admin lyric saving. Added server-only APP_ENV=dev and APP_MODE=admin configuration, validated with shared Zod/inferred type. Local .env updated without exposing or tracking secrets. Token runner and translation CLI require dev/admin before write workflows; learner mode rejected in focused validation. This is not production authentication. LRCLIB admin processing already saves the source before enrichment; verified DtMF has saved full lyrics and 59 sentence spans. Typecheck/structure checks passed. Restarted idle runner; no new AI calls. Owner requested commit and push for this configuration follow-up.

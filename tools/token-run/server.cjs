@@ -30,6 +30,7 @@ execFileSync(
 	{ stdio: 'inherit' },
 );
 const worker = require(resolve(build, 'tools/token-run/worker.js'));
+worker.requireLocalAdminRuntime(root);
 const { zodOutputFormat } = require('@anthropic-ai/sdk/helpers/zod');
 const local = require('./local-ai.cjs');
 const database = new worker.DictionaryRepository(worker.createDictionaryClient(root));

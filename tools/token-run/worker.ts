@@ -25,3 +25,5 @@ export {
 } from '../../lib/pipelines/token-run/owner-corrections';
 
 export { AdminLyricRepository } from '../../lib/database/AdminLyricRepository';
+
+export { requireLocalAdminRuntime } from '../../lib/config/admin-runtime';

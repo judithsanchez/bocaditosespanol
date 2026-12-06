@@ -13,3 +13,7 @@ Private state: `.local/token-runs/`; code builds: ignored `logs/token-run/.build
 See [coordinator contract and boundaries](../../lib/pipelines/token-run/README.md). Validated lexical records are saved to local PostgreSQL; accepted records bypass repeated processing. No production DB writes or translations occur.
 
 LRCLIB processing also saves an immutable admin lyric revision before enrichment, independently of translation. This makes the reading screen available without AI translation. Identical text and sentence spans reuse the same revision ID; existing revisions are not overwritten. Verified 2026-12-05: backfilled the completed DtMF source (59 sentences), repeated save reused its ID, and the admin activity endpoint returned HTTP 200 with translation status NOT_RUN. No new AI call was needed.
+
+## Explicit local admin configuration
+
+Set `APP_ENV=dev` and `APP_MODE=admin` in the project `.env` (see `.env.example`). Both the token runner and translation CLI load these server-side and refuse to start their write workflow with missing or other values. Restart after changes. This is a local-tool guard, not authentication; public learner routes remain separate. The frontend never receives these settings or secrets. LRCLIB-selected songs save their full admin lyric revision before token enrichment; a later enrichment failure cannot silently leave the source only in memory. Existing identical revisions are reused. Scratch pasted lyrics without a catalogue song ID remain outside this song-save path.
