@@ -20,6 +20,8 @@ export function activity(song: AdminSong, data: AdminActivity) {
 	let frame = 0;
 	let playback: ReturnType<typeof attachYouTube> | undefined;
 	let videoVisible = true;
+	let looping = false;
+	let speed = 1;
 	const cues = data.timing?.cues ?? [];
 	const sentenceIndexes = new Map(data.sentences.map((s, i) => [s.sentenceId, i]));
 	const videoToggle = button('', 'video-toggle', () => {
@@ -30,6 +32,7 @@ export function activity(song: AdminSong, data: AdminActivity) {
 		const video = content.querySelector<HTMLIFrameElement>('.song-video');
 		if (video) video.hidden = !videoVisible;
 		content.classList.toggle('with-video', videoVisible);
+		updateLoop();
 		if (videoVisible && cue) playback?.seekPaused(cue.startSeconds);
 		checkFit();
 	});
@@ -60,7 +63,54 @@ export function activity(song: AdminSong, data: AdminActivity) {
 	next.setAttribute('aria-label', 'Next sentence');
 	next.setAttribute('aria-keyshortcuts', 'ArrowRight');
 	next.title = 'Next sentence (→)';
-	navigation.append(videoToggle, previous, counter, next);
+	const loopToggle = button('', 'video-toggle', () => {
+		looping = !looping;
+		loopToggle.setAttribute('aria-checked', String(looping));
+		updateLoop();
+	});
+	loopToggle.setAttribute('role', 'switch');
+	loopToggle.setAttribute('aria-label', 'Loop sentence');
+	loopToggle.setAttribute('aria-checked', 'false');
+	const loopTrack = element('span', 'switch');
+	loopTrack.setAttribute('aria-hidden', 'true');
+	loopToggle.append(loopTrack, document.createTextNode('Loop'));
+	loopToggle.hidden = videoToggle.hidden || !cues.length;
+	const playbackToggles = element('div', 'playback-toggles');
+	playbackToggles.append(videoToggle, loopToggle);
+	const sentenceStepper = element('div', 'sentence-stepper');
+	const arrows = element('div', 'sentence-arrows');
+	arrows.append(previous, counter, next);
+	const speeds = element('div', 'playback-speeds');
+	speeds.setAttribute('role', 'group');
+	speeds.setAttribute('aria-label', 'Playback speed');
+	speeds.hidden = videoToggle.hidden;
+	const speedButtons = [0.75].map((rate) => {
+		const control = button(`${rate}×`, '', () => {
+			playback?.setRate(speed === rate ? 1 : rate);
+		});
+		control.setAttribute('aria-label', `Playback speed ${rate}×`);
+		control.setAttribute('aria-pressed', 'false');
+		control.disabled = true;
+		speeds.append(control);
+		return { rate, control };
+	});
+	sentenceStepper.append(arrows, speeds);
+	navigation.append(playbackToggles, sentenceStepper);
+
+	function updateLoop() {
+		const cueIndex = cues.findIndex((c) => c.sentenceId === data.sentences[index].sentenceId);
+		const start = cues[cueIndex]?.startSeconds;
+		const end =
+			cues
+				.slice(cueIndex + 1)
+				.find(
+					(c) => c.startSeconds > (start ?? 0) && c.sentenceId !== data.sentences[index].sentenceId,
+				)?.startSeconds ?? null;
+		loopToggle.disabled = !videoVisible || start === undefined;
+		playback?.setLoop(
+			looping && !loopToggle.disabled && start !== undefined ? { start, end } : undefined,
+		);
+	}
 
 	const main = element('main', 'reading');
 	const content = element('div', 'reading-content');
@@ -98,6 +148,13 @@ export function activity(song: AdminSong, data: AdminActivity) {
 			},
 			() => {
 				/* The native player displays playback errors; visibility remains available. */
+			},
+			(available, current) => {
+				speed = current;
+				for (const { rate, control } of speedButtons) {
+					control.disabled = !available.includes(rate);
+					control.setAttribute('aria-pressed', String(current === rate));
+				}
 			},
 		);
 	}
@@ -281,6 +338,7 @@ export function activity(song: AdminSong, data: AdminActivity) {
 			lyric.contains(document.activeElement) || panel.contains(document.activeElement);
 		closeHint(false);
 		index = destination;
+		updateLoop();
 		const cue = cues.find((c) => c.sentenceId === data.sentences[index].sentenceId);
 		if (cue) playback?.seek(cue.startSeconds);
 		render();
@@ -291,6 +349,7 @@ export function activity(song: AdminSong, data: AdminActivity) {
 	}
 
 	function render() {
+		updateLoop();
 		const sentence = data.sentences[index];
 		const supporting = {
 			translation: sentence.translation?.contextualTranslation ?? null,

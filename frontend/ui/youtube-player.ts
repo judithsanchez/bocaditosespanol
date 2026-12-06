@@ -1,16 +1,28 @@
 /** Small typed boundary around the official IFrame API. No media downloading. */
 interface Player {
 	getCurrentTime(): number;
+	getDuration(): number;
+	getAvailablePlaybackRates(): number[];
+	getPlaybackRate(): number;
+	setPlaybackRate(rate: number): void;
 	cueVideoById(options: { videoId: string; startSeconds: number }): void;
 	getPlayerState(): number;
 	seekTo(seconds: number, allowSeekAhead: boolean): void;
 	pauseVideo(): void;
+	playVideo(): void;
 	destroy(): void;
 }
 interface YouTubeApi {
 	Player: new (
 		frame: HTMLIFrameElement,
-		options: { events: { onReady(): void; onStateChange(): void; onError(): void } },
+		options: {
+			events: {
+				onReady(): void;
+				onStateChange(): void;
+				onError(): void;
+				onPlaybackRateChange(): void;
+			};
+		},
 	) => Player;
 }
 declare global {
@@ -48,6 +60,7 @@ export function attachYouTube(
 	frame: HTMLIFrameElement,
 	onTime: (seconds: number) => void,
 	onError: () => void,
+	onRates: (available: number[], current: number) => void,
 ) {
 	let player: Player | undefined,
 		disposed = false,
@@ -55,6 +68,14 @@ export function attachYouTube(
 		playbackVisible = true;
 	let timer: ReturnType<typeof setInterval> | undefined;
 	let pendingPausedSeek: number | undefined;
+	let loop: { start: number; end: number | null } | undefined;
+	let desiredRate = 1;
+	const applyRate = () => {
+		if (!ready || !player) return;
+		const rates = player.getAvailablePlaybackRates();
+		if (rates.includes(desiredRate)) player.setPlaybackRate(desiredRate);
+		onRates(rates, player.getPlaybackRate());
+	};
 	const positionPaused = (seconds: number) => {
 		if (!player) return;
 		if ([-1, 5].includes(player.getPlayerState())) {
@@ -75,8 +96,19 @@ export function attachYouTube(
 			playbackVisible &&
 			player &&
 			[1, 0].includes(player.getPlayerState())
-		)
-			onTime(player.getCurrentTime());
+		) {
+			const seconds = player.getCurrentTime();
+			const end = loop?.end ?? player.getDuration();
+			if (loop && end > loop.start && seconds >= end) {
+				const ended = player.getPlayerState() === 0;
+				player.seekTo(loop.start, true);
+				if (ended) player.playVideo();
+				return;
+			}
+			// A seek can briefly report a position before the exact cue.
+			if (loop && seconds < loop.start) return;
+			onTime(seconds);
+		}
 	};
 	const stateChanged = () => {
 		clearInterval(timer);
@@ -102,9 +134,19 @@ export function attachYouTube(
 							positionPaused(pendingPausedSeek);
 							pendingPausedSeek = undefined;
 						}
+						applyRate();
 						stateChanged();
 					},
-					onStateChange: stateChanged,
+					onStateChange: () => {
+						if (player?.getPlayerState() === 5) applyRate();
+						stateChanged();
+					},
+					onPlaybackRateChange: () => {
+						if (player) {
+							desiredRate = player.getPlaybackRate();
+							onRates(player.getAvailablePlaybackRates(), desiredRate);
+						}
+					},
 					onError: () => {
 						clearInterval(timer);
 						onError();
@@ -116,6 +158,13 @@ export function attachYouTube(
 			if (!disposed) onError();
 		});
 	return {
+		setLoop(range: { start: number; end: number | null } | undefined) {
+			loop = range;
+		},
+		setRate(rate: number) {
+			desiredRate = rate;
+			applyRate();
+		},
 		setVisible(visible: boolean) {
 			playbackVisible = visible;
 			if (!visible && ready) player?.pauseVideo();

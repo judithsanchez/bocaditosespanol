@@ -239,7 +239,7 @@ h2 {
 	overflow-wrap: anywhere;
 }
 .sentence-navigation {
-	height: 44px;
+	min-height: 76px;
 	flex-shrink: 0;
 	display: flex;
 	align-items: center;
@@ -515,11 +515,47 @@ h2 {
 }
 
 .sentence-navigation .video-toggle {
-	margin-right: auto;
 	display: inline-flex;
 	align-items: center;
 	gap: 0.5rem;
 	color: var(--boca-text-secondary);
 	font-size: 0.75rem;
 	padding: 0 0.4rem;
+}
+
+.playback-toggles {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	margin-right: auto;
+	align-self: flex-start;
+}
+.sentence-stepper {
+	flex-shrink: 0;
+	align-self: flex-start;
+}
+.sentence-arrows,
+.playback-speeds {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 2px;
+}
+.playback-speeds {
+	justify-content: flex-end;
+}
+.sentence-navigation .playback-speeds button {
+	font-size: 0.75rem;
+	min-height: 32px;
+	color: var(--boca-text-secondary);
+	border: 1px solid color-mix(in srgb, var(--boca-text-secondary) 25%, transparent);
+	border-radius: 6px;
+}
+.sentence-navigation .playback-speeds button[aria-pressed='true'] {
+	color: var(--boca-action);
+	background: color-mix(in srgb, var(--boca-action) 12%, transparent);
+}
+.sentence-navigation .video-toggle:disabled {
+	opacity: 0.4;
+	cursor: default;
 }
