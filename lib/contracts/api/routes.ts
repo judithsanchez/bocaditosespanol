@@ -70,7 +70,7 @@ function dictionaryRoutes(prefix: string) {
 		),
 		senses: route(
 			`${prefix}/dictionary/entries/{id}/senses`,
-			'Meanings, lexical properties, usage, comparisons and evidence',
+			'Meanings, lexical properties, usage and evidence',
 			idParamsSchema,
 			pageQuerySchema,
 			sensePageSchema,

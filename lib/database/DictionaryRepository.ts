@@ -64,7 +64,7 @@ export class DictionaryRepository {
 					let order = Math.max(-1, ...existing.map((s) => s.displayOrder)) + 1;
 					for (const sense of entry.senses) {
 						if (!seen.has(sense.id)) {
-							const { englishTranslations, usage, comparisons, evidenceIds, ...data } = sense;
+							const { englishTranslations, usage, evidenceIds, ...data } = sense;
 							await tx.sense.create({
 								data: {
 									...data,
@@ -178,7 +178,6 @@ export class DictionaryRepository {
 					lexicalProperties: s.lexicalProperties,
 					englishTranslations: s.translations.map((t) => t.text),
 					usage: [],
-					comparisons: [],
 					evidenceIds: s.evidence.map((e) => e.id),
 				})),
 				morphology: r.morphology

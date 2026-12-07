@@ -2,7 +2,6 @@ import { count } from '../shared/count';
 import { id } from '../shared/id';
 import { text } from '../shared/text';
 import { comparisonKey } from './comparison-key';
-import { englishComparisonSchema } from './english-comparison';
 import { evidenceIds } from './evidence-ids';
 import { lexicalPropertiesSchema } from './lexical-properties';
 import { usageSchema } from './usage';
@@ -20,7 +19,6 @@ export const senseSchema = z
 			.min(1)
 			.refine((xs) => new Set(xs.map(comparisonKey)).size === xs.length, 'Duplicate translations'),
 		usage: z.array(usageSchema),
-		comparisons: z.array(englishComparisonSchema),
 		evidenceIds,
 	})
 	.strict();

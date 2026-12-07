@@ -14,6 +14,9 @@ export { createDictionaryClient } from '../../lib/database/client';
 export { DictionaryRepository } from '../../lib/database/DictionaryRepository';
 export { assignWordLevels } from '../../lib/database/word-levels';
 export { ElelexService } from '../../lib/linguistics/ElelexService';
+export { assignCognates, reviewCognates, decideCognate } from '../../lib/database/cognates';
+export { cognateDecisionSchema } from '../../lib/contracts/token-run/cognate-review';
+export { EnglishVocabularyService } from '../../lib/linguistics/EnglishVocabularyService';
 
 export { LrclibSongRepository } from '../../lib/database/LrclibSongRepository';
 export { catalogueRecordSchema } from '../../lib/contracts/providers/lrclib/raw/catalogue-record';

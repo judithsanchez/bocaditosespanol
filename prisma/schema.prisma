@@ -35,7 +35,6 @@ enum EnrichmentStage {
   MORPHOLOGY
   MEANINGS
   USAGE
-  ENGLISH_COMPARISONS
 }
 
 enum SourceKind {
@@ -206,6 +205,13 @@ enum VocabularyLevel {
   C1
 }
 
+// How the word looks to an English speaker: guessable (idea) or misleading (embarazada).
+enum Cognate {
+  COGNATE
+  FALSE_FRIEND
+  NONE
+}
+
 model Song {
   id                  String               @id @default(uuid()) @db.Uuid
   youtubeVideoId      String?              @unique
@@ -312,6 +318,8 @@ model DictionaryEntry {
   state             DecisionState       @default(ACCEPTED)
   // First ELELex textbook level where this lemma/POS appears; null when ELELex has no row.
   level             VocabularyLevel?
+  // Null until checked.
+  cognate           Cognate?
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt
   senses            Sense[]
@@ -345,7 +353,6 @@ model Sense {
   entry             DictionaryEntry     @relation(fields: [entryId], references: [id], onDelete: Restrict)
   translations      SenseTranslation[]
   usage             SenseUsage[]
-  comparisons       EnglishComparison[]
   evidence          SourceEvidence[]    @relation("SenseEvidence")
   songs             SongWordSense[]
   variants          VariantSense[]
@@ -433,7 +440,6 @@ model SourceEvidence {
   morphology     MorphologyRevision[] @relation("MorphologyEvidence")
   analyses       FormAnalysis[]       @relation("AnalysisEvidence")
   usage          SenseUsage[]         @relation("UsageEvidence")
-  comparisons    EnglishComparison[]  @relation("ComparisonEvidence")
   variants       SpellingVariant[]    @relation("VariantEvidence")
   formations     FormationAnalysis[]  @relation("FormationEvidence")
   relations      EntryRelation[]      @relation("RelationEvidence")
@@ -471,19 +477,6 @@ model SenseUsage {
   sense           Sense            @relation(fields: [senseId], references: [id], onDelete: Cascade)
   regions         Region[]         @relation("UsageRegions")
   evidence        SourceEvidence[] @relation("UsageEvidence")
-}
-
-model EnglishComparison {
-  id             String           @id @default(uuid()) @db.Uuid
-  senseId        String           @db.Uuid
-  englishWord    String
-  englishWordKey String
-  cognate        Assessment
-  falseFriend    Assessment
-  sense          Sense            @relation(fields: [senseId], references: [id], onDelete: Cascade)
-  evidence       SourceEvidence[] @relation("ComparisonEvidence")
-
-  @@unique([senseId, englishWordKey])
 }
 
 // A spelling points at an exact lexical analysis, not every homograph at that spelling.

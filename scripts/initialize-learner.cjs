@@ -62,7 +62,6 @@ async function main() {
 		'FormAnalysis',
 		'EntryEnrichment',
 		'SenseUsage',
-		'EnglishComparison',
 		'FormationAnalysis',
 		'FormationSense',
 		'SpellingVariant',
@@ -78,7 +77,6 @@ async function main() {
 		'_EnrichmentEvidence',
 		'_UsageRegions',
 		'_UsageEvidence',
-		'_ComparisonEvidence',
 		'_FormationEvidence',
 		'_RelationEvidence',
 	]);

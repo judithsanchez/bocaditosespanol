@@ -55,7 +55,6 @@ export function projectDictionaryBatch(
 				},
 				englishTranslations: [...new Set(m.englishMeanings)],
 				usage: [],
-				comparisons: [],
 				evidenceIds: [sourceId],
 			}));
 		for (const batch of review)
@@ -77,7 +76,6 @@ export function projectDictionaryBatch(
 						},
 						englishTranslations,
 						usage: [],
-						comparisons: [],
 						evidenceIds: [ev('local-lexical-review', 'AI')],
 					});
 				}
@@ -128,8 +126,8 @@ export function projectDictionaryBatch(
 			analyses: rows,
 			variants: [],
 			formations: [],
-			enrichment: ['MORPHOLOGY', 'MEANINGS', 'USAGE', 'ENGLISH_COMPARISONS'].map((stage) => ({
-				stage: stage as 'MORPHOLOGY' | 'MEANINGS' | 'USAGE' | 'ENGLISH_COMPARISONS',
+			enrichment: (['MORPHOLOGY', 'MEANINGS', 'USAGE'] as const).map((stage) => ({
+				stage,
 				state: 'PENDING',
 				completedAt: null,
 				evidenceIds: [],

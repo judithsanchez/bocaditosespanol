@@ -29,7 +29,8 @@
     "build:learner": "npm run typecheck && vite build --config vite.config.mts --mode learner",
     "dev:learner": "vite --config vite.config.mts --mode learner",
     "sync:learner": "node scripts/sync-learner.cjs",
-    "levels:words": "node tools/word-levels/run.cjs"
+    "levels:words": "node tools/word-levels/run.cjs",
+    "cognates:words": "node tools/cognates/run.cjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.16.0",

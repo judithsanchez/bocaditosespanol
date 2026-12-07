@@ -157,3 +157,9 @@
 	padding-inline-start: 16px;
 	border-inline-start: 1px solid currentColor;
 }
+.review-main .choices {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin-top: 1rem;
+}

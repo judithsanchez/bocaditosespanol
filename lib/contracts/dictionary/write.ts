@@ -98,14 +98,5 @@ export const dictionaryWriteSchema = z
 		) {
 			invalid('Complete usage requires a slang assessment per sense');
 		}
-		// Zero comparisons is legitimate after analysis; lack of a plausible English pair is not a false-friend NO.
-		if (
-			stages.get('ENGLISH_COMPARISONS')?.state === 'COMPLETE' &&
-			v.senses.some((s) =>
-				s.comparisons.some((c) => c.cognate === 'UNKNOWN' || c.falseFriend === 'UNKNOWN'),
-			)
-		) {
-			invalid('Unresolved comparison cannot claim COMPLETE');
-		}
 	});
 export type DictionaryWrite = z.infer<typeof dictionaryWriteSchema>;

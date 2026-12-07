@@ -15,6 +15,7 @@ header.append(home);
 for (const [label, href] of [
 	['Find a song', '/admin.html'],
 	['Song reviews', '/review.html'],
+	['Cognates', '/cognates.html'],
 ]) {
 	const link = element('a', 'text-link', label);
 	link.href = href;

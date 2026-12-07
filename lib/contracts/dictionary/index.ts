@@ -1,5 +1,4 @@
 export * from './comparison-key';
-export * from './english-comparison';
 export * from './enrichment';
 export * from './entry-identity';
 export * from './entry-relation';

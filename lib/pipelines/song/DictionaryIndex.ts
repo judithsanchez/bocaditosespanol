@@ -11,7 +11,7 @@ export interface LexicalMatch {
 }
 export interface DictionaryWork {
 	entryId: string;
-	stages: Array<'MEANINGS' | 'USAGE' | 'ENGLISH_COMPARISONS'>;
+	stages: Array<'MEANINGS' | 'USAGE'>;
 }
 /** Explicit snapshot; no hidden database/network dependency or write-through cache. */
 export class DictionaryIndex {

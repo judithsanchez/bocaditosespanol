@@ -35,8 +35,7 @@ async function readLearnerSnapshot() {
 	await take('Region');
 	for (const t of ['MorphologyRevision', 'FormAnalysis', 'EntryEnrichment'])
 		await take(t, (r) => ids('DictionaryEntry').has(r.entryId));
-	for (const t of ['SenseUsage', 'EnglishComparison'])
-		await take(t, (r) => ids('Sense').has(r.senseId));
+	await take('SenseUsage', (r) => ids('Sense').has(r.senseId));
 	await take(
 		'FormationAnalysis',
 		(r) => r.state === 'ACCEPTED' && ids('DictionaryEntry').has(r.entryId),
@@ -84,7 +83,6 @@ async function readLearnerSnapshot() {
 		_EnrichmentEvidence: ['EntryEnrichment', 'SourceEvidence'],
 		_UsageRegions: ['Region', 'SenseUsage'],
 		_UsageEvidence: ['SenseUsage', 'SourceEvidence'],
-		_ComparisonEvidence: ['EnglishComparison', 'SourceEvidence'],
 		_FormationEvidence: ['FormationAnalysis', 'SourceEvidence'],
 		_RelationEvidence: ['EntryRelation', 'SourceEvidence'],
 	};
@@ -107,7 +105,6 @@ async function readLearnerSnapshot() {
 		'FormAnalysis',
 		'EntryEnrichment',
 		'SenseUsage',
-		'EnglishComparison',
 		'FormationAnalysis',
 		'FormationSense',
 		'SpellingVariant',

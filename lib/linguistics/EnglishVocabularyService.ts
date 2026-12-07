@@ -93,6 +93,17 @@ export class EnglishVocabularyService {
 			};
 		}
 	}
+	/** Content words seen in at least `minDocuments` textbooks; null when EFLLex is unavailable. */
+	async commonWords(minDocuments: number) {
+		this.loaded ??= this.load();
+		const { index } = await this.loaded;
+		if (!index) return null;
+		const words = new Set<string>();
+		for (const [k, rows] of index)
+			if (rows.some((r) => r.distribution.total.documentCount >= minDocuments))
+				words.add(JSON.parse(k)[0]);
+		return words;
+	}
 	async analyze(targets: VocabularyTarget[], dictionary: DictionaryEvidence | null = null) {
 		const report = await this.spanish.analyze(targets);
 		const missing = report.entries.filter((e) => e.state === 'NOT_FOUND');

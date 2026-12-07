@@ -33,11 +33,6 @@ export function toDictionaryResponse(input: unknown, regionInput: unknown): Dict
 					registers: u.registers,
 					slang: u.slang,
 				})),
-				comparisons: s.comparisons.map((c) => ({
-					englishWord: c.englishWord,
-					cognate: c.cognate,
-					falseFriend: c.falseFriend,
-				})),
 			})),
 		forms: value.forms
 			.filter((f) => value.analyses.some((a) => a.formId === f.id))

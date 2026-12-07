@@ -36,6 +36,11 @@ const database = new worker.DictionaryRepository(worker.createDictionaryClient(r
 const reviews = new worker.AdminTokenRunRepository(database);
 const meanings = new worker.AdminMeaningRepository(database.client);
 const tokens = new worker.AdminTokenBrowserRepository(database.client);
+// One EFLLex reader for the cognate filler and the admin cognate review.
+const englishVocabulary = new worker.EnglishVocabularyService(
+	new worker.ElelexService(resolve(root, 'logs/vocabulary/ELELex.tsv')),
+	resolve(root, 'logs/vocabulary/EFLLex.tsv'),
+);
 let reviewing = false;
 const { createStore, digest } = require('./store.cjs');
 const identityCache = require('./identity-cache.cjs');
@@ -304,6 +309,10 @@ async function run(request, runId) {
 				new worker.ElelexService(resolve(root, 'logs/vocabulary/ELELex.tsv')),
 			)
 			.catch(() => runLog.progress('word-levels-failed'));
+		// Cognate flags fill only unchecked words; review candidates stay null. Never fails the song.
+		await worker
+			.assignCognates(database.client, englishVocabulary)
+			.catch(() => runLog.progress('cognates-failed'));
 		state.result = result;
 		state.stage = 'complete';
 		state.detail = result.result.state;
@@ -392,6 +401,7 @@ createServer(async (req, res) => {
 	if (
 		req.method === 'OPTIONS' &&
 		(req.url === '/dictionary/meanings' ||
+			req.url === '/dictionary/cognates' ||
 			req.url === '/run' ||
 			/^\/(reviews|songs)\/[0-9a-f-]{36}(\/level)?$/.test(req.url))
 	) {
@@ -460,6 +470,30 @@ createServer(async (req, res) => {
 			}
 		} catch {
 			return json(400, { error: 'MEANING_NOT_SAVED' });
+		}
+	}
+	if (req.method === 'GET' && req.url === '/dictionary/cognates') {
+		try {
+			const review = await worker.reviewCognates(database.client, englishVocabulary);
+			return review ? json(200, review) : json(503, { error: 'EFLLEX_UNAVAILABLE' });
+		} catch {
+			return json(503, { error: 'COGNATES_UNAVAILABLE' });
+		}
+	}
+	if (req.method === 'POST' && req.url === '/dictionary/cognates') {
+		if (!allowedOrigins.has(requestOrigin) || req.headers['x-token-run'] !== '1')
+			return json(403, { error: 'LOCAL_ONLY' });
+		let body = '';
+		try {
+			for await (const chunk of req) {
+				body += chunk;
+				if (Buffer.byteLength(body) > 1000) return json(413, { error: 'TOO_LARGE' });
+			}
+			const decision = worker.cognateDecisionSchema.parse(JSON.parse(body));
+			await worker.decideCognate(database.client, decision.entryId, decision.cognate);
+			return json(200, { saved: true });
+		} catch {
+			return json(400, { error: 'COGNATE_NOT_SAVED' });
 		}
 	}
 	const levelMatch = /^\/songs\/([0-9a-f-]{36})\/level$/.exec(req.url);

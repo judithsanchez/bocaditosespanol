@@ -129,7 +129,6 @@ export class DictionaryReads {
 			include: {
 				translations: { where: { deletedAt: null }, orderBy: { displayOrder: 'asc' } },
 				usage: { include: { regions: true, evidence: true }, orderBy: { id: 'asc' } },
-				comparisons: { include: { evidence: true }, orderBy: { id: 'asc' } },
 				evidence: true,
 			},
 		});
@@ -149,13 +148,6 @@ export class DictionaryReads {
 					slang: u.slang,
 					regionIds: ids(u.regions),
 					evidenceIds: ids(u.evidence),
-				})),
-				comparisons: s.comparisons.map((c) => ({
-					id: c.id,
-					englishWord: c.englishWord,
-					cognate: c.cognate,
-					falseFriend: c.falseFriend,
-					evidenceIds: ids(c.evidence),
 				})),
 				evidenceIds: ids(s.evidence),
 				evidence: evidence(s.evidence),
@@ -302,7 +294,6 @@ export class DictionaryReads {
 					{ variants: { some: { entryId: id, ...this.accepted } } },
 					{ formations: { some: { entryId: id, ...this.accepted } } },
 					{ usage: { some: { sense: { entryId: id, ...this.accepted } } } },
-					{ comparisons: { some: { sense: { entryId: id, ...this.accepted } } } },
 					{
 						relations: {
 							some: {

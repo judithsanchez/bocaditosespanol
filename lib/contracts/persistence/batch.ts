@@ -14,7 +14,7 @@ export const dictionaryBatchSchema = z
 			if (
 				entry.variants.length ||
 				entry.formations.length ||
-				entry.senses.some((s) => s.usage.length || s.comparisons.length) ||
+				entry.senses.some((s) => s.usage.length) ||
 				entry.analyses.some((a) => a.varietyIds.length)
 			)
 				ctx.addIssue({
