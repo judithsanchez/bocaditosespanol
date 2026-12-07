@@ -121,7 +121,8 @@ export function attachYouTube(
 			return;
 		}
 		sample();
-		if (player?.getPlayerState() === 1) timer = setInterval(sample, 200);
+		// The player object has no methods until YouTube reports it ready.
+		if (ready && player?.getPlayerState() === 1) timer = setInterval(sample, 200);
 	};
 	const visible = () => {
 		stateChanged();
