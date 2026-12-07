@@ -401,6 +401,12 @@ export function activity(
 		if (document.activeElement === previous && previous.disabled) next.focus();
 	}
 
+	// Learners only get a word bubble when there is an accepted meaning to show; the
+	// admin view keeps every recorded word tappable for review.
+	const meaningful =
+		'entries' in data
+			? new Set(data.entries.filter((e) => e.senses.length).map((e) => e.id))
+			: undefined;
 	function render() {
 		updateLoop();
 		const sentence = data.sentences[index];
@@ -414,9 +420,10 @@ export function activity(
 		lyric.replaceChildren();
 		// Use occurrence spans, never surface-text matching; repeated words can differ.
 		const words = sentence.words
-			.filter(
-				(word) =>
-					word.entryIds.length > 0 || ('recordedToken' in word && word.recordedToken !== null),
+			.filter((word) =>
+				meaningful
+					? word.entryIds.some((id) => meaningful.has(id))
+					: word.entryIds.length > 0 || ('recordedToken' in word && word.recordedToken !== null),
 			)
 			.sort((a, b) => a.start - b.start);
 		let offset = 0;

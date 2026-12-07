@@ -56,10 +56,12 @@ export function meaningEditor(form: string) {
 				deleted: boolean,
 				index: number,
 				length: number,
+				candidate = false,
 			) => {
 				const controls = element('div', 'meaning-actions');
 				container.append(controls);
 				for (const [action, label] of [
+					...(candidate ? ([['ACCEPT', 'Accept definition']] as const) : []),
 					['UP', 'Move up'],
 					['DOWN', 'Move down'],
 					[
@@ -121,6 +123,7 @@ export function meaningEditor(form: string) {
 						sense.deleted,
 						i,
 						entry.senses.length,
+						sense.state === 'CANDIDATE' && !sense.deleted,
 					);
 					sense.translations.forEach((translation, j) => {
 						const row = element('section', 'meaning-translation');

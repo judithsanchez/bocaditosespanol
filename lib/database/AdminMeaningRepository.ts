@@ -45,6 +45,17 @@ export class AdminMeaningRepository {
 			const sense = await tx.sense.findFirstOrThrow({
 				where: { id: d.senseId, entryId: d.entryId },
 			});
+			if (d.action === 'ACCEPT') {
+				// Owner acceptance of an AI-proposed (candidate) definition. Its entry becomes
+				// accepted too, so learners can link the word and the sync can publish it.
+				if (sense.state !== 'CANDIDATE' || sense.deletedAt) throw Error('NOT_A_CANDIDATE');
+				await tx.sense.update({ where: { id: sense.id }, data: { state: 'ACCEPTED' } });
+				await tx.dictionaryEntry.updateMany({
+					where: { id: sense.entryId, state: 'CANDIDATE' },
+					data: { state: 'ACCEPTED' },
+				});
+				return;
+			}
 			const target = d.translationId
 				? await tx.senseTranslation.findFirstOrThrow({
 						where: { id: d.translationId, senseId: sense.id },

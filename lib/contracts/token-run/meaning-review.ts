@@ -33,7 +33,11 @@ export const meaningDecisionSchema = z
 		entryId: z.string().uuid(),
 		senseId: z.string().uuid(),
 		translationId: z.string().uuid().optional(),
-		action: z.enum(['UP', 'DOWN', 'DELETE', 'RESTORE']),
+		action: z.enum(['UP', 'DOWN', 'DELETE', 'RESTORE', 'ACCEPT']),
 	})
-	.strict();
+	.strict()
+	// Acceptance applies to a whole definition (sense), never to a single translation.
+	.refine((d) => d.action !== 'ACCEPT' || d.translationId === undefined, {
+		message: 'ACCEPT applies to a definition, not a translation',
+	});
 export type MeaningDecision = z.infer<typeof meaningDecisionSchema>;
