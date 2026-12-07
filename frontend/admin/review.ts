@@ -185,7 +185,9 @@ function render() {
 						'',
 						d.action === 'FOREIGN_LANGUAGE'
 							? 'English / other language · excluded from Spanish enrichment'
-							: `Linked to ${d.targetForm} in this song`,
+							: d.action === 'PROPER_NAME'
+								? `Name${d.targetForm ? ` (${d.targetForm})` : ''} in this song`
+								: `Linked to ${d.targetForm} in this song`,
 					),
 				);
 				list.append(card);
@@ -257,6 +259,7 @@ function render() {
 				['', 'Choose an action'],
 				['FOREIGN_LANGUAGE', 'English / another language'],
 				['CONTEXTUAL_COMPLETION', 'Link to a Spanish word'],
+				['PROPER_NAME', 'Name (person, place…)'],
 			]) {
 				const option = element('option', '', text);
 				option.value = value;
@@ -273,14 +276,20 @@ function render() {
 			save.type = 'submit';
 			save.disabled = true;
 			select.onchange = () => {
-				target.hidden = select.value !== 'CONTEXTUAL_COMPLETION';
+				target.hidden = !['CONTEXTUAL_COMPLETION', 'PROPER_NAME'].includes(select.value);
+				target.placeholder =
+					select.value === 'PROPER_NAME'
+						? 'Correct spelling (optional), e.g. barranquilla'
+						: 'Existing Spanish form, e.g. fotos';
 				save.disabled = !select.value;
 				hint.textContent =
 					select.value === 'FOREIGN_LANGUAGE'
 						? 'Keep it in the lyrics; skip Spanish enrichment for these occurrences.'
-						: select.value
-							? 'Use saved dictionary information for this word in this song.'
-							: '';
+						: select.value === 'PROPER_NAME'
+							? 'Treat it as a name in this song; no dictionary meaning is needed.'
+							: select.value
+								? 'Use saved dictionary information for this word in this song.'
+								: '';
 			};
 			form.onsubmit = async (event) => {
 				event.preventDefault();
@@ -298,7 +307,8 @@ function render() {
 							form: word.form,
 							action: select.value,
 							targetForm:
-								select.value === 'CONTEXTUAL_COMPLETION'
+								select.value === 'CONTEXTUAL_COMPLETION' ||
+								(select.value === 'PROPER_NAME' && target.value.trim())
 									? target.value.trim().toLocaleLowerCase('es')
 									: null,
 						}),

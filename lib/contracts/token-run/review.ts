@@ -24,13 +24,14 @@ export const reviewDecisionSchema = z
 	.object({
 		runId: z.string().uuid(),
 		form: z.string().min(1).max(200),
-		action: z.enum(['FOREIGN_LANGUAGE', 'CONTEXTUAL_COMPLETION']),
+		action: z.enum(['FOREIGN_LANGUAGE', 'CONTEXTUAL_COMPLETION', 'PROPER_NAME']),
 		targetForm: z.string().min(1).max(200).nullable(),
 	})
 	.strict()
 	.refine(
-		(v) => (v.action === 'FOREIGN_LANGUAGE') === (v.targetForm === null),
-		'Target required only for a Spanish link',
+		(v) =>
+			v.action === 'PROPER_NAME' || (v.action === 'FOREIGN_LANGUAGE') === (v.targetForm === null),
+		'Target required for a Spanish link, optional spelling for a name, none otherwise',
 	);
 export const songReviewSchema = z
 	.object({

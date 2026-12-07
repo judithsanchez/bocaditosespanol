@@ -90,6 +90,32 @@ export class AdminTokenRunRepository {
 						reasons: ['Owner-confirmed link for this song'],
 					};
 			}
+			const names = remaining.map((o) =>
+				corrections.find(
+					(c) => c.sourceStart === o.start && c.sourceEnd === o.end && c.action === 'PROPER_NAME',
+				),
+			);
+			if (names.length && names.every((c) => c && c.targetForm === names[0]!.targetForm)) {
+				const lemma = names[0]!.targetForm ?? word.form;
+				const name = {
+					targetId: 'owner-name:' + lemma,
+					lemma,
+					partOfSpeech: 'NOUN' as const,
+					kind: 'PROPER_NAME' as const,
+					nameKind: 'OTHER' as const,
+				};
+				next = {
+					...next,
+					state: 'NAME',
+					meanings: [],
+					standardForms: [lemma],
+					entries: [{ target: name, role: 'MATCHED', meanings: [], origin: 'NONE' }],
+					decompositions: [],
+					identities: [name],
+					reasons: ['Owner-confirmed name for this song'],
+					origin: 'NONE',
+				};
+			}
 			words.push(next);
 		}
 		const counts = { ready: 0, names: 0, nonLexical: 0, review: 0, retry: 0 };
@@ -148,7 +174,11 @@ export class AdminTokenRunRepository {
 			include: { source: true },
 		});
 		const target = decision.targetForm === null ? null : lexicalKey(decision.targetForm.trim());
-		if (target && !(await this.dictionary.lookup([target])).has(target))
+		if (
+			target &&
+			decision.action === 'CONTEXTUAL_COMPLETION' &&
+			!(await this.dictionary.lookup([target])).has(target)
+		)
 			throw Error('TARGET_NOT_READY');
 		const rows = review.occurrences
 			.filter((o) => word.occurrenceIds.includes(o.occurrenceId))
