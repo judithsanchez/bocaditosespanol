@@ -1,0 +1,53 @@
+{
+  "name": "bocaditos-espanol",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit && npm run typecheck:frontend",
+    "typecheck:song": "tsc --project tsconfig.song.json",
+    "ai:stats": "node scripts/ai-usage.cjs stats",
+    "ai:balance": "node scripts/ai-usage.cjs balance",
+    "inspect:song": "node tools/song-inspector/server.cjs",
+    "setup:morphology": "node scripts/setup-morphology.cjs",
+    "setup:vocabulary": "node scripts/setup-vocabulary.cjs",
+    "format": "prettier --write \"{api,lib,tools,scripts,frontend}/**/*.{ts,js,cjs}\" \"*.{js,json,mts}\" \"frontend/**/*.{css,html,json}\"",
+    "format:check": "prettier --check \"{api,lib,tools,scripts,frontend}/**/*.{ts,js,cjs}\" \"*.{js,json,mts}\" \"frontend/**/*.{css,html,json}\"",
+    "check:structure": "node scripts/check-structure.cjs",
+    "audit:morphology": "node scripts/audit-morphology.cjs",
+    "process:song": "node tools/token-run/server.cjs",
+    "db:start": "node scripts/local-db.cjs start",
+    "db:stop": "node scripts/local-db.cjs stop",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "translate:admin": "node tools/admin-translation/run.cjs",
+    "dev": "vite --config vite.config.mts",
+    "build": "npm run typecheck:frontend && vite build --config vite.config.mts",
+    "preview": "vite preview --config vite.config.mts",
+    "typecheck:frontend": "tsc --project tsconfig.frontend.json",
+    "api:read": "node tools/read-api/run.cjs",
+    "api:admin": "node tools/read-api/run.cjs --admin",
+    "build:learner": "npm run typecheck && vite build --config vite.config.mts --mode learner",
+    "dev:learner": "vite --config vite.config.mts --mode learner",
+    "sync:learner": "node scripts/sync-learner.cjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.16.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "franc-min": "^6.2.0",
+    "pg": "8.23.1",
+    "zod": "^3.24.2",
+    "zod-to-json-schema": "3.25.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/pg": "8.23.1",
+    "prettier": "3.10.2",
+    "prisma": "7.10.1",
+    "typescript": "^5.4.2",
+    "vite": "8.4.1"
+  },
+  "overrides": {
+    "standardwebhooks": "1.3.0"
+  }
+}

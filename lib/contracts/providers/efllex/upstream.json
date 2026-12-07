@@ -1,0 +1,12 @@
+{
+  "provider": "EFLLex / CEFRLex (CENTAL, UCLouvain)",
+  "format": "Quoted tab-separated values; locally maintained contract, not OpenAPI",
+  "sourceUrl": "https://cental.uclouvain.be/cefrlex/static/resources/en/EFLLex.tsv",
+  "documentationUrl": "https://cental.uclouvain.be/cefrlex/efllex/download/",
+  "tagDocumentationUrl": "https://emorynlp.github.io/nlp4j/",
+  "license": "CC-BY-NC-SA-4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+  "sha256": "d046ce406ce1dbe23292b2d7e0a18e36c6d2f490b7e09edf3173ca8b5f019645",
+  "checkedAt": "2026-12-05",
+  "adapterVersion": "efllex-v1"
+}

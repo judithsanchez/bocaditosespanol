@@ -1,0 +1,47 @@
+import type { PartOfSpeech } from '../contracts/grammar/part-of-speech';
+
+// Explicit observed single POS tags only. Mixed, malformed and undocumented labels stay diagnostics.
+const tags: Record<string, PartOfSpeech> = {
+	NCM: 'NOUN',
+	NCF: 'NOUN',
+	NCC: 'NOUN',
+	NP0: 'NOUN',
+	NP: 'NOUN',
+	'NP*': 'NOUN',
+	AQ0: 'ADJECTIVE',
+	AQS: 'ADJECTIVE',
+	AO0: 'ADJECTIVE',
+	AP0: 'ADJECTIVE',
+	AQ: 'ADJECTIVE',
+	VM: 'VERB',
+	VA: 'VERB',
+	VS: 'VERB',
+	RG: 'ADVERB',
+	RN: 'ADVERB',
+	I: 'INTERJECTION',
+	SP: 'PREPOSITION',
+	CC: 'CONJUNCTION',
+	CS: 'CONJUNCTION',
+	DA: 'ARTICLE',
+	DI: 'DETERMINER',
+	DI0: 'DETERMINER',
+	DD: 'DETERMINER',
+	DP: 'DETERMINER',
+	DP0: 'DETERMINER',
+	DE: 'DETERMINER',
+	PP0: 'PRONOUN',
+	PPN: 'PRONOUN',
+	PPA: 'PRONOUN',
+	PPD: 'PRONOUN',
+	PPO: 'PRONOUN',
+	PI0: 'PRONOUN',
+	PD0: 'PRONOUN',
+	PR0: 'PRONOUN',
+	PR: 'PRONOUN',
+	PT0: 'PRONOUN',
+	PT: 'PRONOUN',
+	Zu: 'NUMERAL',
+};
+export function elelexPartOfSpeech(tag: string): PartOfSpeech | null {
+	return Object.hasOwn(tags, tag) ? tags[tag] : null;
+}

@@ -1,0 +1,101 @@
+import { z } from 'zod/v4';
+import { songCardSchema, type songPageSchema } from '../../lib/contracts/api/song';
+import {
+	learnerActivitySchema,
+	type LearnerActivity,
+} from '../../lib/contracts/api/learner-activity';
+import { LEARNER_CACHE_TTL_MS } from '../../lib/translation/policy';
+// Owner decision 2026-12-07: a learner song (card, lyrics, words, meanings) may be kept in
+// this browser for 30 days, so reopening it makes no requests. Bump the version to make
+// every browser fetch songs again, for example after a large dictionary sync.
+const SONG_CACHE_VERSION = 1;
+const prefix = 'bocaditos:song:';
+const maxEntries = 12;
+type SongCard = ReturnType<typeof songPageSchema.parse>['items'][number];
+const envelopeSchema = z
+	.object({
+		cacheVersion: z.literal(SONG_CACHE_VERSION),
+		cachedAt: z.string().datetime(),
+		expiresAt: z.string().datetime(),
+		card: z.unknown(),
+		activity: z.unknown(),
+	})
+	.strict();
+const key = (songId: string) => prefix + SONG_CACHE_VERSION + ':' + songId;
+function storage() {
+	try {
+		return window.localStorage;
+	} catch {
+		return null;
+	}
+}
+function parse(raw: string, now: number) {
+	const cache = envelopeSchema.parse(JSON.parse(raw));
+	const cachedAt = Date.parse(cache.cachedAt);
+	const expiresAt = Date.parse(cache.expiresAt);
+	if (now < cachedAt || now >= expiresAt || expiresAt - cachedAt > LEARNER_CACHE_TTL_MS)
+		throw Error('EXPIRED');
+	return {
+		cachedAt,
+		card: songCardSchema.parse(cache.card),
+		activity: learnerActivitySchema.parse(cache.activity),
+	};
+}
+export function readSong(songId: string): { card: SongCard; activity: LearnerActivity } | null {
+	const store = storage();
+	try {
+		const raw = store?.getItem(key(songId));
+		if (!raw) return null;
+		const song = parse(raw, Date.now());
+		if (song.card.id !== songId || song.activity.songId !== songId) throw Error('MISMATCH');
+		return song;
+	} catch {
+		store?.removeItem(key(songId));
+		return null;
+	}
+}
+/** `activity` must be the untranslated server response; translations are cached separately. */
+export function saveSong(card: SongCard, activity: LearnerActivity) {
+	const store = storage();
+	if (!store || card.id !== activity.songId) return;
+	try {
+		const now = Date.now();
+		const live: { key: string; at: number }[] = [];
+		for (let i = 0; i < store.length; i++) {
+			const k = store.key(i);
+			if (!k?.startsWith(prefix)) continue;
+			try {
+				if (!k.startsWith(prefix + SONG_CACHE_VERSION + ':')) throw Error('OLD_VERSION');
+				live.push({ key: k, at: parse(store.getItem(k)!, now).cachedAt });
+			} catch {
+				live.push({ key: k, at: 0 });
+			}
+		}
+		live.sort((a, b) => a.at - b.at);
+		for (const e of live.filter((e) => !e.at)) store.removeItem(e.key);
+		const others = live.filter((e) => e.at && e.key !== key(card.id));
+		while (others.length >= maxEntries) store.removeItem(others.shift()!.key);
+		const value = JSON.stringify(
+			envelopeSchema.parse({
+				cacheVersion: SONG_CACHE_VERSION,
+				cachedAt: new Date(now).toISOString(),
+				expiresAt: new Date(now + LEARNER_CACHE_TTL_MS).toISOString(),
+				card,
+				activity,
+			}),
+		);
+		// Storage is limited (~5 MB per site): drop the oldest songs until this one fits.
+		for (;;) {
+			try {
+				store.setItem(key(card.id), value);
+				return;
+			} catch {
+				const oldest = others.shift();
+				if (!oldest) return;
+				store.removeItem(oldest.key);
+			}
+		}
+	} catch {
+		/* Storage disabled or unusable: the song still works from the network. */
+	}
+}

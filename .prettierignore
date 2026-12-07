@@ -1,0 +1,6 @@
+node_modules/
+logs/
+coverage/
+docs/design/database/rendered/
+
+lib/generated/
