@@ -1,5 +1,6 @@
 import type { LearnerActivity } from '../../lib/contracts/api/learner-activity';
-import { isHighlighted, readLevel } from '../data/learner-level';
+// Level-based markers paused 2026-12-06 (owner: results not coherent yet).
+// import { isHighlighted, readLevel } from '../data/learner-level';
 import { attachYouTube } from './youtube-player';
 import type { AdminSong } from '../../lib/contracts/api/song';
 import type { AdminActivity } from '../../lib/contracts/api/admin-activity';
@@ -408,7 +409,7 @@ export function activity(
 		'entries' in data
 			? new Set(data.entries.filter((e) => e.senses.length).map((e) => e.id))
 			: undefined;
-	const level = readLevel();
+	// const level = readLevel();
 	function render() {
 		updateLoop();
 		const sentence = data.sentences[index];
@@ -439,10 +440,11 @@ export function activity(
 				continue;
 			lyric.append(document.createTextNode(sentence.content.slice(offset, word.start)));
 			const trigger = button('', 'word-trigger');
-			// Every meaningful word stays tappable; only the marker follows the learner's level.
-			trigger.append(
-				element('mark', isHighlighted(word.level, level) ? '' : 'quiet', word.surface),
-			);
+			// Paused: every meaningful word is marked again, regardless of the learner's level.
+			// trigger.append(
+			// 	element('mark', isHighlighted(word.level, level) ? '' : 'quiet', word.surface),
+			// );
+			trigger.append(element('mark', '', word.surface));
 			trigger.setAttribute('aria-label', `Meanings of ${word.surface}`);
 			trigger.setAttribute('aria-expanded', 'false');
 			trigger.setAttribute('aria-haspopup', 'dialog');

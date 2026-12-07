@@ -32,27 +32,37 @@ export function catalogue(songs: Pick<AdminSong, 'id' | 'title' | 'artists' | 'l
 	header.append(themes);
 	const main = element('main');
 	const intro = element('div', 'catalogue-intro');
-	intro.append(
-		element('p', 'eyebrow', 'Listen to the language'),
-		element('h1', '', 'A little Spanish,\none song at a time.'),
-		element('p', 'intro-copy', 'Choose a song. Explore its words, one sentence at a time.'),
-	);
+	intro.append(element('h1', '', 'A little Spanish,\none song at a time.'));
+	// Owner request 2026-12-06: level buttons filter songs; tapping the active one shows all.
 	const levels = element('div', 'levels');
 	levels.setAttribute('role', 'group');
-	levels.setAttribute('aria-label', 'Your Spanish level');
+	levels.setAttribute('aria-label', 'Filter songs by level');
 	for (const band of LEVEL_BANDS) {
 		const control = button(bandLabel[band], '', () => {
-			saveLevel(band);
-			for (const child of levels.querySelectorAll('button'))
-				child.setAttribute('aria-pressed', String(child === control));
+			saveLevel(readLevel() === band ? null : band);
+			showSongs();
 		});
-		control.setAttribute('aria-pressed', String(readLevel() === band));
+		control.dataset.band = band;
 		levels.append(control);
 	}
 	const list = element('ul', 'song-list');
 	list.setAttribute('aria-label', 'Available songs');
+	const none = element('p', 'empty-state', 'No songs at this level yet.');
+	function showSongs() {
+		const level = readLevel();
+		for (const control of levels.querySelectorAll('button'))
+			control.setAttribute('aria-pressed', String(control.dataset.band === level));
+		let shown = 0;
+		for (const item of list.children) {
+			const match = !level || (item as HTMLElement).dataset.level === level;
+			(item as HTMLElement).hidden = !match;
+			if (match) shown++;
+		}
+		none.hidden = !songs.length || shown > 0;
+	}
 	for (const song of songs) {
 		const item = element('li');
+		if (song.level) item.dataset.level = song.level;
 		const link = element('a', 'song-link');
 		link.href = `#/songs/${song.id}`;
 		const text = element('div', 'song-text');
@@ -63,13 +73,16 @@ export function catalogue(songs: Pick<AdminSong, 'id' | 'title' | 'artists' | 'l
 			song.level && bandLabel[song.level],
 		];
 		text.append(title, element('p', 'song-meta', details.filter(Boolean).join(' · ')));
-		link.append(text, element('span', 'read-song', 'Read song'));
+		const go = element('span', 'read-song', '→');
+		go.setAttribute('aria-hidden', 'true');
+		link.append(text, go);
 		item.append(link);
 		list.append(item);
 	}
 	main.append(
 		intro,
 		levels,
+		none,
 		songs.length
 			? list
 			: element(
@@ -79,5 +92,6 @@ export function catalogue(songs: Pick<AdminSong, 'id' | 'title' | 'artists' | 'l
 				),
 	);
 	page.append(header, main);
+	showSongs();
 	return page;
 }

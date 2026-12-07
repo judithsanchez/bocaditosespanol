@@ -34,9 +34,8 @@ async function route() {
 	const { signal } = controller;
 	dispose?.();
 	dispose = undefined;
-	const loading = element('p', 'loading', 'Loading songs…');
-	loading.setAttribute('role', 'status');
-	app.replaceChildren(loading);
+	// Owner request 2026-12-06: no loading message; the page stays empty until ready.
+	app.replaceChildren();
 	try {
 		const path = location.hash.slice(1) || '/songs';
 		// A song saved in this browser opens without the catalogue request.

@@ -144,20 +144,10 @@ h2 {
 .catalogue-intro {
 	padding: 64px 0 44px;
 }
-.eyebrow {
-	font-size: 0.8125rem;
-	color: var(--boca-text-secondary);
-	margin-bottom: 20px;
-}
 .catalogue h1 {
 	white-space: pre-line;
 	font: 400 clamp(2rem, 5vw, 3rem)/1.16 var(--boca-font-editorial);
 	letter-spacing: -0.025em;
-}
-.intro-copy {
-	margin-top: 24px;
-	color: var(--boca-text-secondary);
-	max-width: 26rem;
 }
 .song-list {
 	margin: 0;
@@ -206,8 +196,18 @@ h2 {
 .read-song {
 	position: relative;
 	color: var(--boca-action);
-	font-size: 0.875rem;
+	font-size: 1.5rem;
+	line-height: 1;
 	flex-shrink: 0;
+	transition: transform 0.15s ease;
+}
+.song-link:hover .read-song {
+	transform: translateX(4px);
+}
+@media (prefers-reduced-motion: reduce) {
+	.song-link:hover .read-song {
+		transform: none;
+	}
 }
 .empty-state {
 	padding: 24px 0;
@@ -222,11 +222,6 @@ h2 {
 }
 .status-page h1 {
 	font: 400 2rem/1.25 var(--boca-font-editorial);
-}
-.loading {
-	padding: 40px;
-	text-align: center;
-	color: var(--boca-text-secondary);
 }
 
 /* Learner translation wait: the original logo bounces in front of rotating lines. */
@@ -547,7 +542,7 @@ h2 {
 		font-size: 1.25rem;
 	}
 	.read-song {
-		font-size: 0.8125rem;
+		font-size: 1.25rem;
 	}
 }
 @media (max-width: 350px) {

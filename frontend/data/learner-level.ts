@@ -10,7 +10,7 @@ const savedSchema = z
 	.strict();
 
 // Applies for this page session even when browser storage is blocked.
-let session: LevelBand | undefined;
+let session: LevelBand | null | undefined;
 function storage() {
 	try {
 		return window.localStorage;
@@ -19,7 +19,7 @@ function storage() {
 	}
 }
 export function readLevel(): LevelBand | null {
-	if (session) return session;
+	if (session !== undefined) return session;
 	const store = storage();
 	try {
 		const raw = store?.getItem(key);
@@ -32,9 +32,10 @@ export function readLevel(): LevelBand | null {
 		return null;
 	}
 }
-export function saveLevel(level: LevelBand) {
+export function saveLevel(level: LevelBand | null) {
 	session = level;
 	try {
+		if (!level) return storage()?.removeItem(key);
 		storage()?.setItem(
 			key,
 			JSON.stringify({ level, expiresAt: new Date(Date.now() + TTL_MS).toISOString() }),
