@@ -6,6 +6,7 @@ import type { AdminSong } from '../../lib/contracts/api/song';
 import type { AdminActivity } from '../../lib/contracts/api/admin-activity';
 import { youtubeVideoIdSchema } from '../../lib/contracts/providers/youtube/video-id';
 import { songSource } from '../data/song-source';
+import { readPreferences, savePreferences } from '../data/preferences';
 import { button, element, logo } from './dom';
 
 // Presentation state only. Domain data comes directly from the shared contracts.
@@ -19,19 +20,21 @@ export function activity(
 	let hintRequest = 0;
 	let moveMeaning: ((delta: number) => void) | undefined;
 	let hintController: AbortController | undefined;
-	let view: SupportingView = 'none';
+	const preferences = readPreferences();
+	let view: SupportingView = preferences.view;
 	let activeWord: HTMLButtonElement | null = null;
 	let disposed = false;
 	let frame = 0;
 	let playback: ReturnType<typeof attachYouTube> | undefined;
-	let videoVisible = false;
-	let looping = false;
+	let videoVisible = preferences.video;
+	let looping = preferences.loop;
 	let speed = 1;
 	const cues = data.timing?.cues ?? [];
 	const sentenceIndexes = new Map(data.sentences.map((s, i) => [s.sentenceId, i]));
 	const videoToggle = button('', 'video-toggle', () => {
 		const cue = cues.find((c) => c.sentenceId === data.sentences[index].sentenceId);
 		videoVisible = !videoVisible;
+		savePreferences({ video: videoVisible });
 		playback?.setVisible(videoVisible);
 		videoToggle.setAttribute('aria-checked', String(videoVisible));
 		const video = content.querySelector<HTMLIFrameElement>('.song-video');
@@ -70,12 +73,13 @@ export function activity(
 	next.title = 'Next sentence (→)';
 	const loopToggle = button('', 'video-toggle', () => {
 		looping = !looping;
+		savePreferences({ loop: looping });
 		loopToggle.setAttribute('aria-checked', String(looping));
 		updateLoop();
 	});
 	loopToggle.setAttribute('role', 'switch');
 	loopToggle.setAttribute('aria-label', 'Loop sentence');
-	loopToggle.setAttribute('aria-checked', 'false');
+	loopToggle.setAttribute('aria-checked', String(looping));
 	const loopTrack = element('span', 'switch');
 	loopTrack.setAttribute('aria-hidden', 'true');
 	loopToggle.append(loopTrack, document.createTextNode('Loop'));
@@ -91,7 +95,9 @@ export function activity(
 	speeds.hidden = videoToggle.hidden;
 	const speedButtons = [0.75].map((rate) => {
 		const control = button(`${rate}×`, '', () => {
-			playback?.setRate(speed === rate ? 1 : rate);
+			const slow = speed !== rate;
+			savePreferences({ slow });
+			playback?.setRate(slow ? rate : 1);
 		});
 		control.setAttribute('aria-label', `Playback speed ${rate}×`);
 		control.setAttribute('aria-pressed', 'false');
@@ -174,6 +180,10 @@ export function activity(
 			},
 		);
 		playback.setVisible(videoVisible);
+		if (preferences.slow) playback.setRate(speedButtons[0].rate);
+		// Start at the first sung line, as switching the video on does.
+		const cue = cues.find((c) => c.sentenceId === data.sentences[index].sentenceId);
+		if (videoVisible && cue) playback.seekPaused(cue.startSeconds);
 	}
 	const lyric = element('p', 'lyric');
 	lyric.lang = 'es';
@@ -196,14 +206,14 @@ export function activity(
 		const control = button('', '', () => {
 			closeHint(false);
 			view = view === part ? 'none' : part;
+			savePreferences({ view });
 			render();
 		});
-		control.setAttribute('role', 'switch');
 		control.setAttribute('aria-controls', support.id);
-		const track = element('span', 'switch');
-		track.setAttribute('aria-hidden', 'true');
+		const dot = element('span', 'radio');
+		dot.setAttribute('aria-hidden', 'true');
 		const label = part[0].toUpperCase() + part.slice(1);
-		control.append(track, document.createTextNode(label));
+		control.append(dot, document.createTextNode(label));
 		footer.append(control);
 		return { part, control, label };
 	});
@@ -463,7 +473,7 @@ export function activity(
 		support.className = `support ${view}`;
 		for (const { part, control, label } of controls) {
 			// Views can be chosen on any sentence; a sentence without that content shows nothing.
-			control.setAttribute('aria-checked', String(view === part));
+			control.setAttribute('aria-pressed', String(view === part));
 			control.setAttribute(
 				'aria-label',
 				supporting[part] ? label : `${label} unavailable for this sentence`,

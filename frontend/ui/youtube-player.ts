@@ -9,6 +9,7 @@ interface Player {
 	getPlayerState(): number;
 	seekTo(seconds: number, allowSeekAhead: boolean): void;
 	pauseVideo(): void;
+	unloadModule(module: string): void;
 	playVideo(): void;
 	destroy(): void;
 }
@@ -21,6 +22,7 @@ interface YouTubeApi {
 				onStateChange(): void;
 				onError(): void;
 				onPlaybackRateChange(): void;
+				onApiChange(): void;
 			};
 		},
 	) => Player;
@@ -73,6 +75,8 @@ export function attachYouTube(
 	const applyRate = () => {
 		if (!ready || !player) return;
 		const rates = player.getAvailablePlaybackRates();
+		// Undefined while a video is being cued; the "cued" state change applies it again.
+		if (!rates) return;
 		if (rates.includes(desiredRate)) player.setPlaybackRate(desiredRate);
 		onRates(rates, player.getPlaybackRate());
 	};
@@ -137,6 +141,10 @@ export function attachYouTube(
 						applyRate();
 						stateChanged();
 					},
+					// The app shows its own lyrics. YouTube has no "captions off" embed setting and
+					// follows the viewer's account choice, so unload the module when it appears.
+					// unloadModule is not in YouTube's documented API.
+					onApiChange: () => player?.unloadModule?.('captions'),
 					onStateChange: () => {
 						if (player?.getPlayerState() === 5) applyRate();
 						stateChanged();

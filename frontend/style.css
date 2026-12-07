@@ -366,8 +366,19 @@ h2 {
 	font-size: var(--boca-text-control);
 	color: var(--boca-text-secondary);
 }
-.toggles button[aria-checked='true'] {
+.toggles button[aria-pressed='true'] {
 	color: var(--boca-text);
+}
+.radio {
+	width: var(--boca-switch-height);
+	height: var(--boca-switch-height);
+	flex-shrink: 0;
+	border: 1.5px solid var(--boca-switch-off);
+	border-radius: 50%;
+}
+[aria-pressed='true'] .radio {
+	border-color: var(--boca-switch-on);
+	background: radial-gradient(circle, var(--boca-switch-on) 45%, transparent 50%);
 }
 .switch {
 	width: var(--boca-switch-width);
