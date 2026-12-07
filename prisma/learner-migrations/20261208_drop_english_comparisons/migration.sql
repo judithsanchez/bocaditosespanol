@@ -1,4 +1,3 @@
--- Apply only after a learner build without EnglishComparison reads is deployed.
 -- Drops the never-populated comparison tables and the always-PENDING ENGLISH_COMPARISONS stage rows.
 DROP TABLE "_ComparisonEvidence";
 DROP TABLE "EnglishComparison";
