@@ -22,7 +22,14 @@ export default defineConfig(({ mode }) => ({
 				if (mode === 'learner')
 					server.middlewares.use('/api/learner', async (req, res) => {
 						const { learnerHttp } = await server.ssrLoadModule('/../lib/learner/http.ts');
-						await learnerHttp(req, res);
+						// Without a hosted database URL, preview builds each song from local
+						// admin data, exactly as sync:learner would publish it.
+						const hosted =
+							process.env.LEARNER_DATABASE_URL ?? process.env.LEARNER_DATABASE_DATABASE_URL;
+						const build = hosted
+							? undefined
+							: (await server.ssrLoadModule('/../lib/learner/publish.ts')).publishedActivity;
+						await learnerHttp(req, res, build);
 					});
 			},
 		},
@@ -33,9 +40,10 @@ export default defineConfig(({ mode }) => ({
 		},
 	],
 	root: 'frontend',
-	// This preview has no environment-backed integrations or public data directory.
+	// No environment-backed integrations. Only the learner build serves static files
+	// (frontend/public: robots.txt); the local admin build has none.
 	envDir: false,
-	publicDir: false,
+	publicDir: mode === 'learner' ? 'public' : false,
 	server: {
 		host: '127.0.0.1',
 		port: 4326,

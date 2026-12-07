@@ -224,54 +224,6 @@ h2 {
 	font: 400 2rem/1.25 var(--boca-font-editorial);
 }
 
-/* Learner translation wait: the original logo bounces in front of rotating lines. */
-.translation-loader {
-	position: relative;
-	overflow: hidden;
-	height: 100svh;
-	height: 100dvh;
-	padding: 24px;
-	display: grid;
-	place-items: center;
-}
-.translation-loader-message {
-	max-width: 18em;
-	min-height: 2.8em; /* two lines reserved so the text never jumps */
-	display: grid;
-	place-items: center;
-	text-align: center;
-	text-wrap: balance;
-	font: 400 var(--boca-text-lyric)/1.4 var(--boca-font-editorial);
-	color: var(--boca-text);
-	transition: opacity 0.35s ease;
-}
-.translation-loader-message.is-changing {
-	opacity: 0;
-}
-.translation-loader-ball {
-	position: absolute;
-	top: 0;
-	left: 0;
-	z-index: 1;
-	width: 64px;
-	aspect-ratio: 87 / 82;
-	color: var(--boca-logo);
-	pointer-events: none;
-}
-.translation-loader-ball svg {
-	display: block;
-	width: 100%;
-	height: 100%;
-}
-@media (prefers-reduced-motion: reduce) {
-	.translation-loader-ball {
-		display: none;
-	}
-	.translation-loader-message {
-		transition: none;
-	}
-}
-
 /* Device-frame chrome from the reference is intentionally absent. */
 .activity {
 	position: relative;

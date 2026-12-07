@@ -405,7 +405,7 @@ createServer(async (req, res) => {
 		req.method === 'OPTIONS' &&
 		(req.url === '/dictionary/meanings' ||
 			req.url === '/run' ||
-			/^\/(reviews|songs)\/[0-9a-f-]{36}(\/level)?$/.test(req.url))
+			/^\/(reviews|songs)\/[0-9a-f-]{36}(\/level|\/translation)?$/.test(req.url))
 	) {
 		if (
 			!allowedOrigins.has(requestOrigin) ||
@@ -487,6 +487,22 @@ createServer(async (req, res) => {
 			return json(200, await reviews.setLevel(levelMatch[1], JSON.parse(body)));
 		} catch {
 			return json(400, { error: 'LEVEL_NOT_SAVED' });
+		}
+	}
+	// Owner accepts the newest NEEDS_REVIEW translation so sync:learner may publish it.
+	const acceptMatch = /^\/songs\/([0-9a-f-]{36})\/translation$/.exec(req.url);
+	if (req.method === 'POST' && acceptMatch) {
+		if (!allowedOrigins.has(requestOrigin) || req.headers['x-token-run'] !== '1')
+			return json(403, { error: 'LOCAL_ONLY' });
+		let body = '';
+		try {
+			for await (const chunk of req) {
+				body += chunk;
+				if (Buffer.byteLength(body) > 1000) return json(413, { error: 'TOO_LARGE' });
+			}
+			return json(200, await reviews.acceptTranslation(acceptMatch[1], JSON.parse(body)));
+		} catch (e) {
+			return json(e.message === 'STALE_RUN' ? 409 : 400, { error: 'TRANSLATION_NOT_ACCEPTED' });
 		}
 	}
 	const reviewMatch = /^\/reviews\/([0-9a-f-]{36})$/.exec(req.url);

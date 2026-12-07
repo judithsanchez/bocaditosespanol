@@ -2,11 +2,6 @@
   "buildCommand": "npm run db:generate && node scripts/initialize-learner.cjs && npm run build:learner",
   "outputDirectory": "dist/frontend",
   "regions": ["lhr1"],
-  "functions": {
-    "api/learner.ts": {
-      "maxDuration": 240
-    }
-  },
   "headers": [
     {
       "source": "/(.*)",
@@ -22,6 +17,10 @@
         {
           "key": "X-Frame-Options",
           "value": "DENY"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     }

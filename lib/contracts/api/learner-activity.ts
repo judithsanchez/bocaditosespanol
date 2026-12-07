@@ -9,8 +9,6 @@ export const learnerActivitySchema = z
 	.object({
 		audience: z.literal('LEARNER'),
 		songId: z.string().uuid(),
-		sourceKey: z.string().regex(/^[a-f0-9]{64}$/),
-		translationVersion: z.string().min(1),
 		timing: lyricTimingSchema.nullable(),
 		sentences: z
 			.array(
@@ -53,10 +51,3 @@ export const learnerActivitySchema = z
 	})
 	.strict();
 export type LearnerActivity = z.infer<typeof learnerActivitySchema>;
-export const learnerTranslationRequestSchema = z
-	.object({
-		songId: z.string().uuid(),
-		sourceKey: z.string().regex(/^[a-f0-9]{64}$/),
-		requestId: z.string().uuid(),
-	})
-	.strict();

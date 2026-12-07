@@ -5,6 +5,7 @@ import {
 	savedTokenRunSchema,
 	songReviewSchema,
 	songLevelDecisionSchema,
+	translationAcceptanceSchema,
 	reviewDecisionSchema,
 	type SavedTokenRun,
 } from '../contracts/token-run/review';
@@ -12,6 +13,7 @@ import { tokenRunResultSchema } from '../contracts/token-run/result';
 import { ownerCorrectionSchema } from '../contracts/token-run/owner-correction';
 import { sourceDigest } from '../pipelines/token-run/owner-corrections';
 import { lexicalKey } from '../contracts/shared/lexical-key';
+import { AdminTranslationRepository } from './AdminTranslationRepository';
 export class AdminTokenRunRepository {
 	constructor(private readonly dictionary: DictionaryRepository) {}
 	async save(runId: string, sourceRevisionId: string, value: unknown) {
@@ -23,6 +25,7 @@ export class AdminTokenRunRepository {
 	async read(songId: string) {
 		const db = this.dictionary.client;
 		const song = await db.song.findUniqueOrThrow({ where: { id: songId } });
+		const translation = await this.translation(songId);
 		const run = await db.adminTokenRun.findFirst({
 			where: { source: { songId } },
 			orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -34,6 +37,7 @@ export class AdminTokenRunRepository {
 				recordId: song.lrclibRecordId,
 				title: song.title,
 				level: song.level,
+				translation,
 				runId: null,
 				result: null,
 				errors: [],
@@ -142,6 +146,7 @@ export class AdminTokenRunRepository {
 			songId,
 			title: song.title,
 			level: song.level,
+			translation,
 			recordId: song.lrclibRecordId,
 			runId: run.id,
 			result,
@@ -157,6 +162,28 @@ export class AdminTokenRunRepository {
 				targetForm: c.targetForm,
 			})),
 		});
+	}
+	/** Status of the song's newest translation run, for the owner's publish decision. */
+	private async translation(songId: string) {
+		const latest = await new AdminTranslationRepository(this.dictionary.client).latestForSong(
+			songId,
+		);
+		const run = latest?.run;
+		if (!run) return null;
+		return {
+			runId: run.metadata.runId,
+			status: run.result.status,
+			flaggedSentences:
+				run.result.status === 'FAILED'
+					? 0
+					: run.result.output.sentences.filter((s) => s.reviewFlags.length).length,
+			accepted: latest.accepted,
+		};
+	}
+	async acceptTranslation(songId: string, value: unknown) {
+		const { runId } = translationAcceptanceSchema.parse(value);
+		await new AdminTranslationRepository(this.dictionary.client).accept(songId, runId);
+		return (await this.translation(songId))!;
 	}
 	async setLevel(songId: string, value: unknown) {
 		const { level } = songLevelDecisionSchema.parse(value);

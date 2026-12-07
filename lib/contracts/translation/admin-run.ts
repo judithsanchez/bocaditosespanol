@@ -2,7 +2,8 @@ import { z } from 'zod/v4';
 import { translationRunMetadataSchema } from './run-metadata';
 import { translationOutputSchema } from './output';
 
-/** Append-only admin record; never an input to user response projection. */
+/** Append-only admin record. Only the owner-chosen run (COMPLETE, or accepted NEEDS_REVIEW)
+ * is published to learners, by lib/learner/publish.ts; history is never served. */
 export const adminTranslationRunSchema = z
 	.object({
 		audience: z.literal('ADMIN'),

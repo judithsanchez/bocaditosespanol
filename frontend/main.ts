@@ -5,7 +5,6 @@ import { ApiRequestError } from '../lib/api/client/read-client';
 import { songSource, isLearner } from './data/song-source';
 import { catalogue } from './ui/catalogue';
 import { activity } from './ui/activity';
-import { translationLoader } from './ui/translation-loader';
 import { button, element, focusHeading, logo } from './ui/dom';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -61,15 +60,7 @@ async function route() {
 			message('Song not found', 'Choose another song from the collection.');
 			return;
 		}
-		// The bouncing loader appears only while a new translation is created; cached songs open directly.
-		let waiting: ReturnType<typeof translationLoader> | undefined;
-		const response = await songSource
-			.getActivity(song.id, signal, () => {
-				if (request !== revision) return;
-				waiting = translationLoader();
-				app.replaceChildren(waiting.element);
-			})
-			.finally(() => waiting?.dispose());
+		const response = await songSource.getActivity(song.id, signal);
 		if (request !== revision) return;
 		if (!response.sentences.length) {
 			message('No sentences yet', 'This song has no saved sentences.');

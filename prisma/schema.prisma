@@ -1,8 +1,8 @@
 // Runtime schema. Canonical dictionary and isolated admin song records.
 generator client {
- provider = "prisma-client"
- output = "../lib/generated/prisma"
- moduleFormat = "cjs"
+  provider     = "prisma-client"
+  output       = "../lib/generated/prisma"
+  moduleFormat = "cjs"
 }
 
 datasource db {
@@ -309,52 +309,52 @@ model SongWordSense {
 
 model DictionaryEntry {
   decompositionComponents DictionaryComponent[]
-  id                String              @id @default(uuid()) @db.Uuid
-  language          String              @default("es")
+  id                      String                @id @default(uuid()) @db.Uuid
+  language                String                @default("es")
   // Lowercase NFC; validated by canonicalSpellingSchema before any future write.
-  lemma             String
-  lemmaKey          String
-  partOfSpeech      PartOfSpeech
-  homographIndex    Int                 @default(0)
-  state             DecisionState       @default(ACCEPTED)
+  lemma                   String
+  lemmaKey                String
+  partOfSpeech            PartOfSpeech
+  homographIndex          Int                   @default(0)
+  state                   DecisionState         @default(ACCEPTED)
   // First ELELex textbook level where this lemma/POS appears; null when ELELex has no row.
-  level             VocabularyLevel?
+  level                   VocabularyLevel?
   // Checked by code (CogNet + spelling); UNSURE on partial evidence; null until checked.
-  cognate           Cognate?
-  createdAt         DateTime            @default(now())
-  updatedAt         DateTime            @updatedAt
-  senses            Sense[]
-  analyses          FormAnalysis[]
-  morphology        MorphologyRevision?
-  enrichment        EntryEnrichment[]
-  songs             SongWord[]
-  variants          SpellingVariant[]
-  formations        FormationAnalysis[]
-  outgoingRelations EntryRelation[]     @relation("RelationSource")
-  incomingRelations EntryRelation[]     @relation("RelationTarget")
+  cognate                 Cognate?
+  createdAt               DateTime              @default(now())
+  updatedAt               DateTime              @updatedAt
+  senses                  Sense[]
+  analyses                FormAnalysis[]
+  morphology              MorphologyRevision?
+  enrichment              EntryEnrichment[]
+  songs                   SongWord[]
+  variants                SpellingVariant[]
+  formations              FormationAnalysis[]
+  outgoingRelations       EntryRelation[]       @relation("RelationSource")
+  incomingRelations       EntryRelation[]       @relation("RelationTarget")
 
   @@unique([language, lemmaKey, partOfSpeech, homographIndex])
 }
 
 enum MeaningKind {
- SOURCE_GLOSS
- AI_PROPOSAL
- TRANSLATION
+  SOURCE_GLOSS
+  AI_PROPOSAL
+  TRANSLATION
 }
 
 model Sense {
-  deletedAt DateTime?
-  id                String              @id @default(uuid()) @db.Uuid
-  entryId           String              @db.Uuid
+  deletedAt         DateTime?
+  id                String             @id @default(uuid()) @db.Uuid
+  entryId           String             @db.Uuid
   displayOrder      Int
-  state             DecisionState @default(ACCEPTED)
-  meaningKind       MeaningKind @default(SOURCE_GLOSS)
+  state             DecisionState      @default(ACCEPTED)
+  meaningKind       MeaningKind        @default(SOURCE_GLOSS)
   // Strict lexicalPropertiesSchema; no source quotations or definitions.
   lexicalProperties Json
-  entry             DictionaryEntry     @relation(fields: [entryId], references: [id], onDelete: Restrict)
+  entry             DictionaryEntry    @relation(fields: [entryId], references: [id], onDelete: Restrict)
   translations      SenseTranslation[]
   usage             SenseUsage[]
-  evidence          SourceEvidence[]    @relation("SenseEvidence")
+  evidence          SourceEvidence[]   @relation("SenseEvidence")
   songs             SongWordSense[]
   variants          VariantSense[]
   formations        FormationSense[]
@@ -364,14 +364,14 @@ model Sense {
 }
 
 model SenseTranslation {
-  deletedAt DateTime?
-  id             String @id @default(uuid()) @db.Uuid
-  senseId        String @db.Uuid
-  language       String @default("en")
+  deletedAt      DateTime?
+  id             String    @id @default(uuid()) @db.Uuid
+  senseId        String    @db.Uuid
+  language       String    @default("en")
   text           String
   translationKey String
   displayOrder   Int
-  sense          Sense  @relation(fields: [senseId], references: [id], onDelete: Cascade)
+  sense          Sense     @relation(fields: [senseId], references: [id], onDelete: Cascade)
 
   @@unique([senseId, language, translationKey])
   @@unique([senseId, displayOrder])
@@ -556,8 +556,8 @@ model EntryRelation {
 // Admin-only storage. Never include these relations in learner responses.
 // Local CLI writer and append-only database triggers; no public reader endpoint.
 model AdminLyricRevision {
- timing AdminLyricTiming?
- tokenRuns AdminTokenRun[]
+  timing    AdminLyricTiming?
+  tokenRuns AdminTokenRun[]
   id        String                @id @db.Uuid
   songId    String                @db.Uuid
   createdAt DateTime
@@ -571,85 +571,100 @@ model AdminLyricRevision {
 }
 
 model AdminTranslationRun {
-  id               String             @id @db.Uuid
-  sourceRevisionId String             @db.Uuid
+  id               String                      @id @db.Uuid
+  sourceRevisionId String                      @db.Uuid
   createdAt        DateTime
   targetLanguage   String
   // Validated adminTranslationRunSchema; contains requested IDs, metadata and result.
   // Immutable per-run snapshot; no arbitrary provider response or transcript.
   snapshot         Json
-  source           AdminLyricRevision @relation(fields: [sourceRevisionId], references: [id], onDelete: Restrict)
+  source           AdminLyricRevision          @relation(fields: [sourceRevisionId], references: [id], onDelete: Restrict)
+  acceptance       AdminTranslationAcceptance?
 
   @@index([sourceRevisionId, createdAt])
+}
+
+// Owner acceptance of a NEEDS_REVIEW run so learners may be given it (owner decision
+// 2026-12-07). COMPLETE runs need no row. Runs themselves stay immutable.
+model AdminTranslationAcceptance {
+  runId      String              @id @db.Uuid
+  acceptedAt DateTime            @default(now())
+  run        AdminTranslationRun @relation(fields: [runId], references: [id], onDelete: Restrict)
 }
 
 // AI-only spelling hypotheses are separate from accepted analyses/aliases.
 // Context digest permits repeat reuse without storing sentences in lexical tables.
 model RecoveryProposal {
- id String @id @db.Uuid
- spelling String
- standardForm String
- lemma String
- partOfSpeech PartOfSpeech
- lexicalKind String
- nameKind String?
- relation String
- state DecisionState @default(CANDIDATE)
- contextKey String
- sourceName String
- createdAt DateTime @default(now())
- @@index([spelling, state])
+  id           String        @id @db.Uuid
+  spelling     String
+  standardForm String
+  lemma        String
+  partOfSpeech PartOfSpeech
+  lexicalKind  String
+  nameKind     String?
+  relation     String
+  state        DecisionState @default(CANDIDATE)
+  contextKey   String
+  sourceName   String
+  createdAt    DateTime      @default(now())
+
+  @@index([spelling, state])
 }
 
 // Owner decisions scoped to exact source text and occurrence; never dictionary aliases.
 model AdminTokenCorrection {
- id String @id @db.Uuid
- sourceDigest String
- sourceStart Int
- sourceEnd Int
- form String
- action String
- targetForm String?
- createdAt DateTime @default(now())
- @@unique([sourceDigest, sourceStart, sourceEnd])
+  id           String   @id @db.Uuid
+  sourceDigest String
+  sourceStart  Int
+  sourceEnd    Int
+  form         String
+  action       String
+  targetForm   String?
+  createdAt    DateTime @default(now())
+
+  @@unique([sourceDigest, sourceStart, sourceEnd])
 }
 
 // Admin-only processing snapshots; contexts are read from the immutable source revision.
 model AdminTokenRun {
- id String @id @db.Uuid
- sourceRevisionId String @db.Uuid
- source AdminLyricRevision @relation(fields: [sourceRevisionId], references: [id])
- createdAt DateTime @default(now())
- snapshot Json
- @@index([sourceRevisionId, createdAt])
+  id               String             @id @db.Uuid
+  sourceRevisionId String             @db.Uuid
+  source           AdminLyricRevision @relation(fields: [sourceRevisionId], references: [id])
+  createdAt        DateTime           @default(now())
+  snapshot         Json
+
+  @@index([sourceRevisionId, createdAt])
 }
 
 model AdminLyricTiming {
- sourceRevisionId String @id @db.Uuid
- snapshot Json
- source AdminLyricRevision @relation(fields: [sourceRevisionId], references: [id], onDelete: Restrict)
+  sourceRevisionId String             @id @db.Uuid
+  snapshot         Json
+  source           AdminLyricRevision @relation(fields: [sourceRevisionId], references: [id], onDelete: Restrict)
 }
 
 // Independent lexical relationships. No lyric, occurrence or song dependency.
 model DictionaryDecomposition {
- id String @id @db.Uuid
- formKey String
- state DecisionState @default(CANDIDATE)
- origin String
- createdAt DateTime @default(now())
- components DictionaryComponent[]
- @@index([formKey, state])
+  id         String                @id @db.Uuid
+  formKey    String
+  state      DecisionState         @default(CANDIDATE)
+  origin     String
+  createdAt  DateTime              @default(now())
+  components DictionaryComponent[]
+
+  @@index([formKey, state])
 }
+
 model DictionaryComponent {
- decompositionId String @db.Uuid
- position Int
- lemma String
- partOfSpeech String
- entryId String? @db.Uuid
- decomposition DictionaryDecomposition @relation(fields: [decompositionId], references: [id], onDelete: Cascade)
- entry DictionaryEntry? @relation(fields: [entryId], references: [id], onDelete: Restrict)
- @@id([decompositionId, position])
- @@index([entryId])
+  decompositionId String                  @db.Uuid
+  position        Int
+  lemma           String
+  partOfSpeech    String
+  entryId         String?                 @db.Uuid
+  decomposition   DictionaryDecomposition @relation(fields: [decompositionId], references: [id], onDelete: Cascade)
+  entry           DictionaryEntry?        @relation(fields: [entryId], references: [id], onDelete: Restrict)
+
+  @@id([decompositionId, position])
+  @@index([entryId])
 }
 
 // Learner-only: hash of the data the last learner sync published (one row, id 1).
@@ -659,16 +674,25 @@ model LearnerDataVersion {
   version String
 }
 
-// Numeric, content-free learner API spending reservations; no source or translation cache.
-model LearnerTranslationBudget {
- month String @id
- reservedMicros Int @default(0)
+// Learner-only: one published song (lyrics, timing, word links, meanings and the owner-chosen
+// translation), built from local admin data and written by sync:learner. No admin history.
+model LearnerSongActivity {
+  songId   String @id @db.Uuid
+  activity Json
 }
+
+// Retired learner API spending reservations; kept until the owner confirms dropping them.
+model LearnerTranslationBudget {
+  month          String @id
+  reservedMicros Int    @default(0)
+}
+
 model LearnerTranslationCharge {
- id String @id @db.Uuid
- month String
- reservedMicros Int
- settled Boolean @default(false)
- createdAt DateTime @default(now())
- @@index([month])
+  id             String   @id @db.Uuid
+  month          String
+  reservedMicros Int
+  settled        Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  @@index([month])
 }

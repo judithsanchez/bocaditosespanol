@@ -2,12 +2,19 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { z } from 'zod';
 import { learnerDatabase } from './database';
 import { learnerSource } from './source';
-import { learnerTranslation } from './translation';
+import type { PrismaClient } from '../generated/prisma/client';
+import type { LearnerActivity } from '../contracts/api/learner-activity';
 import { learnerRoutes } from '../contracts/api/routes';
 import { handlers } from '../api/handlers';
 // Word meanings arrive with the activity, so per-entry reads are not exposed.
 const allowed = new Set(['songs']);
-export async function learnerHttp(req: IncomingMessage, res: ServerResponse) {
+/** `build` is for local preview only: it assembles a song from local admin data instead of
+ * reading the published copy, so no sync is needed. Hosted requests never pass it. */
+export async function learnerHttp(
+	req: IncomingMessage,
+	res: ServerResponse,
+	build?: (db: PrismaClient, songId: string) => Promise<LearnerActivity | null>,
+) {
 	res.setHeader('Cache-Control', 'no-store');
 	res.setHeader('X-Content-Type-Options', 'nosniff');
 	res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -18,33 +25,16 @@ export async function learnerHttp(req: IncomingMessage, res: ServerResponse) {
 	try {
 		const url = new URL(req.url ?? '/', 'http://localhost');
 		const resource = url.searchParams.get('resource');
-		if (req.method === 'POST' && resource === 'translation') {
-			// Reject browser cross-site requests. This is CSRF defense, not authentication
-			// or a spending cap; the shared database budget protects all callers.
-			if (req.headers['sec-fetch-site'] === 'cross-site') return send(403, { error: 'FORBIDDEN' });
-			if (!String(req.headers['content-type']).startsWith('application/json'))
-				return send(415, { error: 'JSON_REQUIRED' });
-			if ([...url.searchParams.keys()].some((k) => k !== 'resource'))
-				return send(400, { error: 'INVALID_REQUEST' });
-			// Vercel provides a parsed body; the local Node middleware exposes a stream.
-			const parsedBody = (req as IncomingMessage & { body?: unknown }).body;
-			let body = parsedBody === undefined ? '' : JSON.stringify(parsedBody);
-			if (parsedBody === undefined) {
-				for await (const chunk of req) {
-					body += chunk.toString();
-					if (Buffer.byteLength(body) > 1024) return send(413, { error: 'REQUEST_TOO_LARGE' });
-				}
-			}
-			if (Buffer.byteLength(body) > 1024) return send(413, { error: 'REQUEST_TOO_LARGE' });
-			return send(200, await learnerTranslation(JSON.parse(body)));
-		}
 		if (req.method !== 'GET') return send(405, { error: 'METHOD_NOT_ALLOWED' });
 		const db = learnerDatabase();
 		if (resource === 'activity') {
 			if ([...url.searchParams.keys()].some((k) => !['resource', 'id'].includes(k)))
 				return send(400, { error: 'INVALID_REQUEST' });
 			const id = z.string().uuid().parse(url.searchParams.get('id'));
-			return send(200, await learnerSource(db, id));
+			if (!build) return send(200, await learnerSource(db, id));
+			const activity = await build(db, id);
+			if (!activity) throw Error('SONG_NOT_AVAILABLE');
+			return send(200, activity);
 		}
 		if (!resource || !allowed.has(resource)) return send(404, { error: 'NOT_FOUND' });
 		const name = resource as 'songs';
@@ -64,18 +54,11 @@ export async function learnerHttp(req: IncomingMessage, res: ServerResponse) {
 			return send(400, { error: 'INVALID_REQUEST' });
 		const code = error instanceof Error ? error.message : '';
 		const messages: Record<string, number> = {
-			MONTHLY_BUDGET_EXHAUSTED: 429,
-			TRANSLATION_DISABLED: 503,
-			TRANSLATION_NOT_CONFIGURED: 503,
 			LEARNER_DATABASE_NOT_CONFIGURED: 503,
-			SOURCE_CHANGED: 409,
 			SONG_NOT_AVAILABLE: 404,
-			LYRIC_SOURCE_UNAVAILABLE: 503,
-			SOURCE_TOO_LARGE: 422,
-			TRANSLATION_TOO_LARGE: 422,
 		};
 		if (messages[code]) return send(messages[code], { error: code });
-		// No raw provider/database error can disclose credentials or source text.
+		// No raw database error can disclose credentials or song text.
 		return send(503, { error: 'LEARNER_REQUEST_FAILED' });
 	}
 }

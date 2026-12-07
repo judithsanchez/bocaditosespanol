@@ -3,6 +3,8 @@ import { tokenRunResultSchema } from './result';
 import { LEVEL_BANDS } from '../song/level-band';
 // Owner-assigned song band; null clears it.
 export const songLevelDecisionSchema = z.object({ level: z.enum(LEVEL_BANDS).nullable() }).strict();
+/** Owner accepts a NEEDS_REVIEW translation run for learners. */
+export const translationAcceptanceSchema = z.object({ runId: z.string().uuid() }).strict();
 const occurrence = z
 	.object({
 		occurrenceId: z.string(),
@@ -39,6 +41,16 @@ export const songReviewSchema = z
 		recordId: z.number().int().nullable(),
 		title: z.string(),
 		level: z.enum(LEVEL_BANDS).nullable(),
+		// Newest translation run of the newest lyric revision; null when none exists.
+		translation: z
+			.object({
+				runId: z.string().uuid(),
+				status: z.enum(['COMPLETE', 'NEEDS_REVIEW', 'FAILED']),
+				flaggedSentences: z.number().int().min(0),
+				accepted: z.boolean(),
+			})
+			.strict()
+			.nullable(),
 		runId: z.string().uuid().nullable(),
 		result: tokenRunResultSchema.nullable(),
 		errors: z.array(z.string()),

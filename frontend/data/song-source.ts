@@ -25,12 +25,7 @@ const adminSongSource = {
 	listSongs(signal?: AbortSignal) {
 		return allPages((cursor) => api.read('songs', {}, { limit: 100, cursor }, { signal }));
 	},
-	// The admin view never creates translations, so it never reports one starting.
-	async getActivity(
-		songId: string,
-		signal?: AbortSignal,
-		_onTranslating?: () => void,
-	): Promise<AdminActivity> {
+	async getActivity(songId: string, signal?: AbortSignal): Promise<AdminActivity> {
 		const first = await api.read('activity', { id: songId }, { limit: 25 }, { signal });
 		const sentences = [...first.sentences];
 		let offset = first.nextOffset;

@@ -1,6 +1,7 @@
 // Makes the hosted learner catalogue/dictionary tables match approved local data:
 // adds new rows, updates changed rows and removes rows no longer approved locally.
-// Budget, charge, admin and migration tables are never read or changed.
+// Budget, charge, admin and migration tables are never read or changed. Published song
+// activities are rebuilt from local admin data on every run (see learner-snapshot.cjs).
 // Dry run by default; pass --apply to write in one transaction.
 // Also publishes a hash of the snapshot as LearnerDataVersion, so browsers can tell when a
 // cached song is stale without extra requests.
@@ -13,6 +14,16 @@ const envFile = path.resolve(__dirname, '..', '.env.learner');
 if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
 const apply = process.argv.includes('--apply');
 const q = (name) => `"learner"."${name}"`;
+// Key-order-independent JSON: hosted jsonb reorders object keys, local objects keep theirs.
+const stable = (v) =>
+	Array.isArray(v)
+		? `[${v.map(stable).join(',')}]`
+		: v && typeof v === 'object'
+			? `{${Object.keys(v)
+					.sort()
+					.map((k) => `${JSON.stringify(k)}:${stable(v[k])}`)
+					.join(',')}}`
+			: JSON.stringify(v);
 async function main() {
 	const url = process.env.LEARNER_SYNC_DATABASE_URL;
 	if (!url) throw Error('Set LEARNER_SYNC_DATABASE_URL in .env.learner (unpooled Neon URL).');
@@ -54,7 +65,7 @@ async function main() {
 			).rows[0];
 			const key = keyed ? keyed.cols : cols;
 			const id = (r) => JSON.stringify(key.map((c) => r[c]));
-			const body = (r) => JSON.stringify(cols.map((c) => r[c] ?? null));
+			const body = (r) => stable(cols.map((c) => r[c] ?? null));
 			const hosted = new Map(
 				(await db.query(`SELECT to_jsonb(t) AS row FROM ${q(table)} t`)).rows.map((r) => [
 					id(r.row),

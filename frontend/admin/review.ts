@@ -126,6 +126,46 @@ function levelControl(data: SongReview) {
 	label.append(select, message);
 	return label;
 }
+// Learners get a translation only when it is complete or the owner accepted it here.
+function translationControl(data: SongReview) {
+	const row = element('p');
+	const t = data.translation;
+	if (!t) {
+		row.textContent = 'Translation: none saved';
+		return row;
+	}
+	if (t.status !== 'NEEDS_REVIEW') {
+		row.textContent = t.status === 'COMPLETE' ? 'Translation: complete' : 'Translation: failed';
+		return row;
+	}
+	const flagged = `${t.flaggedSentences} flagged sentence${t.flaggedSentences === 1 ? '' : 's'}`;
+	if (t.accepted) {
+		row.textContent = `Translation: accepted for learners (${flagged})`;
+		return row;
+	}
+	row.textContent = `Translation needs review (${flagged}) `;
+	const message = element('span', 'muted');
+	const accept = button('Accept for learners', 'subtle', async () => {
+		accept.disabled = true;
+		message.textContent = 'Saving…';
+		try {
+			const r = await fetch(origin + '/songs/' + data.songId + '/translation', {
+				method: 'POST',
+				credentials: 'omit',
+				headers: { 'Content-Type': 'application/json', 'X-Token-Run': '1' },
+				body: JSON.stringify({ runId: t.runId }),
+			});
+			if (!r.ok) throw Error();
+			data.translation = songReviewSchema.shape.translation.parse(await r.json());
+			row.replaceWith(translationControl(data));
+		} catch {
+			accept.disabled = false;
+			message.textContent = 'Not saved. Is the processing runner running?';
+		}
+	});
+	row.append(accept, message);
+	return row;
+}
 function render() {
 	if (!current) return;
 	const data = current;
@@ -134,7 +174,7 @@ function render() {
 	const nav = element('a', '', 'All song reviews');
 	nav.href = '/review.html';
 	content.append(nav);
-	content.append(levelControl(data));
+	content.append(levelControl(data), translationControl(data));
 	if (!data.result) {
 		status.textContent = 'No saved analysis yet.';
 		content.append(

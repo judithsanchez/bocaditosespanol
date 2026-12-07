@@ -4,7 +4,8 @@ import { Prisma } from '../generated/prisma/client';
 import { adminLyricRevisionSchema } from '../contracts/translation/admin-source';
 import { adminTranslationRunSchema } from '../contracts/translation/admin-run';
 import { projectAdminTranslationWrite } from '../translation/boundaries';
-/** Admin CLI-only adapter. No user route imports this repository. */
+/** Admin-only adapter. No hosted learner route imports this repository; the local
+ * publish builder reads the owner-chosen run through it. */
 export class AdminTranslationRepository {
 	constructor(private readonly client: PrismaClient) {}
 	async append(sourceValue: unknown, runValue: unknown) {
@@ -46,4 +47,41 @@ export class AdminTranslationRepository {
 			throw Error('RUN_ID_MISMATCH');
 		return { source, run };
 	}
+	/** Newest run of the song's newest lyric revision, as the admin activity shows it.
+	 * Learners may be given it when COMPLETE, or NEEDS_REVIEW and accepted by the owner. */
+	async latestForSong(songId: string) {
+		const revision = await this.client.adminLyricRevision.findFirst({
+			where: { songId },
+			orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+			select: { id: true },
+		});
+		if (!revision) return null;
+		const latest = await this.client.adminTranslationRun.findFirst({
+			where: { sourceRevisionId: revision.id },
+			orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+			select: { id: true, acceptance: { select: { runId: true } } },
+		});
+		if (!latest) return { revisionId: revision.id, run: null, accepted: false };
+		const { source, run } = await this.read(latest.id);
+		return { revisionId: source.revisionId, source, run, accepted: latest.acceptance !== null };
+	}
+	/** Owner accepts the song's newest NEEDS_REVIEW run; refuses any older or other run. */
+	async accept(songId: string, runId: string) {
+		const latest = await this.latestForSong(songId);
+		if (!latest?.run || latest.run.metadata.runId !== runId) throw Error('STALE_RUN');
+		if (latest.run.result.status !== 'NEEDS_REVIEW') throw Error('NOT_NEEDS_REVIEW');
+		await this.client.adminTranslationAcceptance.upsert({
+			where: { runId },
+			create: { runId },
+			update: {},
+		});
+	}
+}
+/** Whether learners may be given this run's translations. */
+export function publishableRun(
+	latest: Awaited<ReturnType<AdminTranslationRepository['latestForSong']>>,
+) {
+	const run = latest?.run;
+	if (!run || run.result.status === 'FAILED') return null;
+	return run.result.status === 'COMPLETE' || latest.accepted ? run.result.output : null;
 }

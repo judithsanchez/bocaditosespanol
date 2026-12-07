@@ -1,8 +1,10 @@
-// Read-only snapshot of approved local learner data: catalogue metadata and accepted
-// independent lexical records. No admin history, lyrics, translations or credentials.
+// Read-only snapshot of approved local learner data: catalogue metadata, accepted independent
+// lexical records and one published activity per song (lyrics, timing, word links, meanings and
+// the owner-chosen translation; owner decision 2026-12-07). No admin history or credentials.
 const path = require('node:path');
 const os = require('node:os');
 const { Client } = require('pg');
+const { buildLearnerActivities } = require('./learner-activities.cjs');
 const root = path.resolve(__dirname, '..');
 async function readLearnerSnapshot() {
 	const db = new Client({
@@ -23,6 +25,11 @@ async function readLearnerSnapshot() {
 	await take('Song', (r) => r.lrclibRecordId);
 	await take('SongArtist', (r) => ids('Song').has(r.songId));
 	data.Song = data.Song.filter((r) => data.SongArtist.some((a) => a.songId === r.id));
+	// Only songs with a saved lyric revision can be published; others stay unlisted.
+	data.LearnerSongActivity = await buildLearnerActivities(data.Song.map((r) => r.id));
+	const published = new Set(data.LearnerSongActivity.map((r) => r.songId));
+	data.Song = data.Song.filter((r) => published.has(r.id));
+	data.SongArtist = data.SongArtist.filter((r) => published.has(r.songId));
 	await take('Artist', (r) => data.SongArtist.some((a) => a.artistId === r.id));
 	await take('DictionaryEntry', (r) => r.state === 'ACCEPTED');
 	await take(
@@ -90,11 +97,13 @@ async function readLearnerSnapshot() {
 		await take(t, (r) => ids(a).has(r.A) && ids(b).has(r.B));
 	await db.query('COMMIT');
 	await db.end();
-	// Explicit dependency order. No admin, recovery, occurrence or source-bearing tables.
+	// Explicit dependency order. No admin, recovery or occurrence tables; song text only inside
+	// LearnerSongActivity.
 	const order = [
 		'Artist',
 		'Song',
 		'SongArtist',
+		'LearnerSongActivity',
 		'DictionaryEntry',
 		'Sense',
 		'SenseTranslation',
