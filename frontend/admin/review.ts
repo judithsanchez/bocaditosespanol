@@ -13,6 +13,7 @@ const origin = 'http://127.0.0.1:4325';
 const app = document.querySelector<HTMLDivElement>('#review-app')!;
 let current: SongReview | null = null,
 	filter = 'all',
+	filterChosen = false,
 	query = '',
 	busy = false;
 const header = element('header', 'admin-header');
@@ -32,6 +33,16 @@ const content = element('section');
 main.append(heading, status, content);
 app.append(header, main);
 const songId = new URLSearchParams(location.search).get('song');
+type ReviewWord = NonNullable<SongReview['result']>['words'][number];
+// Any word the processor could not take straight from the dictionary source.
+const clarified = (w: ReviewWord) => w.state !== 'READY' || w.origin !== 'SOURCE';
+function outcome(w: ReviewWord) {
+	if (w.state === 'REVIEW') return 'needs review';
+	if (w.state === 'RETRY') return 'retry';
+	if (w.state === 'NAME') return 'name';
+	if (w.state === 'NON_LEXICAL') return 'not a word';
+	return w.origin === 'AI' ? 'clarified by AI' : 'partly clarified by AI';
+}
 let refreshTimer: ReturnType<typeof setTimeout> | undefined;
 async function read(path: string) {
 	const r = await fetch(origin + path, { cache: 'no-store', credentials: 'omit' });
@@ -102,15 +113,20 @@ function render() {
 		return;
 	}
 	const c = data.result.counts;
+	// Open on the words that need a decision, until another view is chosen.
+	if (!filterChosen) filter = c.review + c.retry ? 'attention' : 'all';
+	const clarifiedCount = data.result.words.filter(clarified).length;
 	status.textContent = `${c.ready} ready · ${c.names} names · ${c.review} to review · ${c.retry} to retry · ${data.result.excludedOccurrences} excluded`;
 	const controls = element('nav');
 	for (const [value, label] of [
 		['attention', `Needs attention (${c.review + c.retry})`],
+		['clarified', `Clarified (${clarifiedCount})`],
 		['all', 'All words'],
 		['decisions', 'Saved decisions'],
 	]) {
 		const b = button(label, filter === value ? 'active' : '', () => {
 			filter = value;
+			filterChosen = true;
 			render();
 		});
 		b.setAttribute('aria-pressed', String(filter === value));
@@ -144,7 +160,10 @@ function render() {
 			return;
 		}
 		const words = data.result!.words.filter(
-			(w) => (filter === 'all' || ['REVIEW', 'RETRY'].includes(w.state)) && w.form.includes(query),
+			(w) =>
+				(filter === 'all' ||
+					(filter === 'clarified' ? clarified(w) : ['REVIEW', 'RETRY'].includes(w.state))) &&
+				w.form.includes(query),
 		);
 		if (!words.length) list.append(element('p', '', 'No recorded tokens match this filter.'));
 		for (const word of words) {
@@ -152,7 +171,7 @@ function render() {
 				head = element('header');
 			head.append(
 				element('h2', '', word.form),
-				element('span', 'pill', word.state.toLowerCase()),
+				element('span', 'pill', filter === 'clarified' ? outcome(word) : word.state.toLowerCase()),
 				element(
 					'span',
 					'pill',
@@ -184,7 +203,7 @@ function render() {
 				for (const part of parts)
 					card.append(element('p', '', `${part.lemma}: ${part.englishMeanings.join(' / ')}`));
 			const occurrences = element('details');
-			occurrences.open = filter === 'attention';
+			occurrences.open = filter === 'attention' || filter === 'clarified';
 			occurrences.append(element('summary', '', `In this song (${word.occurrenceIds.length})`));
 			for (const o of data.occurrences.filter((o) => word.occurrenceIds.includes(o.occurrenceId))) {
 				const p = element('p', 'context');
