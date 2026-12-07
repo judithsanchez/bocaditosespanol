@@ -21,7 +21,10 @@ export const songCardSchema = songResponseSchema
 		artists: true,
 	})
 	.extend({ level: levelBandSchema.nullable() });
-export const songPageSchema = pageSchema(songCardSchema);
+// `dataVersion` changes whenever the learner sync publishes different data; null before the first.
+export const songPageSchema = pageSchema(songCardSchema).extend({
+	dataVersion: z.string().nullable(),
+});
 export const adminSongSchema = z
 	.object({
 		id: z.string().uuid(),

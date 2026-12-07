@@ -651,6 +651,13 @@ model DictionaryComponent {
  @@index([entryId])
 }
 
+// Learner-only: hash of the data the last learner sync published (one row, id 1).
+// Browsers refetch a cached song when this differs from the version it was saved with.
+model LearnerDataVersion {
+  id      Int    @id @default(1)
+  version String
+}
+
 // Numeric, content-free learner API spending reservations; no source or translation cache.
 model LearnerTranslationBudget {
  month String @id

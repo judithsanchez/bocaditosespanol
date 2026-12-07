@@ -59,7 +59,10 @@ export class SongReads {
 			include: songInclude,
 			...keyset(q),
 		});
-		return page(rows.map(this.admin ? adminCard : card), q);
+		const result = page(rows.map(this.admin ? adminCard : card), q);
+		if (this.admin) return result;
+		const version = await this.db.learnerDataVersion.findUnique({ where: { id: 1 } });
+		return { ...result, dataVersion: version?.version ?? null };
 	}
 	async artists(q: PageQuery) {
 		return page(

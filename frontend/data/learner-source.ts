@@ -13,6 +13,8 @@ let entries = new Map<string, LearnerEntry>();
 type SongCard = ReturnType<typeof songPageSchema.parse>['items'][number];
 // Catalogue cards seen this session, saved alongside an opened song.
 const cards = new Map<string, SongCard>();
+// Published data version from this session's catalogue; undefined until the list loads.
+let dataVersion: string | null | undefined;
 async function read(resource: string, params: Record<string, string> = {}, signal?: AbortSignal) {
 	const response = await fetch('/api/learner?' + new URLSearchParams({ resource, ...params }), {
 		signal,
@@ -31,6 +33,7 @@ export const learnerSource = {
 				await read('songs', { limit: '100', ...(cursor ? { cursor } : {}) }, signal),
 			);
 			items.push(...page.items);
+			dataVersion = page.dataVersion;
 			for (const card of page.items) cards.set(card.id, card);
 			cursor = page.nextCursor;
 			if (cursor && seen.has(cursor)) throw Error('Repeated cursor');
@@ -44,7 +47,7 @@ export const learnerSource = {
 		return readSong(id)?.card;
 	},
 	async getActivity(id: string, signal?: AbortSignal, onTranslating?: () => void) {
-		const saved = readSong(id);
+		const saved = readSong(id, dataVersion);
 		const activity =
 			saved?.activity ?? learnerActivitySchema.parse(await read('activity', { id }, signal));
 		if (activity.songId !== id) throw Error('SOURCE_MISMATCH');
@@ -82,7 +85,7 @@ export const learnerSource = {
 			result = userTranslationResultSchema.parse(await response.json());
 			saveTranslation(activity, result);
 		}
-		if (pending && card) saveSong(card, pending);
+		if (pending && card) saveSong(card, pending, dataVersion ?? null);
 		activity.sentences.forEach((s, i) => {
 			s.translation = result!.output.sentences[i];
 		});

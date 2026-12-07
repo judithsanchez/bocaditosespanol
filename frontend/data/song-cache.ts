@@ -6,9 +6,10 @@ import {
 } from '../../lib/contracts/api/learner-activity';
 import { LEARNER_CACHE_TTL_MS } from '../../lib/translation/policy';
 // Owner decision 2026-12-07: a learner song (card, lyrics, words, meanings) may be kept in
-// this browser for 30 days, so reopening it makes no requests. Bump the version to make
-// every browser fetch songs again, for example after a large dictionary sync.
-const SONG_CACHE_VERSION = 2;
+// this browser for 30 days, so reopening it makes no requests. Each copy remembers the
+// published data version; once the catalogue reports a different one, the copy is dropped
+// and the song is fetched again. Bump SONG_CACHE_VERSION only when the stored shape changes.
+const SONG_CACHE_VERSION = 3;
 const prefix = 'bocaditos:song:';
 const maxEntries = 12;
 type SongCard = ReturnType<typeof songPageSchema.parse>['items'][number];
@@ -17,6 +18,7 @@ const envelopeSchema = z
 		cacheVersion: z.literal(SONG_CACHE_VERSION),
 		cachedAt: z.string().datetime(),
 		expiresAt: z.string().datetime(),
+		dataVersion: z.string().nullable(),
 		card: z.unknown(),
 		activity: z.unknown(),
 	})
@@ -37,17 +39,23 @@ function parse(raw: string, now: number) {
 		throw Error('EXPIRED');
 	return {
 		cachedAt,
+		dataVersion: cache.dataVersion,
 		card: songCardSchema.parse(cache.card),
 		activity: learnerActivitySchema.parse(cache.activity),
 	};
 }
-export function readSong(songId: string): { card: SongCard; activity: LearnerActivity } | null {
+/** `current` is the data version from this session's catalogue; undefined when not loaded yet. */
+export function readSong(
+	songId: string,
+	current?: string | null,
+): { card: SongCard; activity: LearnerActivity } | null {
 	const store = storage();
 	try {
 		const raw = store?.getItem(key(songId));
 		if (!raw) return null;
 		const song = parse(raw, Date.now());
 		if (song.card.id !== songId || song.activity.songId !== songId) throw Error('MISMATCH');
+		if (current !== undefined && current !== song.dataVersion) throw Error('STALE');
 		return song;
 	} catch {
 		store?.removeItem(key(songId));
@@ -55,7 +63,7 @@ export function readSong(songId: string): { card: SongCard; activity: LearnerAct
 	}
 }
 /** `activity` must be the untranslated server response; translations are cached separately. */
-export function saveSong(card: SongCard, activity: LearnerActivity) {
+export function saveSong(card: SongCard, activity: LearnerActivity, dataVersion: string | null) {
 	const store = storage();
 	if (!store || card.id !== activity.songId) return;
 	try {
@@ -80,6 +88,7 @@ export function saveSong(card: SongCard, activity: LearnerActivity) {
 				cacheVersion: SONG_CACHE_VERSION,
 				cachedAt: new Date(now).toISOString(),
 				expiresAt: new Date(now + LEARNER_CACHE_TTL_MS).toISOString(),
+				dataVersion,
 				card,
 				activity,
 			}),

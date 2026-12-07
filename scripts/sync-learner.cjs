@@ -2,8 +2,11 @@
 // adds new rows, updates changed rows and removes rows no longer approved locally.
 // Budget, charge, admin and migration tables are never read or changed.
 // Dry run by default; pass --apply to write in one transaction.
+// Also publishes a hash of the snapshot as LearnerDataVersion, so browsers can tell when a
+// cached song is stale without extra requests.
 const fs = require('node:fs');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 const { Client } = require('pg');
 const { readLearnerSnapshot } = require('./learner-snapshot.cjs');
 const envFile = path.resolve(__dirname, '..', '.env.learner');
@@ -14,6 +17,11 @@ async function main() {
 	const url = process.env.LEARNER_SYNC_DATABASE_URL;
 	if (!url) throw Error('Set LEARNER_SYNC_DATABASE_URL in .env.learner (unpooled Neon URL).');
 	const { order, data } = await readLearnerSnapshot();
+	// Row order from the snapshot is not guaranteed; sort so equal data gives an equal hash.
+	const hash = createHash('sha256');
+	for (const table of order)
+		for (const row of data[table].map((r) => JSON.stringify(r)).sort()) hash.update(table + row);
+	const version = hash.digest('hex').slice(0, 16);
 	const db = new Client({ connectionString: url });
 	await db.connect();
 	try {
@@ -59,15 +67,21 @@ async function main() {
 			const deletes = [...hosted.values()].filter((r) => !localIds.has(id(r)));
 			plans.push({ table, cols, key, inserts, updates, deletes });
 		}
+		if (!(await db.query(`SELECT to_regclass('learner."LearnerDataVersion"') AS t`)).rows[0].t)
+			throw Error('Hosted table LearnerDataVersion is missing; apply learner migrations.');
+		const hosted = await db.query(`SELECT version FROM ${q('LearnerDataVersion')} WHERE id = 1`);
+		const versionChanged = hosted.rows[0]?.version !== version;
 		const changed = plans.filter((p) => p.inserts.length + p.updates.length + p.deletes.length);
 		for (const p of changed)
 			console.log(
 				`${p.table.padEnd(26)} +${p.inserts.length} added  ~${p.updates.length} updated  -${p.deletes.length} removed`,
 			);
-		if (!changed.length) console.log('Hosted learner data already matches local.');
-		if (!apply || !changed.length) {
+		if (versionChanged) console.log(`Data version               -> ${version}`);
+		if (!changed.length && !versionChanged)
+			console.log('Hosted learner data already matches local.');
+		if (!apply || (!changed.length && !versionChanged)) {
 			await db.query('ROLLBACK');
-			if (changed.length)
+			if (changed.length || versionChanged)
 				console.log('\nDry run only. Re-run with --apply to write these changes.');
 			return;
 		}
@@ -92,6 +106,11 @@ async function main() {
 				[JSON.stringify(rows)],
 			);
 		}
+		await db.query(
+			`INSERT INTO ${q('LearnerDataVersion')} (id, version) VALUES (1, $1)
+			 ON CONFLICT (id) DO UPDATE SET version = EXCLUDED.version`,
+			[version],
+		);
 		await db.query('COMMIT');
 		console.log('\nHosted learner data now matches local.');
 	} catch (e) {
