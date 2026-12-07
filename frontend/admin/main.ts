@@ -29,9 +29,7 @@ reviewsLink.href = '/review.html';
 header.append(home, reviewsLink, back);
 const tokensLink = element('a', 'text-link', 'All tokens');
 tokensLink.href = '/tokens.html';
-const cognatesLink = element('a', 'text-link', 'Cognates');
-cognatesLink.href = '/cognates.html';
-header.append(tokensLink, cognatesLink);
+header.append(tokensLink);
 const main = element('main', 'admin-main');
 const heading = element('h1', '', 'Find a song');
 const form = element('form', 'search-form'),

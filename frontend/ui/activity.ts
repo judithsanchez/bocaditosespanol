@@ -403,11 +403,14 @@ export function activity(
 		if (document.activeElement === previous && previous.disabled) next.focus();
 	}
 
-	// Learners only get a word bubble when there is an accepted meaning to show; the
-	// admin view keeps every recorded word tappable for review.
+	// Learners only get a word bubble when there is an accepted meaning to show and the
+	// word is not a cognate they can already guess; the admin view keeps every recorded
+	// word tappable for review.
 	const meaningful =
 		'entries' in data
-			? new Set(data.entries.filter((e) => e.senses.length).map((e) => e.id))
+			? new Set(
+					data.entries.filter((e) => e.senses.length && e.cognate !== 'COGNATE').map((e) => e.id),
+				)
 			: undefined;
 	// const level = readLevel();
 	function render() {
@@ -422,7 +425,8 @@ export function activity(
 		page.classList.toggle('with-highlights', highlighted);
 		lyric.replaceChildren();
 		// Use occurrence spans, never surface-text matching; repeated words can differ.
-		const words = sentence.words
+		// Without the underline nothing is tappable: the sentence renders as plain text.
+		const words = (highlighted ? sentence.words : [])
 			.filter((word) =>
 				meaningful
 					? word.entryIds.some((id) => meaningful.has(id))

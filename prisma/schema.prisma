@@ -209,6 +209,7 @@ enum VocabularyLevel {
 enum Cognate {
   COGNATE
   FALSE_FRIEND
+  UNSURE
   NONE
 }
 
@@ -318,7 +319,7 @@ model DictionaryEntry {
   state             DecisionState       @default(ACCEPTED)
   // First ELELex textbook level where this lemma/POS appears; null when ELELex has no row.
   level             VocabularyLevel?
-  // Null until checked.
+  // Checked by code (CogNet + spelling); UNSURE on partial evidence; null until checked.
   cognate           Cognate?
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt

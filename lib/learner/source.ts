@@ -46,6 +46,7 @@ export async function learnerSource(db: PrismaClient, songId: string, withWords 
 					id: true,
 					lemma: true,
 					partOfSpeech: true,
+					cognate: true,
 					senses: {
 						where: {
 							state: 'ACCEPTED',
@@ -73,6 +74,7 @@ export async function learnerSource(db: PrismaClient, songId: string, withWords 
 			id: e.id,
 			lemma: e.lemma,
 			partOfSpeech: e.partOfSpeech,
+			cognate: e.cognate,
 			senses: e.senses.map((s) => ({ englishTranslations: s.translations.map((t) => t.text) })),
 		})),
 		timing: alignLyricTiming(

@@ -1,3 +1,4 @@
+import { cognateSchema } from '../vocabulary/cognate';
 import { z } from 'zod/v4';
 import { lyricTimingSchema } from '../translation/lyric-timing';
 import { dictionaryDecompositionSchema } from '../dictionary/decomposition';
@@ -43,6 +44,7 @@ export const learnerActivitySchema = z
 						id: z.string().uuid(),
 						lemma: z.string(),
 						partOfSpeech: z.string(),
+						cognate: cognateSchema.nullable(),
 						senses: z.array(z.object({ englishTranslations: z.array(z.string()).min(1) }).strict()),
 					})
 					.strict(),

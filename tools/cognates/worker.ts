@@ -1,46 +1,35 @@
 import { resolve } from 'node:path';
-import { z } from 'zod';
+import { writeFileSync } from 'node:fs';
 import { createDictionaryClient } from '../../lib/database/client';
-import { assignCognates, setCognate } from '../../lib/database/cognates';
-import { partOfSpeechSchema } from '../../lib/contracts/grammar/part-of-speech';
+import { assignCognates } from '../../lib/database/cognates';
 import { ElelexService } from '../../lib/linguistics/ElelexService';
 import { EnglishVocabularyService } from '../../lib/linguistics/EnglishVocabularyService';
+import { CognetService } from '../../lib/linguistics/CognetService';
 
-// lemma:POS=VALUE, e.g. advertir:VERB=FALSE_FRIEND
-const decisionSchema = z
-	.string()
-	.regex(/^[^:=]+:[A-Z]+=[A-Z_]+$/, 'Use lemma:POS=COGNATE|FALSE_FRIEND|NONE')
-	.transform((s) => {
-		const [word, cognate] = s.split('=');
-		const [lemma, partOfSpeech] = word.split(':');
-		return { lemma, partOfSpeech, cognate };
-	})
-	.pipe(
-		z.object({
-			lemma: z.string().min(1),
-			partOfSpeech: partOfSpeechSchema,
-			cognate: z.enum(['COGNATE', 'FALSE_FRIEND', 'NONE']),
-		}),
-	);
-
+// --all rechecks every word (overwrites); --preview writes nothing.
 export async function run(root: string, args: string[]) {
-	const decisions = args.map((a) => decisionSchema.parse(a));
+	const unknown = args.filter((a) => a !== '--all' && a !== '--preview');
+	if (unknown.length) throw new Error(`Unknown arguments: ${unknown.join(' ')}`);
 	const db = createDictionaryClient(root);
 	try {
-		const set = [];
-		for (const d of decisions)
-			set.push({ ...d, updated: await setCognate(db, d.lemma, d.partOfSpeech, d.cognate) });
 		const vocabulary = resolve(root, 'logs/vocabulary');
-		const filled = await assignCognates(
+		const summary = await assignCognates(
 			db,
-			new EnglishVocabularyService(
-				new ElelexService(resolve(vocabulary, 'ELELex.tsv')),
-				resolve(vocabulary, 'EFLLex.tsv'),
-			),
+			{
+				efllex: new EnglishVocabularyService(
+					new ElelexService(resolve(vocabulary, 'ELELex.tsv')),
+					resolve(vocabulary, 'EFLLex.tsv'),
+				),
+				cognet: new CognetService(resolve(vocabulary, 'CogNet-spa-eng.tsv')),
+			},
+			{ all: args.includes('--all'), preview: args.includes('--preview') },
 		);
-		// Owner decisions above are written even when EFLLex is missing; report them either way.
-		if (!filled) return set.length ? { set, filled: 'EFLLEX_UNAVAILABLE' } : null;
-		return { ...(set.length ? { set } : {}), ...filled };
+		if (!summary) return null;
+		// Per-word evidence for checking; local and ignored by Git.
+		const report = resolve(root, 'logs/cognates/last-run.json');
+		writeFileSync(report, JSON.stringify(summary.results, null, 1));
+		const { results: _, ...rest } = summary;
+		return { ...rest, report };
 	} finally {
 		await db.$disconnect();
 	}

@@ -8,3 +8,4 @@ export * from './ai-estimate';
 export * from './english-proxy';
 export * from './english-proxy-entry';
 export * from './english-proxy-report';
+export * from './cognate';

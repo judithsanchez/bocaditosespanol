@@ -1,0 +1,12 @@
+{
+  "provider": "CogNet v2.0 (Batsuren, Bella and Giunchiglia)",
+  "format": "Zipped tab-separated cognate pairs; locally maintained contract, not OpenAPI",
+  "sourceUrl": "https://raw.githubusercontent.com/kbatsuren/CogNet/1601560b85a27bd42f1b463ccb9a2e4d2cab41d1/CogNet-v2.0.zip",
+  "documentationUrl": "https://github.com/kbatsuren/CogNet",
+  "license": "CC-BY-NC-SA-4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+  "sha256": "ca57faac1f1d4230bdc1383a77eec2023a515b37ac758cbabb4db77844834c58",
+  "extractedSha256": "4cd3feb0c7326ab5aefbda8a629f4c0c0f80c99683ce28a6003f117bfc55a5b9",
+  "checkedAt": "2026-12-07",
+  "adapterVersion": "cognet-v2-spa-eng"
+}

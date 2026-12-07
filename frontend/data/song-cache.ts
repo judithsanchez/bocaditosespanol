@@ -9,7 +9,7 @@ import { LEARNER_CACHE_TTL_MS } from '../../lib/translation/policy';
 // this browser for 30 days, so reopening it makes no requests. Each copy remembers the
 // published data version; once the catalogue reports a different one, the copy is dropped
 // and the song is fetched again. Bump SONG_CACHE_VERSION only when the stored shape changes.
-const SONG_CACHE_VERSION = 3;
+const SONG_CACHE_VERSION = 4;
 const prefix = 'bocaditos:song:';
 const maxEntries = 12;
 type SongCard = ReturnType<typeof songPageSchema.parse>['items'][number];
