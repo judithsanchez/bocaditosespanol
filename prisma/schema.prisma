@@ -190,11 +190,29 @@ enum GrammarTopicCode {
   CONDITIONAL_PERFECT_CONJECTURE
 }
 
+// CEFR bands: A = A1–A2, B = B1–B2, C = C1–C2.
+enum LevelBand {
+  A
+  B
+  C
+}
+
+// ELELex measures A1–C1 only.
+enum VocabularyLevel {
+  A1
+  A2
+  B1
+  B2
+  C1
+}
+
 model Song {
   id                  String               @id @default(uuid()) @db.Uuid
   youtubeVideoId      String?              @unique
   lrclibRecordId      Int?                 @unique
   title               String
+  // Owner-assigned learner band; null until the owner sets it.
+  level               LevelBand?
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
   artists             SongArtist[]
@@ -292,6 +310,8 @@ model DictionaryEntry {
   partOfSpeech      PartOfSpeech
   homographIndex    Int                 @default(0)
   state             DecisionState       @default(ACCEPTED)
+  // First ELELex textbook level where this lemma/POS appears; null when ELELex has no row.
+  level             VocabularyLevel?
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt
   senses            Sense[]

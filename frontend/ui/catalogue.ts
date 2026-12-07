@@ -1,8 +1,10 @@
 import { isLearner } from '../data/song-source';
 import type { AdminSong } from '../../lib/contracts/api/song';
+import { LEVEL_BANDS } from '../../lib/contracts/song/level-band';
+import { bandLabel, readLevel, saveLevel } from '../data/learner-level';
 import { button, element, logo } from './dom';
 
-export function catalogue(songs: Pick<AdminSong, 'id' | 'title'>[]) {
+export function catalogue(songs: Pick<AdminSong, 'id' | 'title' | 'artists' | 'level'>[]) {
 	const page = element('div', 'catalogue');
 	const header = element('header', 'catalogue-header');
 	const themes = element('div', 'themes');
@@ -35,20 +37,39 @@ export function catalogue(songs: Pick<AdminSong, 'id' | 'title'>[]) {
 		element('h1', '', 'A little Spanish,\none song at a time.'),
 		element('p', 'intro-copy', 'Choose a song. Explore its words, one sentence at a time.'),
 	);
+	const levels = element('div', 'levels');
+	levels.setAttribute('role', 'group');
+	levels.setAttribute('aria-label', 'Your Spanish level');
+	for (const band of LEVEL_BANDS) {
+		const control = button(bandLabel[band], '', () => {
+			saveLevel(band);
+			for (const child of levels.querySelectorAll('button'))
+				child.setAttribute('aria-pressed', String(child === control));
+		});
+		control.setAttribute('aria-pressed', String(readLevel() === band));
+		levels.append(control);
+	}
 	const list = element('ul', 'song-list');
 	list.setAttribute('aria-label', 'Available songs');
 	for (const song of songs) {
 		const item = element('li');
 		const link = element('a', 'song-link');
 		link.href = `#/songs/${song.id}`;
+		const text = element('div', 'song-text');
 		const title = element('h2', '', song.title);
 		title.lang = 'es';
-		link.append(title, element('span', 'read-song', 'Read song'));
+		const details = [
+			song.artists.map((a) => a.name).join(', '),
+			song.level && bandLabel[song.level],
+		];
+		text.append(title, element('p', 'song-meta', details.filter(Boolean).join(' · ')));
+		link.append(text, element('span', 'read-song', 'Read song'));
 		item.append(link);
 		list.append(item);
 	}
 	main.append(
 		intro,
+		levels,
 		songs.length
 			? list
 			: element(

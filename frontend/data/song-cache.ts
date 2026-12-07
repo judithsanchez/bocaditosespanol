@@ -8,7 +8,7 @@ import { LEARNER_CACHE_TTL_MS } from '../../lib/translation/policy';
 // Owner decision 2026-12-07: a learner song (card, lyrics, words, meanings) may be kept in
 // this browser for 30 days, so reopening it makes no requests. Bump the version to make
 // every browser fetch songs again, for example after a large dictionary sync.
-const SONG_CACHE_VERSION = 1;
+const SONG_CACHE_VERSION = 2;
 const prefix = 'bocaditos:song:';
 const maxEntries = 12;
 type SongCard = ReturnType<typeof songPageSchema.parse>['items'][number];

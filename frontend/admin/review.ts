@@ -6,8 +6,11 @@ import { element, button, logo } from '../ui/dom';
 import {
 	songReviewSchema,
 	reviewListSchema,
+	songLevelDecisionSchema,
 	type SongReview,
 } from '../../lib/contracts/token-run/review';
+import { LEVEL_BANDS } from '../../lib/contracts/song/level-band';
+import { bandLabel } from '../data/learner-level';
 import { getRunnerStatus } from './runner-client';
 const origin = 'http://127.0.0.1:4325';
 const app = document.querySelector<HTMLDivElement>('#review-app')!;
@@ -93,6 +96,36 @@ async function load() {
 }
 const refresh = button('Refresh', 'subtle', () => void load());
 main.insertBefore(refresh, content);
+// Owner-assigned song level, shown to learners in the catalogue.
+function levelControl(data: SongReview) {
+	const label = element('label', '', 'Song level');
+	const select = element('select');
+	for (const [value, text] of [['', 'Not set'], ...LEVEL_BANDS.map((b) => [b, bandLabel[b]])])
+		select.append(new Option(text, value, false, (data.level ?? '') === value));
+	const message = element('span', 'muted');
+	select.onchange = async () => {
+		select.disabled = true;
+		message.textContent = 'Saving…';
+		try {
+			const r = await fetch(origin + '/songs/' + data.songId + '/level', {
+				method: 'POST',
+				credentials: 'omit',
+				headers: { 'Content-Type': 'application/json', 'X-Token-Run': '1' },
+				body: JSON.stringify({ level: select.value || null }),
+			});
+			if (!r.ok) throw Error();
+			data.level = songLevelDecisionSchema.parse(await r.json()).level;
+			message.textContent = 'Saved';
+		} catch {
+			select.value = data.level ?? '';
+			message.textContent = 'Level was not saved. Is the processing runner running?';
+		} finally {
+			select.disabled = false;
+		}
+	};
+	label.append(select, message);
+	return label;
+}
 function render() {
 	if (!current) return;
 	const data = current;
@@ -101,6 +134,7 @@ function render() {
 	const nav = element('a', '', 'All song reviews');
 	nav.href = '/review.html';
 	content.append(nav);
+	content.append(levelControl(data));
 	if (!data.result) {
 		status.textContent = 'No saved analysis yet.';
 		content.append(

@@ -18,6 +18,7 @@ import { ReadApiError, notFound } from '../errors';
 import { SongReads } from './songs';
 import { resolveWordLinks, wordLookupKey } from '../../database/word-links';
 import type { WordAssociation } from '../../contracts/api/word-association';
+import type { WordLevel } from '../../contracts/api/word-level';
 export class AdminReads {
 	constructor(private readonly db: PrismaClient) {}
 	async dashboard() {
@@ -245,6 +246,7 @@ export class AdminReads {
 					entryIds: [] as string[],
 					associations: [] as WordAssociation[],
 					decompositions: [] as DictionaryDecomposition[],
+					level: null as WordLevel,
 				})),
 			};
 		});
@@ -259,6 +261,7 @@ export class AdminReads {
 				word.entryIds = links.entryIds;
 				word.decompositions = links.decompositions.filter((d) => d.state === 'ACCEPTED');
 				word.associations = links.associations;
+				word.level = links.level;
 			}
 		return {
 			audience: 'ADMIN',

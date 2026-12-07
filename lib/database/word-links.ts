@@ -2,6 +2,19 @@ import type { DictionaryDecomposition } from '../contracts/dictionary/decomposit
 import type { PrismaClient } from '../generated/prisma/client';
 import type { WordAssociation } from '../contracts/api/word-association';
 import { lexicalKey } from '../contracts/shared/lexical-key';
+import { VOCABULARY_LEVELS } from '../contracts/vocabulary/distribution';
+type Level = (typeof VOCABULARY_LEVELS)[number];
+const rank = (l: Level) => VOCABULARY_LEVELS.indexOf(l);
+
+/** Owner decision 2026-12-06. A written form is as easy as its easiest own entry (rare
+ * homograph POS rows must not make `no` look advanced). A form known only through
+ * components, such as `al`, is as hard as its hardest known component. */
+function wordLevel(own: (Level | null)[], components: (Level | null)[]): Level | null {
+	const known = (own.length ? own : components).filter((l): l is Level => l !== null);
+	if (!known.length) return null;
+	const ranks = known.map(rank);
+	return VOCABULARY_LEVELS[own.length ? Math.min(...ranks) : Math.max(...ranks)];
+}
 
 // Typographic apostrophes are equivalent punctuation, not a spelling guess.
 export function wordLookupKey(form: string) {
@@ -31,6 +44,7 @@ export async function resolveWordLinks(
 				directEntryIds: [] as string[],
 				decompositions: [] as DictionaryDecomposition[],
 				associations: [] as WordAssociation[],
+				level: null as Level | null,
 			},
 		]),
 	);
@@ -73,6 +87,7 @@ export async function resolveWordLinks(
 			state: true,
 			lemmaKey: true,
 			partOfSpeech: true,
+			level: true,
 			analyses: {
 				where: { form: { spellingKey: { in: lookupForms } } },
 				select: { form: { select: { spellingKey: true } } },
@@ -129,6 +144,7 @@ export async function resolveWordLinks(
 		links.entryIds = [...new Set([...links.entryIds, ...entryIds])];
 	}
 
+	const levels = new Map(entries.map((e) => [e.id, e.level]));
 	for (const link of result.values()) link.directEntryIds = [...link.entryIds];
 	const groups = await db.dictionaryDecomposition.findMany({
 		where: {
@@ -137,7 +153,10 @@ export async function resolveWordLinks(
 		},
 		orderBy: { id: 'asc' },
 		include: {
-			components: { orderBy: { position: 'asc' }, include: { entry: { select: { state: true } } } },
+			components: {
+				orderBy: { position: 'asc' },
+				include: { entry: { select: { state: true, level: true } } },
+			},
 		},
 	});
 	for (const group of groups) {
@@ -157,8 +176,17 @@ export async function resolveWordLinks(
 			})),
 		});
 		// Candidate groups are visible for review, never used as live lexical links.
-		if (group.state === 'ACCEPTED')
+		if (group.state === 'ACCEPTED') {
 			link.entryIds = [...new Set([...link.entryIds, ...group.components.map((c) => c.entryId!)])];
+			for (const c of group.components) levels.set(c.entryId!, c.entry?.level ?? null);
+		}
+	}
+	for (const link of result.values()) {
+		const own = link.directEntryIds.map((id) => levels.get(id) ?? null);
+		const parts = link.entryIds
+			.filter((id) => !link.directEntryIds.includes(id))
+			.map((id) => levels.get(id) ?? null);
+		link.level = wordLevel(own, parts);
 	}
 	return result;
 }

@@ -2,6 +2,7 @@ import { z } from 'zod/v4';
 import { lyricTimingSchema } from '../translation/lyric-timing';
 import { dictionaryDecompositionSchema } from '../dictionary/decomposition';
 import { wordAssociationSchema } from './word-association';
+import { wordLevelSchema } from './word-level';
 import { sentenceTranslationSchema } from '../translation/sentence-result';
 export const learnerActivitySchema = z
 	.object({
@@ -26,6 +27,7 @@ export const learnerActivitySchema = z
 									entryIds: z.array(z.string().uuid()),
 									associations: z.array(wordAssociationSchema),
 									decompositions: z.array(dictionaryDecompositionSchema),
+									level: wordLevelSchema,
 								})
 								.strict(),
 						),

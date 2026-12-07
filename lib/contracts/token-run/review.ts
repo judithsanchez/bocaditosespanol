@@ -1,5 +1,8 @@
 import { z } from 'zod/v4';
 import { tokenRunResultSchema } from './result';
+import { LEVEL_BANDS } from '../song/level-band';
+// Owner-assigned song band; null clears it.
+export const songLevelDecisionSchema = z.object({ level: z.enum(LEVEL_BANDS).nullable() }).strict();
 const occurrence = z
 	.object({
 		occurrenceId: z.string(),
@@ -34,6 +37,7 @@ export const songReviewSchema = z
 		songId: z.string().uuid(),
 		recordId: z.number().int().nullable(),
 		title: z.string(),
+		level: z.enum(LEVEL_BANDS).nullable(),
 		runId: z.string().uuid().nullable(),
 		result: tokenRunResultSchema.nullable(),
 		errors: z.array(z.string()),

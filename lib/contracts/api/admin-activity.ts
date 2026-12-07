@@ -2,6 +2,7 @@ import { dictionaryDecompositionSchema } from '../dictionary/decomposition';
 import { tokenRunWordSchema } from '../token-run/result';
 import { lyricTimingSchema } from '../translation/lyric-timing';
 import { wordAssociationSchema } from './word-association';
+import { wordLevelSchema } from './word-level';
 import { z } from 'zod/v4';
 import { sentenceTranslationSchema } from '../translation/sentence-result';
 export const adminActivityQuerySchema = z
@@ -22,6 +23,7 @@ export const adminActivityWordSchema = z
 		lookupForm: z.string(),
 		entryIds: z.array(z.string().uuid()),
 		associations: z.array(wordAssociationSchema),
+		level: wordLevelSchema,
 	})
 	.strict();
 export const adminActivitySentenceSchema = z

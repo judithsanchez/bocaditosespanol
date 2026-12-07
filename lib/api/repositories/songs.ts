@@ -20,6 +20,7 @@ function card(r: SongRow) {
 		id: r.id,
 		title: r.title,
 		youtubeVideoId: r.youtubeVideoId,
+		level: r.level,
 		artists: r.artists.map((a) => ({ id: a.artist.id, name: a.artist.name })),
 	};
 }

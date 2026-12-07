@@ -297,6 +297,13 @@ async function run(request, runId) {
 					};
 				}),
 			});
+		// Word levels are display hints; a failure here never fails the processed song.
+		await worker
+			.assignWordLevels(
+				database.client,
+				new worker.ElelexService(resolve(root, 'logs/vocabulary/ELELex.tsv')),
+			)
+			.catch(() => runLog.progress('word-levels-failed'));
 		state.result = result;
 		state.stage = 'complete';
 		state.detail = result.result.state;
@@ -386,7 +393,7 @@ createServer(async (req, res) => {
 		req.method === 'OPTIONS' &&
 		(req.url === '/dictionary/meanings' ||
 			req.url === '/run' ||
-			/^\/reviews\/[0-9a-f-]{36}$/.test(req.url))
+			/^\/(reviews|songs)\/[0-9a-f-]{36}(\/level)?$/.test(req.url))
 	) {
 		if (
 			!allowedOrigins.has(requestOrigin) ||
@@ -453,6 +460,21 @@ createServer(async (req, res) => {
 			}
 		} catch {
 			return json(400, { error: 'MEANING_NOT_SAVED' });
+		}
+	}
+	const levelMatch = /^\/songs\/([0-9a-f-]{36})\/level$/.exec(req.url);
+	if (req.method === 'POST' && levelMatch) {
+		if (!allowedOrigins.has(requestOrigin) || req.headers['x-token-run'] !== '1')
+			return json(403, { error: 'LOCAL_ONLY' });
+		let body = '';
+		try {
+			for await (const chunk of req) {
+				body += chunk;
+				if (Buffer.byteLength(body) > 1000) return json(413, { error: 'TOO_LARGE' });
+			}
+			return json(200, await reviews.setLevel(levelMatch[1], JSON.parse(body)));
+		} catch {
+			return json(400, { error: 'LEVEL_NOT_SAVED' });
 		}
 	}
 	const reviewMatch = /^\/reviews\/([0-9a-f-]{36})$/.exec(req.url);

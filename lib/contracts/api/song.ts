@@ -5,6 +5,7 @@ import { pageQuerySchema, pageSchema } from './pagination';
 import { songResponseSchema } from '../song/song-response';
 import { grammarTopicCodeSchema } from '../song/grammar-topic-code';
 import { songResponseArtistsSchema } from '../song/response-artist';
+import { levelBandSchema } from '../song/level-band';
 export const songListQuerySchema = pageQuerySchema
 	.extend({
 		q: searchTextSchema.optional(),
@@ -12,12 +13,14 @@ export const songListQuerySchema = pageQuerySchema
 		artistId: z.string().uuid().optional(),
 	})
 	.strict();
-export const songCardSchema = songResponseSchema.pick({
-	id: true,
-	title: true,
-	youtubeVideoId: true,
-	artists: true,
-});
+export const songCardSchema = songResponseSchema
+	.pick({
+		id: true,
+		title: true,
+		youtubeVideoId: true,
+		artists: true,
+	})
+	.extend({ level: levelBandSchema.nullable() });
 export const songPageSchema = pageSchema(songCardSchema);
 export const adminSongSchema = z
 	.object({
@@ -26,6 +29,7 @@ export const adminSongSchema = z
 		youtubeVideoId: z.string().nullable(),
 		lrclibRecordId: z.number().int().nullable(),
 		artists: z.array(songResponseArtistsSchema),
+		level: levelBandSchema.nullable(),
 		createdAt: z.string().datetime(),
 		updatedAt: z.string().datetime(),
 		catalogueReady: z.boolean(),

@@ -4,6 +4,7 @@ import { DictionaryRepository } from './DictionaryRepository';
 import {
 	savedTokenRunSchema,
 	songReviewSchema,
+	songLevelDecisionSchema,
 	reviewDecisionSchema,
 	type SavedTokenRun,
 } from '../contracts/token-run/review';
@@ -32,6 +33,7 @@ export class AdminTokenRunRepository {
 				songId,
 				recordId: song.lrclibRecordId,
 				title: song.title,
+				level: song.level,
 				runId: null,
 				result: null,
 				errors: [],
@@ -113,6 +115,7 @@ export class AdminTokenRunRepository {
 		return songReviewSchema.parse({
 			songId,
 			title: song.title,
+			level: song.level,
 			recordId: song.lrclibRecordId,
 			runId: run.id,
 			result,
@@ -128,6 +131,11 @@ export class AdminTokenRunRepository {
 				targetForm: c.targetForm,
 			})),
 		});
+	}
+	async setLevel(songId: string, value: unknown) {
+		const { level } = songLevelDecisionSchema.parse(value);
+		await this.dictionary.client.song.update({ where: { id: songId }, data: { level } });
+		return { level };
 	}
 	async decide(songId: string, value: unknown) {
 		const decision = reviewDecisionSchema.parse(value);

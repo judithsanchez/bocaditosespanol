@@ -96,6 +96,7 @@ export async function learnerSource(db: PrismaClient, songId: string, withWords 
 								entryIds: link?.entryIds ?? [],
 								associations: link?.associations ?? [],
 								decompositions: link?.decompositions ?? [],
+								level: link?.level ?? null,
 							};
 						})
 				: [],
