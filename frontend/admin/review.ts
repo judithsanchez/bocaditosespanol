@@ -7,6 +7,7 @@ import {
 	songReviewSchema,
 	reviewListSchema,
 	songLevelDecisionSchema,
+	timingOffsetDecisionSchema,
 	type SongReview,
 } from '../../lib/contracts/token-run/review';
 import { LEVEL_BANDS } from '../../lib/contracts/song/level-band';
@@ -126,6 +127,46 @@ function levelControl(data: SongReview) {
 	label.append(select, message);
 	return label;
 }
+// Seconds added to every lyric cue when published; positive shows lyrics later.
+function timingControl(data: SongReview) {
+	const label = element('label', '', 'Lyric delay (seconds)');
+	const input = element('input');
+	input.type = 'number';
+	input.step = '0.1';
+	input.min = '-60';
+	input.max = '60';
+	input.value = String(data.timingOffsetSeconds);
+	const message = element('span', 'muted');
+	input.onchange = async () => {
+		const offsetSeconds = Math.round(Number(input.value) * 10) / 10;
+		if (!input.value || !Number.isFinite(offsetSeconds) || Math.abs(offsetSeconds) > 60) {
+			input.value = String(data.timingOffsetSeconds);
+			message.textContent = 'Use a number from -60 to 60.';
+			return;
+		}
+		input.disabled = true;
+		message.textContent = 'Saving…';
+		try {
+			const r = await fetch(origin + '/songs/' + data.songId + '/timing', {
+				method: 'POST',
+				credentials: 'omit',
+				headers: { 'Content-Type': 'application/json', 'X-Token-Run': '1' },
+				body: JSON.stringify({ offsetSeconds }),
+			});
+			if (!r.ok) throw Error();
+			data.timingOffsetSeconds = timingOffsetDecisionSchema.parse(await r.json()).offsetSeconds;
+			input.value = String(data.timingOffsetSeconds);
+			message.textContent = 'Saved';
+		} catch {
+			input.value = String(data.timingOffsetSeconds);
+			message.textContent = 'Delay was not saved. Is the processing runner running?';
+		} finally {
+			input.disabled = false;
+		}
+	};
+	label.append(input, message);
+	return label;
+}
 // Learners get a translation only when it is complete or the owner accepted it here.
 function translationControl(data: SongReview) {
 	const row = element('p');
@@ -174,7 +215,7 @@ function render() {
 	const nav = element('a', '', 'All song reviews');
 	nav.href = '/review.html';
 	content.append(nav);
-	content.append(levelControl(data), translationControl(data));
+	content.append(levelControl(data), timingControl(data), translationControl(data));
 	if (!data.result) {
 		status.textContent = 'No saved analysis yet.';
 		content.append(

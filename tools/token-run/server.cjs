@@ -405,7 +405,7 @@ createServer(async (req, res) => {
 		req.method === 'OPTIONS' &&
 		(req.url === '/dictionary/meanings' ||
 			req.url === '/run' ||
-			/^\/(reviews|songs)\/[0-9a-f-]{36}(\/level|\/translation)?$/.test(req.url))
+			/^\/(reviews|songs)\/[0-9a-f-]{36}(\/level|\/translation|\/timing)?$/.test(req.url))
 	) {
 		if (
 			!allowedOrigins.has(requestOrigin) ||
@@ -487,6 +487,22 @@ createServer(async (req, res) => {
 			return json(200, await reviews.setLevel(levelMatch[1], JSON.parse(body)));
 		} catch {
 			return json(400, { error: 'LEVEL_NOT_SAVED' });
+		}
+	}
+	// Owner-set lyric delay, applied to cues when the song is published.
+	const timingMatch = /^\/songs\/([0-9a-f-]{36})\/timing$/.exec(req.url);
+	if (req.method === 'POST' && timingMatch) {
+		if (!allowedOrigins.has(requestOrigin) || req.headers['x-token-run'] !== '1')
+			return json(403, { error: 'LOCAL_ONLY' });
+		let body = '';
+		try {
+			for await (const chunk of req) {
+				body += chunk;
+				if (Buffer.byteLength(body) > 1000) return json(413, { error: 'TOO_LARGE' });
+			}
+			return json(200, await reviews.setTimingOffset(timingMatch[1], JSON.parse(body)));
+		} catch {
+			return json(400, { error: 'TIMING_NOT_SAVED' });
 		}
 	}
 	// Owner accepts the newest NEEDS_REVIEW translation so sync:learner may publish it.

@@ -226,6 +226,7 @@ model Song {
   grammarProfile      SongGrammarProfile?
   vocabulary          SongWord[]
   adminLyricRevisions AdminLyricRevision[]
+  timingOffset        AdminTimingOffset?
 }
 
 model Artist {
@@ -640,6 +641,14 @@ model AdminLyricTiming {
   sourceRevisionId String             @id @db.Uuid
   snapshot         Json
   source           AdminLyricRevision @relation(fields: [sourceRevisionId], references: [id], onDelete: Restrict)
+}
+
+// Owner-set delay added to every LRCLIB cue when the song is published, for videos whose
+// audio starts later (or earlier) than the timed track. Stored timing stays unchanged.
+model AdminTimingOffset {
+  songId        String @id @db.Uuid
+  offsetSeconds Float
+  song          Song   @relation(fields: [songId], references: [id], onDelete: Cascade)
 }
 
 // Independent lexical relationships. No lyric, occurrence or song dependency.

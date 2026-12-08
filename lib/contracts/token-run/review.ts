@@ -5,6 +5,10 @@ import { LEVEL_BANDS } from '../song/level-band';
 export const songLevelDecisionSchema = z.object({ level: z.enum(LEVEL_BANDS).nullable() }).strict();
 /** Owner accepts a NEEDS_REVIEW translation run for learners. */
 export const translationAcceptanceSchema = z.object({ runId: z.string().uuid() }).strict();
+/** Owner-set delay in seconds added to the song's lyric cues when published; 0 clears it. */
+export const timingOffsetDecisionSchema = z
+	.object({ offsetSeconds: z.number().finite().min(-60).max(60) })
+	.strict();
 const occurrence = z
 	.object({
 		occurrenceId: z.string(),
@@ -41,6 +45,7 @@ export const songReviewSchema = z
 		recordId: z.number().int().nullable(),
 		title: z.string(),
 		level: z.enum(LEVEL_BANDS).nullable(),
+		timingOffsetSeconds: timingOffsetDecisionSchema.shape.offsetSeconds,
 		// Newest translation run of the newest lyric revision; null when none exists.
 		translation: z
 			.object({

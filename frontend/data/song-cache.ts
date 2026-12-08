@@ -25,6 +25,8 @@ const envelopeSchema = z
 	.strict();
 const key = (songId: string) => prefix + SONG_CACHE_VERSION + ':' + songId;
 function storage() {
+	// Local dev previews current local data on every open; only built sites keep copies.
+	if (import.meta.env.DEV) return null;
 	try {
 		return window.localStorage;
 	} catch {

@@ -6,6 +6,7 @@ import {
 	songReviewSchema,
 	songLevelDecisionSchema,
 	translationAcceptanceSchema,
+	timingOffsetDecisionSchema,
 	reviewDecisionSchema,
 	type SavedTokenRun,
 } from '../contracts/token-run/review';
@@ -24,7 +25,11 @@ export class AdminTokenRunRepository {
 	}
 	async read(songId: string) {
 		const db = this.dictionary.client;
-		const song = await db.song.findUniqueOrThrow({ where: { id: songId } });
+		const song = await db.song.findUniqueOrThrow({
+			where: { id: songId },
+			include: { timingOffset: true },
+		});
+		const timingOffsetSeconds = song.timingOffset?.offsetSeconds ?? 0;
 		const translation = await this.translation(songId);
 		const run = await db.adminTokenRun.findFirst({
 			where: { source: { songId } },
@@ -37,6 +42,7 @@ export class AdminTokenRunRepository {
 				recordId: song.lrclibRecordId,
 				title: song.title,
 				level: song.level,
+				timingOffsetSeconds,
 				translation,
 				runId: null,
 				result: null,
@@ -146,6 +152,7 @@ export class AdminTokenRunRepository {
 			songId,
 			title: song.title,
 			level: song.level,
+			timingOffsetSeconds,
 			translation,
 			recordId: song.lrclibRecordId,
 			runId: run.id,
@@ -189,6 +196,18 @@ export class AdminTokenRunRepository {
 		const { level } = songLevelDecisionSchema.parse(value);
 		await this.dictionary.client.song.update({ where: { id: songId }, data: { level } });
 		return { level };
+	}
+	async setTimingOffset(songId: string, value: unknown) {
+		const { offsetSeconds } = timingOffsetDecisionSchema.parse(value);
+		const db = this.dictionary.client;
+		if (offsetSeconds === 0) await db.adminTimingOffset.deleteMany({ where: { songId } });
+		else
+			await db.adminTimingOffset.upsert({
+				where: { songId },
+				create: { songId, offsetSeconds },
+				update: { offsetSeconds },
+			});
+		return { offsetSeconds };
 	}
 	async decide(songId: string, value: unknown) {
 		const decision = reviewDecisionSchema.parse(value);

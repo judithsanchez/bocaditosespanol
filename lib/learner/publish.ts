@@ -7,7 +7,7 @@ import { resolveWordLinks, wordLookupKey } from '../database/word-links';
 import { writtenTokens } from '../pipelines/song/tokenization';
 /**
  * Local only (owner decision 2026-12-07): builds the learner copy of a song from saved admin
- * data: the newest lyric revision, its timing, accepted word links and meanings, and the
+ * data: the newest lyric revision, its timing (shifted by the owner's delay), accepted word links and meanings, and the
  * newest translation run when it is COMPLETE or accepted by the owner. sync:learner writes the
  * result to the hosted database; hosted requests never run this. Null when the song has no
  * saved lyric revision.
@@ -20,8 +20,14 @@ export async function publishedActivity(
 	if (!latest) return null;
 	const stored = await db.adminLyricRevision.findUniqueOrThrow({
 		where: { id: latest.revisionId },
-		include: { timing: true },
+		include: { timing: true, song: { include: { timingOffset: true } } },
 	});
+	// Owner-set delay for this song's video; stored LRCLIB timing stays unchanged.
+	const offset = stored.song.timingOffset?.offsetSeconds ?? 0;
+	const timing = stored.timing ? lyricTimingSchema.parse(stored.timing.snapshot) : null;
+	if (timing && offset)
+		for (const cue of timing.cues)
+			cue.startSeconds = Math.max(0, Math.round((cue.startSeconds + offset) * 100) / 100);
 	const source = adminLyricRevisionSchema.parse({
 		audience: 'ADMIN',
 		revisionId: stored.id,
@@ -73,7 +79,7 @@ export async function publishedActivity(
 	return learnerActivitySchema.parse({
 		audience: 'LEARNER',
 		songId,
-		timing: stored.timing ? lyricTimingSchema.parse(stored.timing.snapshot) : null,
+		timing,
 		entries: entries.map((e) => ({
 			id: e.id,
 			lemma: e.lemma,
