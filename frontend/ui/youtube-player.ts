@@ -69,6 +69,7 @@ export function attachYouTube(
 		ready = false,
 		playbackVisible = true;
 	let timer: ReturnType<typeof setInterval> | undefined;
+	const hideCaptions = () => player?.unloadModule?.('captions');
 	let pendingPausedSeek: number | undefined;
 	let loop: { start: number; end: number | null } | undefined;
 	let desiredRate = 1;
@@ -135,6 +136,7 @@ export function attachYouTube(
 				events: {
 					onReady: () => {
 						ready = true;
+						hideCaptions();
 						if (pendingPausedSeek !== undefined && playbackVisible) {
 							positionPaused(pendingPausedSeek);
 							pendingPausedSeek = undefined;
@@ -145,8 +147,10 @@ export function attachYouTube(
 					// The app shows its own lyrics. YouTube has no "captions off" embed setting and
 					// follows the viewer's account choice, so unload the module when it appears.
 					// unloadModule is not in YouTube's documented API.
-					onApiChange: () => player?.unloadModule?.('captions'),
+					onApiChange: hideCaptions,
 					onStateChange: () => {
+						// Captions load when playback starts, after the first API change.
+						hideCaptions();
 						if (player?.getPlayerState() === 5) applyRate();
 						stateChanged();
 					},

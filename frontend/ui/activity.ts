@@ -141,6 +141,7 @@ export function activity(
 			fs: '0',
 			rel: '0',
 			iv_load_policy: '3',
+			cc_load_policy: '0',
 			origin: location.origin,
 		});
 		video.src = `https://www.youtube-nocookie.com/embed/${videoId.data}?${params}`;
